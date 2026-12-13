@@ -14,7 +14,7 @@ TARBALL=$(ls "$WORK"/binafold-payload-atelier-*.tgz)
 
 cd "$WORK"
 pnpm dlx create-payload-app@3.96.0 --name smoke --template blank --db sqlite \
-  --db-connection-string "file:./smoke.db" --secret smoke-secret --use-pnpm --no-git --no-agent
+  --db-connection-string "file:./smoke.db" --secret smoke-secret --use-pnpm --no-git --no-agent --no-deps
 cd smoke
 # The blank template's engines field allows pnpm 9 to 11 only, so the project itself uses pnpm 10.
 P="npx -y pnpm@10"
@@ -46,15 +46,20 @@ TS
 printf "import config from '@payload-config'\nimport { atelierSitemap } from '@binafold/payload-atelier/next'\n\nexport const GET = atelierSitemap(config)\n" > "$F/sitemap.xml/route.ts"
 printf "import config from '@payload-config'\nimport { atelierRobots } from '@binafold/payload-atelier/next'\n\nexport const GET = atelierRobots(config)\n" > "$F/robots.txt/route.ts"
 
+# Production never pushes the schema: SQLite and Postgres need migrations (README step)
+$P payload migrate:create initial
+$P payload migrate
 $P build
 PORT=$PORT $P start > server.log 2>&1 &
 SERVER=$!
-trap 'kill $SERVER 2>/dev/null || true' EXIT
+trap 'status=$?; kill $SERVER 2>/dev/null || true; [ $status -ne 0 ] && tail -60 server.log; exit $status' EXIT
 B="http://localhost:$PORT"
 for _ in $(seq 1 60); do curl -sf "$B/api/users/me" >/dev/null 2>&1 && break; sleep 2; done
 
-TOKEN=$(curl -sf -X POST "$B/api/users/first-register" -H 'Content-Type: application/json' \
-  -d '{"email":"smoke@example.com","password":"smoke-password"}' | node -pe 'JSON.parse(require("fs").readFileSync(0)).token')
+REGISTER=$(curl -s -X POST "$B/api/users/first-register" -H 'Content-Type: application/json' \
+  -d '{"email":"smoke@example.com","password":"smoke-password"}')
+echo "first-register: ${REGISTER:0:200}"
+TOKEN=$(echo "$REGISTER" | node -pe 'JSON.parse(require("fs").readFileSync(0)).token')
 H="Authorization: JWT $TOKEN"
 
 # the Pages collection is in the admin and the API
