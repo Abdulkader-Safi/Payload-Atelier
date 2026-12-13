@@ -205,6 +205,8 @@ export interface AtelierPage {
   path?: string | null;
   isHome?: boolean | null;
   layout?: 'default' | null;
+  firstPublishedAt?: string | null;
+  lastPublishedAt?: string | null;
   sections?:
     | {
         hidden?: boolean | null;
@@ -404,6 +406,8 @@ export interface AtelierPagesSelect<T extends boolean = true> {
   path?: T;
   isHome?: T;
   layout?: T;
+  firstPublishedAt?: T;
+  lastPublishedAt?: T;
   sections?:
     | T
     | {

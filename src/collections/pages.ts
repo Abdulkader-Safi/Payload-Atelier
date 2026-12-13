@@ -4,6 +4,7 @@ import { slugField, ValidationError } from 'payload'
 
 import type { ResolvedOptions } from '../options.js'
 
+import { publishAccess, publishDates } from '../hooks/publish.js'
 import { toPayloadBlock } from '../registry/blocks.js'
 
 /** Keeps letters and digits in any script, so an Arabic title gives an Arabic slug. */
@@ -29,9 +30,11 @@ const pathHook: FieldHook = ({ data, originalDoc }) =>
     isHome: data?.isHome ?? originalDoc?.isHome,
   })
 
-const loggedIn: Access = ({ req }) => Boolean(req.user)
+// A user of the admin's auth collection, not any authenticated user: a site's
+// customer accounts must not be able to edit pages.
+export const isAdminUser: Access = ({ req }) => req.user?.collection === req.payload.config.admin.user
 
-const publishedOrLoggedIn: Access = ({ req }) => (req.user ? true : { _status: { equals: 'published' } })
+const publishedOrAdmin: Access = (args) => (isAdminUser(args) ? true : { _status: { equals: 'published' } })
 
 export const pagesCollection = (resolved: ResolvedOptions): CollectionConfig => {
   const { access = {} } = resolved.options
@@ -40,10 +43,10 @@ export const pagesCollection = (resolved: ResolvedOptions): CollectionConfig => 
   return {
     slug: resolved.collectionSlug,
     access: {
-      create: access.create ?? loggedIn,
-      delete: access.delete ?? loggedIn,
-      read: access.read ?? publishedOrLoggedIn,
-      update: access.update ?? loggedIn,
+      create: access.create ?? isAdminUser,
+      delete: access.delete ?? isAdminUser,
+      read: access.read ?? publishedOrAdmin,
+      update: access.update ?? isAdminUser,
     },
     admin: {
       defaultColumns: ['title', 'path', '_status', 'updatedAt'],
@@ -76,12 +79,24 @@ export const pagesCollection = (resolved: ResolvedOptions): CollectionConfig => 
         options: layoutKeys.map((key) => ({ label: resolved.layouts[key].label, value: key })),
       },
       {
+        name: 'firstPublishedAt',
+        type: 'date',
+        admin: { hidden: true },
+      },
+      {
+        name: 'lastPublishedAt',
+        type: 'date',
+        admin: { position: 'sidebar', readOnly: true },
+      },
+      {
         name: 'sections',
         type: 'blocks',
         blocks: [...resolved.registry.values()].map((block) => toPayloadBlock(block, resolved.tokens)),
       },
     ],
     hooks: {
+      beforeChange: [publishDates],
+      beforeOperation: [publishAccess(access.publish ?? access.update ?? isAdminUser, resolved.collectionSlug)],
       beforeValidate: [
         // One home page per site. A query, so it works the same on every adapter.
         async ({ data, originalDoc, req }) => {
