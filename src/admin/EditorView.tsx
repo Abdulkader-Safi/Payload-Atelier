@@ -2,12 +2,14 @@ import type { AdminViewServerProps } from 'payload'
 
 import { notFound, redirect } from 'next/navigation.js'
 
+import type { BlockMeta, Row } from './editorState.js'
+
 import { getAtelier } from '../index.js'
-import { EditorShell } from './EditorShell.js'
+import { EditorClient } from './EditorClient.js'
 
 /** `/admin/atelier/:collection/:id`. A root view, so the admin's nav isn't drawn (FR-EDIT-01). */
 export async function AtelierEditorView({ initPageResult, params }: AdminViewServerProps) {
-  const { req } = initPageResult
+  const { permissions, req } = initPageResult
   const { config } = req.payload
   const atelier = getAtelier(config)
   const [, collection, id] = (params?.segments as string[] | undefined) ?? []
@@ -18,10 +20,43 @@ export async function AtelierEditorView({ initPageResult, params }: AdminViewSer
     return redirect(`${config.routes.admin}/login?redirect=${encodeURIComponent(`${config.routes.admin}/atelier/${collection}/${id}`)}`)
   }
   const page = await req.payload
-    .findByID({ id, collection: atelier.collectionSlug, depth: 0, draft: true, locale: req.locale, overrideAccess: false, user: req.user })
+    .findByID({
+      id,
+      collection: atelier.collectionSlug,
+      depth: 0,
+      draft: true,
+      // edit what this locale holds, not the fallback, or saving copies English into Arabic
+      fallbackLocale: false,
+      locale: req.locale,
+      overrideAccess: false,
+      user: req.user,
+    })
     .catch(() => null)
   if (!page) {
     return notFound()
   }
-  return <EditorShell backHref={`${config.routes.admin}/collections/${collection}/${id}`} title={String((page as { title?: string }).title ?? 'Untitled')} />
+
+  const language = req.i18n.language
+  const text = (label: Record<string, string> | string) => (typeof label === 'string' ? label : (label[language] ?? Object.values(label)[0] ?? ''))
+  const blocks: BlockMeta[] = [...atelier.registry.values()].map((b) => ({
+    slug: b.slug,
+    category: b.category,
+    icon: b.icon,
+    label: text(b.label),
+    labelField: b.labelField,
+  }))
+  const doc = page as { sections?: Row[]; title?: string }
+
+  return (
+    <EditorClient
+      backHref={`${config.routes.admin}/collections/${collection}/${id}`}
+      blocks={blocks}
+      collectionSlug={collection}
+      docId={id}
+      docPermissions={permissions.collections?.[collection]}
+      locale={req.locale ?? undefined}
+      sections={doc.sections ?? []}
+      title={doc.title || 'Untitled'}
+    />
+  )
 }

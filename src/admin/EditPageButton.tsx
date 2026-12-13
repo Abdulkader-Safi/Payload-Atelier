@@ -1,5 +1,5 @@
 'use client'
-import { useConfig, useDocumentInfo } from '@payloadcms/ui'
+import { useConfig, useDocumentInfo } from './payload-ui.js'
 
 /** Opens the visual editor from a page's admin screen (FR-EDIT-01). Hidden until the page exists. */
 export const EditPageButton = () => {

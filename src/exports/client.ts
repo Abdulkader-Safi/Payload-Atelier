@@ -1,2 +1,2 @@
-export { EditorShell } from '../admin/EditorShell.js'
+export { EditorClient } from '../admin/EditorClient.js'
 export { EditPageButton } from '../admin/EditPageButton.js'

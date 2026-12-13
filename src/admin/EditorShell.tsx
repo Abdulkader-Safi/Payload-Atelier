@@ -9,6 +9,18 @@ const css = `
 .atelier-body{display:flex;flex:1;min-height:0}
 .atelier-sidebar{width:380px;flex:none;overflow:auto;border-inline-end:1px solid var(--theme-elevation-100)}
 .atelier-preview{flex:1;min-width:0;background:var(--theme-elevation-50)}
+.atelier-muted{color:var(--theme-elevation-500);font-size:.85em}
+.atelier-empty{padding:1.5rem;color:var(--theme-elevation-500)}
+.atelier-rows{list-style:none;margin:0;padding:.5rem}
+.atelier-row{display:flex;flex-direction:column;align-items:flex-start;gap:.15rem;width:100%;padding:.75rem;border:0;border-radius:4px;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.atelier-row:hover,.atelier-row:focus-visible{background:var(--theme-elevation-50)}
+.atelier-row[data-hidden]{opacity:.5}
+.atelier-row:disabled{cursor:not-allowed;color:var(--theme-warning-500,inherit)}
+.atelier-row__label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.atelier-settings{padding:1rem}
+.atelier-settings__head{display:flex;flex-direction:column;gap:.5rem;margin-bottom:1rem}
+.atelier-settings__head h2{font-size:1.1rem;margin:0}
+.atelier-link{align-self:flex-start;border:0;background:none;color:inherit;padding:0;font:inherit;cursor:pointer;text-decoration:underline}
 .atelier-small{display:none;padding:2rem;max-width:32rem;margin:auto}
 @media (width < 1024px){.atelier-editor{display:none}.atelier-small{display:block}}
 `
