@@ -17,6 +17,8 @@ Build status against `docs/spec/06-build-spec.md`. Cards live in `docs/PayloadAt
 - 2026-12-13: `eslint.config.js` now applies its `defaultESLintIgnores` list; the template defined it but never used it, so `pnpm lint` crawled `.next/` for minutes. Now 8 s.
 - 2026-12-13: Vitest includes only `dev/**/int.spec.ts` and `src/**/*.test.ts`; the template also collected the Playwright spec.
 - 2026-12-13: `layout` and the `background` shared control are text fields with a save hook, not selects. On Postgres a select is an enum, and removing a layout from the config made the schema push fail on existing rows, which breaks FR-LAYOUT-03. Recorded in 04 and 05.
+- 2026-12-13: FR-INSTALL-01's check now deletes the blank template's `app/(frontend)/page.tsx` (it clashes with `[[...path]]`), and the CSS import applies only to Tailwind 4 sites, since the blank template has no Tailwind. Safi's call; recorded in 03.
+- 2026-12-13: Payload's blank template (3.96.0) refuses pnpm 12 through its engines field. The CI smoke project uses pnpm 10; hosts on pnpm 12 hit the same wall before our plugin is involved.
 
 - 2026-12-13: added `examples/website/`, the website template with the packed plugin installed. Not in the signed-off spec; recorded as a dated change in 04 and 05 and regenerated into 06. Production build and the template's 4 Playwright tests pass with `atelier()` in its plugins.
 - 2026-12-13: token fields store the key as a string (`color.primary`) in a select marked `custom.atelierToken`, not `{ token: 'color.primary' }` as 04 describes. A Payload select can only hold a string. The renderer resolves marked fields to `var(--atelier-color-primary)`, so FR-TOKEN-03 behaves the same.
