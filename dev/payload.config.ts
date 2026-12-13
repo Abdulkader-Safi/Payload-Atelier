@@ -8,6 +8,7 @@ import { fileURLToPath } from 'url'
 import { columns } from './blocks/columns.js'
 import { note } from './blocks/note.js'
 import { devDatabase } from './db.js'
+import { devUser } from './helpers/credentials.js'
 import { testEmailAdapter } from './helpers/testEmailAdapter.js'
 import { bare, site } from './layouts/site.js'
 import { seed } from './seed.js'
@@ -21,6 +22,8 @@ if (!process.env.ROOT_DIR) {
 
 export default buildConfig({
   admin: {
+    // dev only: fills the login form with the seeded user (credentials are in dev/helpers/credentials.ts)
+    autoLogin: { ...devUser, prefillOnly: true },
     components: {
       views: {
         // M0 spike 1: throwaway full-screen view
