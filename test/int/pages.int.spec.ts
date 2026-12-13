@@ -111,6 +111,8 @@ describe('plugin config', () => {
       db: sqliteAdapter({ client: { url: 'file::memory:' } }),
       plugins: [atelier({ blocks: [note], enabled })],
       secret: 'test',
+      // the generator Payload spawns on init never exits
+      typescript: { autoGenerate: false },
     })
     return JSON.stringify(built.collections.find((c) => c.slug === collection)?.fields)
   }
@@ -127,6 +129,10 @@ describe('plugin config', () => {
         db: sqliteAdapter({ client: { url: 'file::memory:' } }),
         plugins: [atelier({ blocks: [note] })],
         secret: 'test',
+        // the generator Payload spawns on init never exits
+        typescript: { autoGenerate: false },
+      // the generator Payload spawns on init never exits
+      typescript: { autoGenerate: false },
       }),
       key: 'no-localization',
     })
