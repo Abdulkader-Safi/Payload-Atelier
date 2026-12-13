@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
+@import '@binafold/payload-atelier/tailwind.css';
 
 @config '../../../tailwind.config.mjs';
 
