@@ -37,6 +37,8 @@ pnpm 12 and Node 26. `dev/` is a Payload + Next app that installs the plugin fro
 - `pnpm dev:generate-importmap`: run after adding or renaming an admin component path
 - `pnpm dev:generate-types`: run after a schema change (dev auto-generation is off because its child processes never exit)
 
+`examples/website/` is Payload's website template with the plugin installed from the `pnpm pack` tarball, on port 3001. From that folder: `pnpm atelier` rebuilds and reinstalls the plugin, then `pnpm build` and `pnpm test:e2e` (run `pnpm dev` once first so the schema exists). Run these at the end of every milestone.
+
 `DATABASE_URL` picks the adapter (`dev/db.ts`): unset means SQLite at `dev/payload.db`, `postgres://...` Postgres, `mongodb://...` MongoDB, `mongodb-memory` in-memory MongoDB.
 
 Before writing Next.js code, read the matching guide in `node_modules/next/dist/docs/`; this Next version differs from older training data.

@@ -4,6 +4,8 @@
 
 Status: signed off 2026-12-13. Sources: 01 to 05 as of that date.
 
+> Changes: regenerated 2026-12-13 for the `examples/website/` change in 04 and 05.
+
 ## 1. What we're building
 
 Payload Atelier (`@binafold/payload-atelier`, MIT, repo `Abdulkader-Safi/payload-atelier`, published by Binafold) is a Payload CMS 3 plugin. It gives a developer code-defined blocks and gives their client a full-screen page editor with a live preview of the real Next.js page. It is the Payload port of Filament Atelier 1.2.0 (local reference copy at `/Users/safi/Documents/Safi/Projects/atelier`), plus three things Filament lacks: undo and redo, inserting a section anywhere, and a revisions screen.
@@ -37,7 +39,7 @@ The difference from payload-canvas and payload-puck: the developer locks down wh
 | Access and auth | Host's Payload users and access functions; preview tokens HMAC-SHA256 with `PAYLOAD_SECRET` via `node:crypto` |
 | Admin translations | English and Arabic merged into `config.i18n.translations` under `atelier` |
 | Repo and build | `payloadcms/plugin-template` layout: pnpm, plugin in `src/`, `dev/` Payload app, SWC build, `tsc` for types, ESM only |
-| Testing | Vitest (unit and integration on all three adapters), Playwright 1.66 (end to end), `@axe-core/playwright`, Lighthouse CI |
+| Testing | Vitest (unit and integration on all three adapters), Playwright 1.66 (end to end), `@axe-core/playwright`, Lighthouse CI, plus `examples/website/` (website template with the packed plugin) |
 | CI | GitHub Actions: full matrix per PR, weekly run against `payload@latest`, licence check |
 | Distribution | npm `@binafold/payload-atelier`, `npm publish --provenance --access public` on tag; hand-written `CHANGELOG.md` |
 | Hosting, jobs, AI, email, payments, search, analytics | None. Scheduled publish only uses Payload jobs where the host already runs them |
@@ -114,6 +116,7 @@ payload-atelier/
     unit/                    Vitest unit
     int/                     Vitest integration on each adapter
     e2e/                     Playwright, including a11y and install smoke test
+  examples/website/          Payload website template with the packed plugin installed (port 3001): production build and e2e in a real host
   docs/spec/                 this spec (01 to 06)
   README.md  CHANGELOG.md  LICENSE  PROGRESS.md
 ```
@@ -417,7 +420,7 @@ Don't build these. Even the easy-looking ones.
 
 - Build milestone by milestone, in order. Finish M0 before any feature work.
 - Keep a `PROGRESS.md` at the repo root: milestone status, decisions made, deviations from this spec and why, and every measured number (M0 spikes, NFR results).
-- At the end of each milestone, run the tests and tick the acceptance boxes it covers. Don't move on with a failing box.
+- At the end of each milestone, run the tests, including `pnpm atelier`, `pnpm build` and `pnpm test:e2e` in `examples/website/`, and tick the acceptance boxes it covers. Don't move on with a failing box.
 - Don't add features outside this spec. If something seems missing, note it in `PROGRESS.md` and ask.
 - If a spec decision turns out wrong in practice, stop. Explain why. Don't silently swap a stack choice.
 - Commit after each milestone with a message naming the milestone.
