@@ -46,28 +46,31 @@ pnpm add @binafold/payload-atelier
 
 ```ts
 // payload.config.ts
-import { atelier, defaultBlocks } from '@binafold/payload-atelier'
+import { atelier, defaultBlocks } from "@binafold/payload-atelier";
 
 export default buildConfig({
   // ...
   plugins: [atelier({ blocks: defaultBlocks })],
-})
+});
 ```
 
 ```ts
 // app/(frontend)/[[...path]]/page.tsx
-export { AtelierPage as default, generateMetadata } from '@binafold/payload-atelier/next'
+export {
+  AtelierPage as default,
+  generateMetadata,
+} from "@binafold/payload-atelier/next";
 
 // app/(frontend)/sitemap.xml/route.ts
-export { sitemapRoute as GET } from '@binafold/payload-atelier/next'
+export { sitemapRoute as GET } from "@binafold/payload-atelier/next";
 
 // app/(frontend)/robots.txt/route.ts
-export { robotsRoute as GET } from '@binafold/payload-atelier/next'
+export { robotsRoute as GET } from "@binafold/payload-atelier/next";
 ```
 
 ```css
 /* app/(frontend)/globals.css */
-@import '@binafold/payload-atelier/tailwind.css';
+@import "@binafold/payload-atelier/tailwind.css";
 ```
 
 On Postgres or SQLite, run `payload migrate:create` and `payload migrate` afterwards. The target is under 10 minutes from a fresh `create-payload-app` project to a first published page.
