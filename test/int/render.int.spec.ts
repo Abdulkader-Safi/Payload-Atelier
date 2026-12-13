@@ -2,7 +2,7 @@ import type { Payload } from 'payload'
 
 import { readdirSync, readFileSync } from 'fs'
 import { getPayload } from 'payload'
-import { renderToStaticMarkup } from 'react-dom/server'
+import { prerender } from 'react-dom/static'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 
 import config from '../../dev/payload.config.js'
@@ -21,8 +21,11 @@ afterAll(async () => {
   await payload.destroy()
 })
 
-const html = async (sections: unknown[], editing = false) =>
-  renderToStaticMarkup(await RenderBlocks({ config: payload.config, editing, locale: 'en', sections: sections as never }))
+const html = async (sections: unknown[], editing = false) => {
+  // prerender waits for nested async components, as Next's server render does
+  const { prelude } = await prerender(await RenderBlocks({ config: payload.config, editing, locale: 'en', sections: sections as never }))
+  return (await new Response(prelude).text()).replace(/<!--.*?-->/g, '')
+}
 
 describe(`resolvePage (${process.env.DATABASE_URL || 'sqlite'})`, () => {
   test('finds a published page per locale, falling back to the default locale (FR-RENDER-04, FR-I18N-04)', async () => {
@@ -60,6 +63,11 @@ describe(`resolvePage (${process.env.DATABASE_URL || 'sqlite'})`, () => {
   })
 })
 
+test('stores an unknown layout key as the default (FR-LAYOUT-03)', async () => {
+  const page = await payload.create({ collection, data: { layout: 'gone', title: `Odd layout ${run}` }, draft: true, locale: 'en' })
+  expect(page.layout).toBe('site')
+})
+
 describe('RenderBlocks', () => {
   test('applies shared controls and token references to the root (FR-BLOCK-05, FR-TOKEN-03)', async () => {
     const out = await html([{ id: 'a', background: 'color.primary', blockType: 'note', heading: 'Hi', padding: 'loose' }])
@@ -80,6 +88,33 @@ describe('RenderBlocks', () => {
     expect(pub).toContain('Still here')
     expect(pub).not.toContain('gone')
     expect(await html(rows, true)).toContain('Unknown block gone')
+  })
+
+  test('nests child blocks inside the parent, skipping hidden children (FR-BLOCK-10)', async () => {
+    const out = await html([
+      {
+        id: 'c',
+        blockType: 'columns',
+        children: [
+          { id: 'l', blockType: 'note', heading: 'Left' },
+          { id: 'r', blockType: 'note', heading: 'Right' },
+          { id: 'g', blockType: 'note', heading: 'Gone', hidden: true },
+        ],
+      },
+    ])
+    expect(out).toMatch(/<section data-atelier-block="c"[^>]*>.*Left.*Right.*<\/section>/s)
+    expect(out).not.toContain('Gone')
+  })
+
+  test('stores child rows through the API', async () => {
+    const page = await payload.create({
+      collection,
+      data: { sections: [{ blockType: 'columns', children: [{ blockType: 'note', heading: 'Kid' }] }], title: `Cols ${run}` },
+      draft: true,
+      locale: 'en',
+    })
+    const row = (page.sections as { children: { heading: string }[] }[])[0]
+    expect(row.children[0].heading).toBe('Kid')
   })
 
   test('a throwing block loses its section, not the page', async () => {

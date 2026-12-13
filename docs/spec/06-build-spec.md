@@ -4,7 +4,7 @@
 
 Status: signed off 2026-12-13. Sources: 01 to 05 as of that date.
 
-> Changes: regenerated 2026-12-13 for the `examples/website/` change in 04 and 05, and again for the route-file change in 03, 04 and 05.
+> Changes: regenerated 2026-12-13 for the `examples/website/` change in 04 and 05, again for the route-file change in 03, 04 and 05, and for config-driven keys stored as text (04, 05).
 
 ## 1. What we're building
 
@@ -125,7 +125,7 @@ payload-atelier/
 
 Full tables are in Stage 5. Conventions: adapter-default IDs treated as `string | number`, Payload timestamps, ISO 8601 UTC, hard delete unless the host enables Payload trash, no tenancy.
 
-- `atelier-pages` : `title` (localized), `pageType` (select, indexed), `layout` (select), `slug` (localized, unique per locale), `path` (localized, computed, indexed), `isHome` (one per site), `sections` (blocks, not localized; rows carry `id`, `blockType`, `hidden`, shared controls `background` and `padding`, block fields), `typeFields` (one group per page type), `seo` (localized group: `metaTitle`, `metaDescription`, `shareImage`, `canonical`, `noindex`, `excludeFromSitemap`), `schema` (`type` of 10, per-type `data`, localized `faq`, `breadcrumbs`), `_status`, `firstPublishedAt`, `lastPublishedAt`.
+- `atelier-pages` : `title` (localized), `pageType` (text key, indexed), `layout` (text key), `slug` (localized, unique per locale), `path` (localized, computed, indexed), `isHome` (one per site), `sections` (blocks, not localized; rows carry `id`, `blockType`, `hidden`, shared controls `background` and `padding`, block fields), `typeFields` (one group per page type), `seo` (localized group: `metaTitle`, `metaDescription`, `shareImage`, `canonical`, `noindex`, `excludeFromSitemap`), `schema` (`type` of 10, per-type `data`, localized `faq`, `breadcrumbs`), `_status`, `firstPublishedAt`, `lastPublishedAt`.
 - `atelier-redirects` : `fromPath` (normalised, indexed), `locale`, `page` (relationship), unique on `(fromPath, locale)` by hook.
 - `atelier-site` : organisation name (localized), legal name, type (Organization or LocalBusiness subtype), url, logo, default share image, `sameAs`, email, telephone, address (localized), geo, opening hours, time zone, contact points, and optional legal identifiers.
 - `atelier-menus` : one array per declared location; items with localized `label`, `linkType` (`page` or `url`), `page`, localized `url`, `newTab`, `hidden`, nested `children` to the location's depth.

@@ -5,6 +5,7 @@ import { buildConfig } from 'payload'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
+import { columns } from './blocks/columns.js'
 import { note } from './blocks/note.js'
 import { devDatabase } from './db.js'
 import { testEmailAdapter } from './helpers/testEmailAdapter.js'
@@ -57,7 +58,7 @@ export default buildConfig({
   onInit: async (payload) => {
     await seed(payload)
   },
-  plugins: [atelier({ blocks: [note], defaultLayout: 'site', layouts: { bare, site } })],
+  plugins: [atelier({ blocks: [note, columns], defaultLayout: 'site', layouts: { bare, site } })],
   secret: process.env.PAYLOAD_SECRET || 'test-secret_key',
   sharp,
   typescript: {

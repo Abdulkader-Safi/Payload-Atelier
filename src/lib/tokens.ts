@@ -1,6 +1,8 @@
-import type { SelectField } from 'payload'
+import type { TextField } from 'payload'
 
 import type { Tokens } from '../options.js'
+
+import { keyField } from './keyField.js'
 
 /**
  * Ported from Filament's Tokens.php. Each default points at the matching
@@ -54,17 +56,8 @@ const headline = (name: string) => name.replace(/-/g, ' ').replace(/^./, (c) => 
  * A select storing a token key such as `color.primary` (FR-TOKEN-03). The
  * `atelierToken` marker tells the renderer to turn the key into its CSS variable.
  */
-export const tokenField = (
-  tokens: Tokens,
-  group: string,
-  field: Omit<SelectField, 'options' | 'type'>,
-): SelectField =>
-  ({
-    ...field,
-    type: 'select',
-    custom: { ...field.custom, atelierToken: true },
-    options: Object.keys(tokens[group] ?? {}).map((name) => ({
-      label: headline(name),
-      value: `${group}.${name}`,
-    })),
-  }) as SelectField
+export const tokenField = (tokens: Tokens, group: string, field: Omit<TextField, 'hasMany' | 'type'>): TextField =>
+  keyField(
+    { ...field, custom: { ...field.custom, atelierToken: true } },
+    Object.keys(tokens[group] ?? {}).map((name) => ({ label: headline(name), value: `${group}.${name}` })),
+  )

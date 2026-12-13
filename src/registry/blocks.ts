@@ -5,7 +5,7 @@ import type { BlockDefinition, Tokens } from '../options.js'
 import { tokenField } from '../lib/tokens.js'
 
 /** Row fields the plugin owns. A block declaring one of these is a config error. */
-const RESERVED = new Set(['background', 'blockName', 'blockType', 'hidden', 'id', 'padding'])
+const RESERVED = new Set(['background', 'blockName', 'blockType', 'children', 'hidden', 'id', 'padding'])
 
 /** Padding presets, resolved against the spacing token (ported from Filament's SharedControls). */
 export const PADDING: Record<string, string> = {
@@ -102,6 +102,29 @@ export const toPayloadBlock = (block: BlockDefinition, tokens: Tokens): Block =>
     fields: [{ name: 'hidden', type: 'checkbox', defaultValue: false, label: 'Hidden' }, ...sharedFields(block.supports, tokens), ...fields],
     labels: { plural: block.label, singular: block.label },
   }
+}
+
+/**
+ * Every registered block as a Payload block. A block with `allowedChildren` gets a
+ * `children` blocks field holding those types (FR-BLOCK-10). Not localized, like `sections`.
+ */
+export const toPayloadBlocks = (registry: Map<string, BlockDefinition>, tokens: Tokens): Block[] => {
+  const plain = new Map([...registry].map(([slug, block]) => [slug, toPayloadBlock(block, tokens)]))
+  return [...registry.values()].map((block) => {
+    const base = plain.get(block.slug)!
+    if (!block.allowedChildren?.length) {
+      return base
+    }
+    const blocks = block.allowedChildren.map((slug) => {
+      const child = plain.get(slug)
+      if (!child) {
+        throw new Error(`[atelier] block "${block.slug}": allowed child "${slug}" isn't a registered block`)
+      }
+      // ponytail: children don't nest further (one level), so a columns block can't recurse forever.
+      return child
+    })
+    return { ...base, fields: [...base.fields, { name: 'children', type: 'blocks', blocks }] }
+  })
 }
 
 /** Apply component overrides and reject duplicate keys. */

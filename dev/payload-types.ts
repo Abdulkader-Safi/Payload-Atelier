@@ -204,29 +204,63 @@ export interface AtelierPage {
   slug: string;
   path?: string | null;
   isHome?: boolean | null;
-  layout?: ('bare' | 'site') | null;
+  /**
+   * One of: bare, site
+   */
+  layout?: string | null;
   firstPublishedAt?: string | null;
   lastPublishedAt?: string | null;
   sections?:
-    | {
-        hidden?: boolean | null;
-        background?:
-          | ('color.border' | 'color.muted' | 'color.on-primary' | 'color.primary' | 'color.surface' | 'color.text')
-          | null;
-        padding?: ('loose' | 'none' | 'normal' | 'tight') | null;
-        heading?: string | null;
-        body?: string | null;
-        tone?: ('plain' | 'loud') | null;
-        items?:
-          | {
-              label?: string | null;
-              id?: string | null;
-            }[]
-          | null;
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'note';
-      }[]
+    | (
+        | {
+            hidden?: boolean | null;
+            /**
+             * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+             */
+            background?: string | null;
+            padding?: ('loose' | 'none' | 'normal' | 'tight') | null;
+            heading?: string | null;
+            body?: string | null;
+            tone?: ('plain' | 'loud') | null;
+            items?:
+              | {
+                  label?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'note';
+          }
+        | {
+            hidden?: boolean | null;
+            children?:
+              | {
+                  hidden?: boolean | null;
+                  /**
+                   * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+                   */
+                  background?: string | null;
+                  padding?: ('loose' | 'none' | 'normal' | 'tight') | null;
+                  heading?: string | null;
+                  body?: string | null;
+                  tone?: ('plain' | 'loud') | null;
+                  items?:
+                    | {
+                        label?: string | null;
+                        id?: string | null;
+                      }[]
+                    | null;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'note';
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'columns';
+          }
+      )[]
     | null;
   updatedAt: string;
   createdAt: string;
@@ -425,6 +459,35 @@ export interface AtelierPagesSelect<T extends boolean = true> {
                 | {
                     label?: T;
                     id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        columns?:
+          | T
+          | {
+              hidden?: T;
+              children?:
+                | T
+                | {
+                    note?:
+                      | T
+                      | {
+                          hidden?: T;
+                          background?: T;
+                          padding?: T;
+                          heading?: T;
+                          body?: T;
+                          tone?: T;
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
                   };
               id?: T;
               blockName?: T;

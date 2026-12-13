@@ -16,6 +16,7 @@ Build status against `docs/spec/06-build-spec.md`. Cards live in `docs/PayloadAt
 - 2026-12-13: pnpm 12 approves build scripts through `allowBuilds` in `pnpm-workspace.yaml`, not the template's `pnpm.onlyBuiltDependencies` in `package.json`.
 - 2026-12-13: `eslint.config.js` now applies its `defaultESLintIgnores` list; the template defined it but never used it, so `pnpm lint` crawled `.next/` for minutes. Now 8 s.
 - 2026-12-13: Vitest includes only `dev/**/int.spec.ts` and `src/**/*.test.ts`; the template also collected the Playwright spec.
+- 2026-12-13: `layout` and the `background` shared control are text fields with a save hook, not selects. On Postgres a select is an enum, and removing a layout from the config made the schema push fail on existing rows, which breaks FR-LAYOUT-03. Recorded in 04 and 05.
 
 - 2026-12-13: added `examples/website/`, the website template with the packed plugin installed. Not in the signed-off spec; recorded as a dated change in 04 and 05 and regenerated into 06. Production build and the template's 4 Playwright tests pass with `atelier()` in its plugins.
 - 2026-12-13: token fields store the key as a string (`color.primary`) in a select marked `custom.atelierToken`, not `{ token: 'color.primary' }` as 04 describes. A Payload select can only hold a string. The renderer resolves marked fields to `var(--atelier-color-primary)`, so FR-TOKEN-03 behaves the same.

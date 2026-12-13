@@ -43,7 +43,12 @@ export const atelierPage = (config: Config) => {
       <div data-atelier-page="" dir={rtl ? 'rtl' : 'ltr'} lang={locale}>
         <AtelierTokens config={payload.config} />
         <Layout locale={locale} page={page} preview={false}>
-          <RenderBlocks config={payload.config} locale={locale} pageId={page.id} sections={page.sections as never} />
+          <RenderBlocks
+            config={payload.config}
+            locale={locale}
+            pageId={page.id}
+            sections={page.sections as never}
+          />
         </Layout>
       </div>
     )
@@ -58,7 +63,8 @@ export const atelierPage = (config: Config) => {
   return { default: Page, generateMetadata }
 }
 
-const origin = (config: SanitizedConfig) => (config.serverURL || process.env.NEXT_PUBLIC_SERVER_URL || '').replace(/\/$/, '')
+const origin = (config: SanitizedConfig) =>
+  (config.serverURL || process.env.NEXT_PUBLIC_SERVER_URL || '').replace(/\/$/, '')
 
 /** Minimal sitemap: every published page in every locale. Hreflang, noindex and XSL arrive in M7. */
 export const atelierSitemap = (config: Config) => async () => {
@@ -86,7 +92,9 @@ export const atelierSitemap = (config: Config) => async () => {
       }
       const prefix = locale && locale !== defaultLocale ? `/${locale}` : ''
       const path = prefix && doc.path === '/' ? prefix : `${prefix}${doc.path}`
-      urls.push(`<url><loc>${encodeURI(base + path)}</loc>${doc.updatedAt ? `<lastmod>${doc.updatedAt}</lastmod>` : ''}</url>`)
+      urls.push(
+        `<url><loc>${encodeURI(base + path)}</loc>${doc.updatedAt ? `<lastmod>${doc.updatedAt}</lastmod>` : ''}</url>`,
+      )
     }
   }
   return new Response(
@@ -97,7 +105,10 @@ export const atelierSitemap = (config: Config) => async () => {
 
 export const atelierRobots = (config: Config) => async () => {
   const payload = await getPayload({ config })
-  return new Response(`User-agent: *\nAllow: /\n\nSitemap: ${origin(payload.config)}/sitemap.xml\n`, {
-    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-  })
+  return new Response(
+    `User-agent: *\nAllow: /\n\nSitemap: ${origin(payload.config)}/sitemap.xml\n`,
+    {
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+    },
+  )
 }

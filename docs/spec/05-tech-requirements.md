@@ -6,6 +6,7 @@ Status: signed off 2026-12-13
 
 The engineering blueprint. Tech context: a Payload 3.96+ plugin (`@binafold/payload-atelier`) in the host's Next.js 16 app. It stores everything in Payload collections and globals, edits in a custom admin view built from `@payloadcms/ui` and dnd-kit, and renders public pages with React Server Components styled by Tailwind 4 (Stage 4).
 
+> Changes: 2026-12-13, `layout`, `pageType` and the `background` shared control are text fields holding a registered key, not selects (see 04).
 > Changes: 2026-12-13, route files pass the host config to `atelierPage`, `atelierSitemap` and `atelierRobots` instead of re-exporting (see 04).
 
 ## Architecture
@@ -54,8 +55,8 @@ Versions: `{ drafts: { autosave: { interval: 500 }, schedulePublish: true only w
 |-------|------|-------|
 | id | adapter default | primary key |
 | title | text | required, localized. Admin title; meta title falls back to it |
-| pageType | select | values from registered page types plus `null` for untyped; indexed; read-only after create |
-| layout | select | keys from `options.layouts`; hidden when one layout exists; unknown key falls back to default at render |
+| pageType | text | values from registered page types plus `null` for untyped; indexed; read-only after create |
+| layout | text | a key from `options.layouts`, unknown keys saved as the default; hidden when one layout exists; unknown key falls back to default at render |
 | slug | slug field | localized, unique per locale (verified in M0, fallback `beforeValidate` query check) |
 | path | text | localized, indexed, computed in `beforeChange`: `/` + type prefix + slug; `/` for the home page |
 | isHome | checkbox | at most one per site, enforced in `beforeValidate`; renders at `/` and `/{locale}` |
@@ -118,7 +119,7 @@ Unique on `(fromPath, locale)`, enforced in `beforeValidate` (same reason as slu
 
 ### Block row (inside sections)
 
-Every row: `id` (Payload row id, stable), `blockType` (registry key), `hidden` (checkbox, default false), shared controls per `supports` (`background`: select of token colour keys plus "none"; `padding`: select `none | tight | normal | loose`, mapping to Filament's values), then the block's own fields.
+Every row: `id` (Payload row id, stable), `blockType` (registry key), `hidden` (checkbox, default false), shared controls per `supports` (`background`: text holding a colour token key, empty for none; `padding`: select `none | tight | normal | loose`, mapping to Filament's values), then the block's own fields.
 
 Bundled block fields, keys matching Filament (FR-LIB-01). Translated fields marked (L):
 

@@ -5,7 +5,8 @@ import { slugField, ValidationError } from 'payload'
 import type { ResolvedOptions } from '../options.js'
 
 import { publishAccess, publishDates } from '../hooks/publish.js'
-import { toPayloadBlock } from '../registry/blocks.js'
+import { keyField } from '../lib/keyField.js'
+import { toPayloadBlocks } from '../registry/blocks.js'
 
 /** Keeps letters and digits in any script, so an Arabic title gives an Arabic slug. */
 export const slugify = (value: unknown): string | undefined =>
@@ -71,13 +72,15 @@ export const pagesCollection = (resolved: ResolvedOptions): CollectionConfig => 
         index: true,
         label: 'Home page',
       },
-      {
-        name: 'layout',
-        type: 'select',
-        admin: { hidden: layoutKeys.length < 2, position: 'sidebar' },
-        defaultValue: resolved.defaultLayout,
-        options: layoutKeys.map((key) => ({ label: resolved.layouts[key].label, value: key })),
-      },
+      keyField(
+        {
+          name: 'layout',
+          admin: { hidden: layoutKeys.length < 2, position: 'sidebar' },
+          defaultValue: resolved.defaultLayout,
+        },
+        layoutKeys.map((key) => ({ label: resolved.layouts[key].label, value: key })),
+        resolved.defaultLayout,
+      ),
       {
         name: 'firstPublishedAt',
         type: 'date',
@@ -91,7 +94,7 @@ export const pagesCollection = (resolved: ResolvedOptions): CollectionConfig => 
       {
         name: 'sections',
         type: 'blocks',
-        blocks: [...resolved.registry.values()].map((block) => toPayloadBlock(block, resolved.tokens)),
+        blocks: toPayloadBlocks(resolved.registry, resolved.tokens),
       },
     ],
     hooks: {

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { defaultTokens, mergeTokens, tokenVar } from '../lib/tokens.js'
 import { defineBlock } from '../options.js'
-import { buildRegistry, toPayloadBlock } from './blocks.js'
+import { buildRegistry, toPayloadBlock, toPayloadBlocks } from './blocks.js'
 
 const Hero = () => null
 
@@ -48,8 +48,13 @@ describe('toPayloadBlock', () => {
 
   it('adds hidden plus the supported shared controls (FR-BLOCK-05)', () => {
     expect(fields.hidden).toMatchObject({ type: 'checkbox', defaultValue: false })
-    expect(fields.background).toMatchObject({ type: 'select', custom: { atelierToken: true } })
-    expect((fields.background as { options: { value: string }[] }).options.map((o) => o.value)).toContain('color.primary')
+    expect(fields.background).toMatchObject({ type: 'text', custom: { atelierToken: true } })
+    const background = fields.background as { custom: { atelierOptions: { value: string }[] }; hooks: { beforeChange: ((a: { value: unknown }) => unknown)[] }; type: string }
+    // text, not select: a Postgres enum would block removing a token later
+    expect(background.type).toBe('text')
+    expect(background.custom.atelierOptions.map((o) => o.value)).toContain('color.primary')
+    expect(background.hooks.beforeChange[0]({ value: 'color.primary' })).toBe('color.primary')
+    expect(background.hooks.beforeChange[0]({ value: 'color.removed' })).toBeNull()
     expect(fields.padding).toMatchObject({ type: 'select' })
   })
 
@@ -85,5 +90,14 @@ describe('tokens', () => {
     expect(tokenVar(defaultTokens, 'color.primary')).toBe('var(--atelier-color-primary)')
     expect(tokenVar(defaultTokens, 'color.nope')).toBeUndefined()
     expect(tokenVar(defaultTokens, 42)).toBeUndefined()
+  })
+
+  it('adds a children field for allowed child types, and rejects unknown ones (FR-BLOCK-10)', () => {
+    const child = { slug: 'item', component: () => null, fields: [], label: 'Item' }
+    const parent = { slug: 'cols', allowedChildren: ['item'], component: () => null, fields: [], label: 'Cols' }
+    const [, cols] = toPayloadBlocks(buildRegistry([child, parent]), defaultTokens)
+    const kids = cols.fields.find((f) => 'name' in f && f.name === 'children') as { blocks: { slug: string }[] }
+    expect(kids.blocks.map((b) => b.slug)).toEqual(['item'])
+    expect(() => toPayloadBlocks(buildRegistry([{ ...parent, allowedChildren: ['nope'] }]), defaultTokens)).toThrow(/nope/)
   })
 })

@@ -86,6 +86,9 @@ export const RenderBlocks = async ({ config, editing = false, locale, pageId, se
     }
     const props: BlockProps = {
       id,
+      children: block.allowedChildren?.length ? (
+        <RenderBlocks config={config} editing={editing} locale={locale} pageId={pageId} sections={row.children as Row[]} />
+      ) : undefined,
       data: resolveTokens(block.fields, row, atelier.tokens),
       editing,
       locale,
