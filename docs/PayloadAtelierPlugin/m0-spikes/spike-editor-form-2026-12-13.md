@@ -1,0 +1,26 @@
+---
+id: "spike-editor-form-2026-12-13"
+status: "todo"
+priority: "critical"
+assignee: "safi"
+dueDate: null
+created: "2026-12-13T10:00:00.000Z"
+modified: "2026-12-13T10:00:00.000Z"
+labels: ["m0", "spike", "editor"]
+order: 1
+---
+
+# Spike: editor form in a custom admin view
+
+Register a full-screen admin view. Render one block row's Payload fields with `Form` and `RenderFields` from `@payloadcms/ui`: a text field, a localized array, an upload and a rich text. Switch locale and save as a draft.
+
+This is the top risk: no official Payload v3 example does it.
+
+- [ ] All four field types edit and save in two locales
+- [ ] Result and code notes written to `PROGRESS.md`
+
+> [!warning] Fallback
+> Mount Payload's native document form for the selected row in the sidebar and cut the editor around it. If this fallback is needed, stop. Tell Safi, because it changes the editor design.
+
+> [!note]
+> Throwaway spike in `dev/`, not shipped code. Exit criteria in `docs/spec/06-build-spec.md`, section 8, M0.

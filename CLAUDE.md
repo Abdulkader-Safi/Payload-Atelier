@@ -10,7 +10,7 @@ Payload Atelier (`@binafold/payload-atelier`) is a Payload CMS 3 plugin: develop
 
 ## Task workflow
 
-Track every task with the `md-kanban` skill. The board is `tasks/`, with one subfolder per milestone (`tasks/m0-spikes/`, `tasks/m1-foundation/` and so on). Each task names the FR or NFR IDs it covers.
+Track every task with the `md-kanban` skill. The board is `docs/PayloadAtelierPlugin/`, with one subfolder per milestone (`m0-spikes/` to `m9-release/`). Each task names the FR or NFR IDs it covers.
 
 For each task:
 
@@ -18,6 +18,8 @@ For each task:
 2. Do the work and run the tests it touches.
 3. Set the card to `done`, noting what was built and any deviation (deviations also go in `PROGRESS.md`).
 4. Commit the code and the card together, one commit per task, with the task title as the subject.
+
+Every new branch gets a GitHub PR, written to the writing rules. This repo is public: never put a Claude session link in a commit message or PR body.
 
 ## Changing the spec
 
