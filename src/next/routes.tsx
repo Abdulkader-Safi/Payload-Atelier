@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import type { SanitizedConfig } from 'payload'
 
+import { connection } from 'next/server.js'
 import { getPayload } from 'payload'
 
 import { getAtelier } from '../index.js'
@@ -13,6 +14,7 @@ type Config = Promise<SanitizedConfig> | SanitizedConfig
 type PageArgs = { params: Promise<{ path?: string[] }> }
 
 const lookup = async (config: Config, args: PageArgs) => {
+  await connection() // per request, never prerendered at build: the database may not exist yet
   const payload = await getPayload({ config })
   const { path } = await args.params
   return { payload, resolved: await resolvePage({ payload, segments: path }) }
@@ -68,6 +70,7 @@ const origin = (config: SanitizedConfig) =>
 
 /** Minimal sitemap: every published page in every locale. Hreflang, noindex and XSL arrive in M7. */
 export const atelierSitemap = (config: Config) => async () => {
+  await connection() // without this, next build runs the handler once and serves a frozen sitemap
   const payload = await getPayload({ config })
   const atelier = getAtelier(payload.config)
   if (!atelier?.enabled) {
@@ -104,6 +107,7 @@ export const atelierSitemap = (config: Config) => async () => {
 }
 
 export const atelierRobots = (config: Config) => async () => {
+  await connection()
   const payload = await getPayload({ config })
   return new Response(
     `User-agent: *\nAllow: /\n\nSitemap: ${origin(payload.config)}/sitemap.xml\n`,
