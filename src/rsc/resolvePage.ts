@@ -31,7 +31,7 @@ export const splitPath = (segments: string[] | undefined, codes: string[]) => {
     }
   })
   const locale = parts.length && codes.includes(parts[0]) ? parts.shift() : undefined
-  return { locale, path: `/${parts.join('/')}` }
+  return { locale, parts, path: `/${parts.join('/')}` }
 }
 
 export type ResolvedPage =
@@ -61,7 +61,8 @@ export const resolvePage = async ({
 
   // The default locale lives at /{slug}; /{default}/{slug} is the same page.
   if (split.locale && split.locale === defaultLocale) {
-    return { kind: 'redirect', to: split.path }
+    // Rebuilt from re-encoded segments: a decoded `%2F%2Fevil.com` must not become `//evil.com`.
+    return { kind: 'redirect', to: `/${split.parts.map(encodeURIComponent).join('/')}` }
   }
   const locale = split.locale ?? defaultLocale
 

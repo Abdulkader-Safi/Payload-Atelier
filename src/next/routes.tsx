@@ -75,6 +75,7 @@ export const atelierSitemap = (config: Config) => async () => {
       collection: atelier.collectionSlug,
       depth: 0,
       locale: locale as 'all',
+      overrideAccess: false, // the host's read access applies, as on the pages themselves
       pagination: false,
       select: { path: true, updatedAt: true },
       where: { _status: { equals: 'published' } },
