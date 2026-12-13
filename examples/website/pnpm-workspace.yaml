@@ -1,0 +1,5 @@
+# Own workspace root, so this app installs on its own and never joins the plugin's workspace.
+allowBuilds:
+  esbuild: true
+  sharp: true
+  unrs-resolver: true

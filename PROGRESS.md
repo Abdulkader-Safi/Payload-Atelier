@@ -17,6 +17,8 @@ Build status against `docs/spec/06-build-spec.md`. Cards live in `docs/PayloadAt
 - 2026-12-13: `eslint.config.js` now applies its `defaultESLintIgnores` list; the template defined it but never used it, so `pnpm lint` crawled `.next/` for minutes. Now 8 s.
 - 2026-12-13: Vitest includes only `dev/**/int.spec.ts` and `src/**/*.test.ts`; the template also collected the Playwright spec.
 
+- 2026-12-13: added `examples/website/`, the website template with the packed plugin installed. Not in the signed-off spec; recorded as a dated change in 04 and 05 and regenerated into 06. Production build and the template's 4 Playwright tests pass with `atelier()` in its plugins.
+
 ## M0 spike results
 
 ### Spike 1: editor form in a custom view (passed, 2026-12-13)
@@ -77,7 +79,7 @@ In-memory MongoDB failed once to connect at startup ("operation was interrupted"
 
 While re-running spike 2 the latency rose to a 1.3 s median. The cause was outside the editor: Payload's dev-time type generation (`typescript.autoGenerate`, on by default) starts a `payload generate:types` child on every config reload, and these never exited. 30 of them were running at about 40% CPU each, pushing the load average to 55 on 12 cores. The dev config now sets `autoGenerate: false`; run `pnpm dev:generate-types` after a schema change. With them gone, latency dropped to the numbers above.
 
-Worth checking in M9: whether this happens in a plain Payload 3.96 app with SQLite, and if so, a line in the README and an upstream issue.
+Checked in `examples/website/` (plain website template, SQLite, default `autoGenerate`): three config reloads left no stuck process. So the cause is something in `dev/`'s setup, not Payload itself, and there's no README warning to write. `dev/` keeps `autoGenerate: false`.
 
 ## Measurements
 

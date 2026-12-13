@@ -5,7 +5,7 @@ Status: signed off 2026-12-13
 For each decision: what was chosen, what else was considered, and why, traced to a requirement (Stage 3) or the mission and users (Stages 1 and 2).
 
 > **Constraints going in:** Payload CMS 3 and Next.js only (Stage 1). No new runtime services, no hosted component, $0 running cost (MIT, open source). Solo developer (Safi) under the Binafold name. Filament Atelier 1.2.0 is the behavioural reference (`Projects/atelier`); its PHP doesn't port, but its data model, JSON-LD builder and editor behaviour do. Install must work on a stock `create-payload-app` project (NFR-08).
-> **Changes:** none yet.
+> **Changes:** 2026-12-13, added `examples/website/`: Payload's website template (3.96.0, SQLite) with the plugin installed from the `pnpm pack` tarball, on port 3001. `dev/` reads `src/` through tsconfig paths, so only a separate host app tests the compiled `dist/`, the package exports and the peer dependencies, and a production `next build`. It complements the CI install smoke test on a fresh blank-template project (FR-INSTALL-01); it doesn't replace it. Safi asked for an example project to build and test the plugin.
 
 Versions checked on npm on 2026-12-13: `payload` 3.96.0 (published 2026-12-12), `@payloadcms/ui` 3.96.0, `next` 16.5.0 in Payload's website template, `tailwindcss` 4.3.5, `@dnd-kit/core` 6.3.1, `@dnd-kit/sortable` 10.0.0, `vitest` 5.1.2, `@playwright/test` 1.66.0.
 
@@ -151,7 +151,7 @@ Versions checked on npm on 2026-12-13: `payload` 3.96.0 (published 2026-12-12), 
 
 ## Testing and CI
 
-- **Choice:** Vitest for unit tests (graph builder, URL safety, token signing, tree operations, undo history) and integration tests through Payload's Local API on each adapter: SQLite file, Postgres in a GitHub Actions service container, MongoDB via `mongodb-memory-server`. Playwright 1.66 for end to end against `dev/` (editor flows, publish, preview link, RTL, keyboard reordering). `@axe-core/playwright` for WCAG checks on the editor and on a page of every bundled block (NFR-06). Lighthouse CI on one published page for NFR-02. GitHub Actions: the full matrix on every PR, plus a weekly run against `payload@latest`.
+- **Choice:** Vitest for unit tests (graph builder, URL safety, token signing, tree operations, undo history) and integration tests through Payload's Local API on each adapter: SQLite file, Postgres in a GitHub Actions service container, MongoDB via `mongodb-memory-server`. Playwright 1.66 for end to end against `dev/` (editor flows, publish, preview link, RTL, keyboard reordering). `@axe-core/playwright` for WCAG checks on the editor and on a page of every bundled block (NFR-06). Lighthouse CI on one published page for NFR-02. `examples/website/` (the website template with the packed plugin installed) runs a production build and the template's Playwright tests plus Atelier's own, so every milestone is checked in a real host the way users install it. GitHub Actions: the full matrix on every PR, plus a weekly run against `payload@latest`.
 - **Why:** FR-INSTALL-02, NFR-02, NFR-05, NFR-06.
 
 ## Distribution and releases

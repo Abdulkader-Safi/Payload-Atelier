@@ -2,6 +2,8 @@
 
 Status: signed off 2026-12-13
 
+> Changes: 2026-12-13, added `examples/website/`: Payload's website template (3.96.0, SQLite) with the plugin installed from the `pnpm pack` tarball, on port 3001. `dev/` reads `src/` through tsconfig paths, so only a separate host app tests the compiled `dist/`, the package exports and the peer dependencies, and a production `next build`. It complements the CI install smoke test on a fresh blank-template project (FR-INSTALL-01); it doesn't replace it. Safi asked for an example project to build and test the plugin.
+
 The engineering blueprint. Tech context: a Payload 3.96+ plugin (`@binafold/payload-atelier`) in the host's Next.js 16 app. It stores everything in Payload collections and globals, edits in a custom admin view built from `@payloadcms/ui` and dnd-kit, and renders public pages with React Server Components styled by Tailwind 4 (Stage 4).
 
 ## Architecture
@@ -268,6 +270,7 @@ Enforced in Payload access functions on the collections and globals, and in the 
 
 - **Unit (Vitest):** `safeUrl` with a table of hostile inputs; token sign and verify, including expiry and tampering; graph builder (merge by `@id`, pruning, escaping) against fixtures ported from Filament's tests; path computation; tree operations (insert at index, move, duplicate with new ids); undo history coalescing; locale collapse with fallback; token resolution.
 - **Integration (Vitest plus Payload Local API, run on every adapter):** per-locale slug uniqueness; localized fields inside non-localized blocks; draft save doesn't change the published doc; publish and unpublish; `access.publish` enforcement through REST; redirect written on slug change, both old URLs to the current one, 404 when the target is unpublished; sitemap contents with noindex per locale; version pruning; form-builder present and absent, in both plugin orders.
+- **Example host (`examples/website/`):** the website template with the plugin installed from the `pnpm pack` tarball. `pnpm atelier` rebuilds and reinstalls it; `pnpm build` and `pnpm test:e2e` there must pass at the end of every milestone, with Atelier's own specs added as features land.
 - **End to end (Playwright against `dev/`):** install smoke test on a fresh `create-payload-app` project in CI (FR-INSTALL-01); editor flows covering add anywhere, drag, keyboard move, duplicate, hide, delete then undo, and ten-step undo and redo; locale switch and RTL; preview updates within 1 s (timed, NFR-01); click-to-select; preview link in a fresh context; publish; menu items dragged, nested and promoted back out.
 - **Accessibility:** `@axe-core/playwright` on the editor in both admin languages and on a fixture page with every bundled block (NFR-06). Zero serious or critical violations.
 - **Performance:** Lighthouse CI (mobile) on the fixture page in a production build (NFR-02). A seed script for NFR-04 (1,000 pages × 40 sections × 3 locales) with timings for list load, editor open and sitemap.
