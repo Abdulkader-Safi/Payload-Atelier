@@ -4,6 +4,8 @@ import type { ClientBlock, ClientField, FormState, SanitizedDocumentPermissions 
 import { Form, FormSubmit, RenderFields, useConfig, useServerFunctions } from '@payloadcms/ui'
 import { useCallback } from 'react'
 
+import { Autosave } from './Autosave.js'
+
 // M0 spike 1: client half. Renders only block row 0's fields inside a Payload Form.
 export function SpikeEditorClient({
   id,
@@ -50,7 +52,8 @@ export function SpikeEditorClient({
   }
 
   return (
-    <div style={{ margin: '0 auto', maxWidth: 720, padding: 32 }}>
+    <div style={{ display: 'flex', height: '100vh' }}>
+    <div id="spike-form" style={{ overflow: 'auto', padding: 32, width: 420 }}>
       <p>
         Locale: <strong id="spike-locale">{locale}</strong> ·{' '}
         <a href={`?locale=${locale === 'en' ? 'ar' : 'en'}`} id="spike-switch">
@@ -71,7 +74,13 @@ export function SpikeEditorClient({
           permissions={true}
         />
         <FormSubmit>Save draft</FormSubmit>
+        <Autosave
+          action={`${api}/spike-pages/${id}?draft=true&autosave=true&locale=${locale}&depth=0`}
+          frameId="spike-frame"
+        />
       </Form>
+    </div>
+    <iframe id="spike-frame" sandbox="allow-same-origin allow-scripts" src={`/spike-preview/${id}?locale=${locale}`} style={{ border: 0, flex: 1 }} title="Preview" />
     </div>
   )
 }

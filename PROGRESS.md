@@ -32,6 +32,20 @@ What it took, for M2:
 - Load the draft with `fallbackLocale: false`, or the Arabic form opens holding the English values and saving copies them into Arabic.
 - Undocumented imports used: `Form`, `FormSubmit`, `RenderFields`, `useConfig`, `useServerFunctions`, and `buildFormState`. These go in `src/admin/payload-ui.ts` in M2.
 
+### Spike 2: preview latency (passed, 2026-12-13)
+
+From the last keystroke to the repainted preview: median 625 ms, worst 663 ms, over 30 edits in 3 runs. Target 1 s. 500 ms of it is the autosave debounce, so the draft save, `router.refresh()` and paint take about 125 ms. No fallback needed.
+
+Setup: a 12-section page, the spike editor at `/admin/spike-editor/:id` with the preview route `/spike-preview/:id` in an iframe, `next dev`, SQLite. The editor saves with `PATCH ?draft=true&autosave=true`, then posts `atelier:refresh`; the preview calls `router.refresh()` and posts `atelier:painted` two animation frames after the new render commits. Proof: `dev/spike/latency.e2e.spec.ts`.
+
+Scroll position held at 2400 px through every refresh, and a marker set on the iframe's `window` survived, so the iframe never reloaded. No reload means stylesheets aren't refetched, so no flash of unstyled content.
+
+Hardware: measured on an M2 Pro with 16 GB, not the 2021 M1 the spec names. The 125 ms of real work has room to double on slower hardware and still stay under 1 s.
+
+For M2: the bridge needs a same-origin iframe with `allow-scripts` and `allow-same-origin` (ESLint warns about that pair); the preview token from FR-EDIT replaces the spike's unauthenticated draft read.
+
 ## Measurements
 
-None yet.
+| What | Result | Target | Where |
+|------|--------|--------|-------|
+| Preview pause-to-painted, 12 sections | median 625 ms, max 663 ms | 1 s | M2 Pro 16 GB, `next dev`, SQLite |
