@@ -7,7 +7,8 @@ Build status against `docs/spec/06-build-spec.md`. Cards live in `docs/PayloadAt
 | Milestone | Status |
 |-----------|--------|
 | M0: de-risk | done, all five spikes passed with no fallback |
-| M1 to M9 | not started |
+| M1 | done 2026-12-13, PR #4. Open until M2: FR-LAYOUT-02, FR-TOKEN-02 and FR-BLOCK-06 need the preview |
+| M2 to M9 | not started |
 
 ## Deviations from the spec
 
