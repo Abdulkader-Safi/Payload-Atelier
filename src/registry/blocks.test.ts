@@ -1,0 +1,85 @@
+import type { Field } from 'payload'
+
+import { describe, expect, it } from 'vitest'
+
+import { defaultTokens, mergeTokens, tokenVar } from '../lib/tokens.js'
+import { defineBlock } from '../options.js'
+import { buildRegistry, toPayloadBlock } from './blocks.js'
+
+const Hero = () => null
+
+const hero = defineBlock({
+  slug: 'hero',
+  component: Hero,
+  defaults: { align: 'left', heading: 'Welcome' },
+  fields: [
+    { name: 'heading', type: 'text' },
+    { type: 'row', fields: [{ name: 'align', type: 'select', options: ['left', 'center'] }] },
+    { name: 'items', type: 'array', fields: [{ name: 'label', type: 'text' }] },
+  ],
+  label: 'Hero',
+  supports: ['background', 'padding'],
+  translated: ['heading', 'items'],
+})
+
+const byName = (fields: Field[]): Record<string, Field> =>
+  Object.fromEntries(
+    fields.flatMap((f) => ('fields' in f && !('name' in f) ? Object.entries(byName(f.fields)) : 'name' in f ? [[f.name, f]] : [])),
+  )
+
+describe('toPayloadBlock', () => {
+  const block = toPayloadBlock(hero, defaultTokens)
+  const fields = byName(block.fields)
+
+  it('localizes translated fields only, arrays as a whole list (FR-BLOCK-03)', () => {
+    expect(fields.heading).toMatchObject({ localized: true })
+    expect(fields.items).toMatchObject({ localized: true })
+    expect(fields.align).not.toHaveProperty('localized')
+  })
+
+  it('applies defaults, including inside a row (FR-BLOCK-04)', () => {
+    expect(fields.heading).toMatchObject({ defaultValue: 'Welcome' })
+    expect(fields.align).toMatchObject({ defaultValue: 'left' })
+  })
+
+  it('adds hidden plus the supported shared controls (FR-BLOCK-05)', () => {
+    expect(fields.hidden).toMatchObject({ type: 'checkbox', defaultValue: false })
+    expect(fields.background).toMatchObject({ type: 'select', custom: { atelierToken: true } })
+    expect((fields.background as { options: { value: string }[] }).options.map((o) => o.value)).toContain('color.primary')
+    expect(fields.padding).toMatchObject({ type: 'select' })
+  })
+
+  it('adds no shared controls when the block declares none', () => {
+    const plain = byName(toPayloadBlock({ ...hero, supports: [] }, defaultTokens).fields)
+    expect(plain.background).toBeUndefined()
+    expect(plain.padding).toBeUndefined()
+  })
+
+  it('rejects reserved names and unknown translated fields', () => {
+    expect(() => toPayloadBlock({ ...hero, fields: [{ name: 'hidden', type: 'text' }], translated: [] }, defaultTokens)).toThrow(/reserved/)
+    expect(() => toPayloadBlock({ ...hero, translated: ['nope'] }, defaultTokens)).toThrow(/doesn't exist/)
+  })
+})
+
+describe('buildRegistry', () => {
+  it('replaces a component through overrides and rejects duplicate keys', () => {
+    const Other = () => null
+    expect(buildRegistry([hero], { hero: Other }).get('hero')?.component).toBe(Other)
+    expect(() => buildRegistry([hero, hero])).toThrow(/two blocks/)
+  })
+})
+
+describe('tokens', () => {
+  it('overrides one token without restating the group (FR-TOKEN-01)', () => {
+    const tokens = mergeTokens({ color: { primary: '#ff0000' } })
+    expect(tokens.color.primary).toBe('#ff0000')
+    expect(tokens.color.text).toBe(defaultTokens.color.text)
+    expect(tokens.space).toEqual(defaultTokens.space)
+  })
+
+  it('turns a known key into its variable and ignores the rest', () => {
+    expect(tokenVar(defaultTokens, 'color.primary')).toBe('var(--atelier-color-primary)')
+    expect(tokenVar(defaultTokens, 'color.nope')).toBeUndefined()
+    expect(tokenVar(defaultTokens, 42)).toBeUndefined()
+  })
+})

@@ -1,11 +1,11 @@
 ---
 id: "block-registry-2026-12-13"
-status: "backlog"
+status: "done"
 priority: "high"
 assignee: "safi"
 dueDate: null
 created: "2026-12-13T10:00:00.000Z"
-modified: "2026-12-13T10:00:00.000Z"
+modified: "2026-12-13T13:25:28.000Z"
 labels: ["m1", "api", "blocks"]
 order: 3
 ---
@@ -26,3 +26,13 @@ Covers: FR-BLOCK-01, FR-BLOCK-02, FR-BLOCK-03, FR-BLOCK-04, FR-BLOCK-05.
 
 > [!note]
 > Milestone M1: foundation and public rendering. Full context in `docs/spec/06-build-spec.md`, section 8. Starts after the previous milestone's exit criteria pass.
+
+## Done
+
+Built `src/registry/blocks.ts`. `toPayloadBlock` turns a definition into a Payload block: `translated` names get `localized: true` (arrays as a whole list), `defaults` become `defaultValue`, and every row gets a `hidden` checkbox plus the shared controls it declares in a collapsed "Section style" group. Picker metadata (icon, category, label field, supports) sits in `admin.custom.atelier`, where the client editor can read it. Reserved field names, unknown translated names and duplicate keys throw at config time with the block named. `buildRegistry` applies component overrides.
+
+`src/lib/tokens.ts` holds Filament's token values as fallbacks behind the shadcn variables (`var(--primary, #171717)`), `mergeTokens` for single-key overrides, `tokenVar` and `tokenField`.
+
+Deviation: a Payload select can't store `{ token: 'color.primary' }`, so token fields store the key string and carry `custom.atelierToken`. Recorded in PROGRESS.md.
+
+The acceptance boxes stay open until the sections field and RenderBlocks exist (shared-control styles on the root element), and FR-BLOCK-01 and FR-BLOCK-02's picker checks wait for the M2 editor.

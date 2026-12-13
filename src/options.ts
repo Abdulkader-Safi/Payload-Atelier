@@ -1,6 +1,9 @@
 import type { Access, Field, FieldAccess, Payload } from 'payload'
 import type { ComponentType, CSSProperties, ReactNode } from 'react'
 
+import { mergeTokens } from './lib/tokens.js'
+import { buildRegistry } from './registry/blocks.js'
+
 /** Shared section controls a block can opt into (FR-BLOCK-05). */
 export type SharedControl = 'background' | 'padding'
 
@@ -136,7 +139,9 @@ export type ResolvedOptions = {
   linkExpiry: number
   mediaCollection: string
   options: AtelierOptions
+  registry: Map<string, BlockDefinition>
   revisionsKeep: number
+  tokens: Tokens
   widths: number[]
 }
 
@@ -151,7 +156,9 @@ export const resolveOptions = (options: AtelierOptions): ResolvedOptions => {
     linkExpiry: options.preview?.linkExpiry ?? 24 * 60 * 60,
     mediaCollection: options.mediaCollection ?? 'media',
     options,
+    registry: buildRegistry(options.blocks ?? [], options.overrides),
     revisionsKeep: options.revisions?.keep ?? 20,
+    tokens: mergeTokens(options.tokens as Partial<Tokens>),
     widths: options.preview?.widths ?? [1280, 820, 390],
   }
 }

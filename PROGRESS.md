@@ -18,6 +18,7 @@ Build status against `docs/spec/06-build-spec.md`. Cards live in `docs/PayloadAt
 - 2026-12-13: Vitest includes only `dev/**/int.spec.ts` and `src/**/*.test.ts`; the template also collected the Playwright spec.
 
 - 2026-12-13: added `examples/website/`, the website template with the packed plugin installed. Not in the signed-off spec; recorded as a dated change in 04 and 05 and regenerated into 06. Production build and the template's 4 Playwright tests pass with `atelier()` in its plugins.
+- 2026-12-13: token fields store the key as a string (`color.primary`) in a select marked `custom.atelierToken`, not `{ token: 'color.primary' }` as 04 describes. A Payload select can only hold a string. The renderer resolves marked fields to `var(--atelier-color-primary)`, so FR-TOKEN-03 behaves the same.
 
 ## M0 spike results
 
