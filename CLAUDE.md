@@ -35,6 +35,7 @@ pnpm 12 and Node 26. `dev/` is a Payload + Next app that installs the plugin fro
 - `pnpm build`: SWC to `dist/` plus `tsc` types
 - `pnpm lint`
 - `pnpm dev:generate-importmap`: run after adding or renaming an admin component path
+- `pnpm dev:generate-types`: run after a schema change (dev auto-generation is off because its child processes never exit)
 
 `DATABASE_URL` picks the adapter (`dev/db.ts`): unset means SQLite at `dev/payload.db`, `postgres://...` Postgres, `mongodb://...` MongoDB, `mongodb-memory` in-memory MongoDB.
 

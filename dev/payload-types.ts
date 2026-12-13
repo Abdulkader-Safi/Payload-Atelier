@@ -127,35 +127,44 @@ export interface SpikePage {
   id: number;
   title?: string | null;
   slug?: string | null;
+  pageType?: ('page' | 'post') | null;
   sections?:
-    | {
-        heading?: string | null;
-        items?:
-          | {
-              label?: string | null;
-              id?: string | null;
-            }[]
-          | null;
-        image?: (number | null) | Media;
-        body?: {
-          root: {
-            type: string;
-            children: {
-              type: any;
-              version: number;
+    | (
+        | {
+            quote?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'spikeQuote';
+          }
+        | {
+            heading?: string | null;
+            items?:
+              | {
+                  label?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            image?: (number | null) | Media;
+            body?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
               [k: string]: unknown;
-            }[];
-            direction: ('ltr' | 'rtl') | null;
-            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-            indent: number;
-            version: number;
-          };
-          [k: string]: unknown;
-        } | null;
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'spike';
-      }[]
+            } | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'spike';
+          }
+      )[]
     | null;
   updatedAt: string;
   createdAt: string;
@@ -290,9 +299,17 @@ export interface PayloadMigration {
 export interface SpikePagesSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
+  pageType?: T;
   sections?:
     | T
     | {
+        spikeQuote?:
+          | T
+          | {
+              quote?: T;
+              id?: T;
+              blockName?: T;
+            };
         spike?:
           | T
           | {

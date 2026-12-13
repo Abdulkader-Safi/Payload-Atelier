@@ -6,7 +6,7 @@ Build status against `docs/spec/06-build-spec.md`. Cards live in `docs/PayloadAt
 
 | Milestone | Status |
 |-----------|--------|
-| M0: de-risk | in progress |
+| M0: de-risk | done, all five spikes passed with no fallback |
 | M1 to M9 | not started |
 
 ## Deviations from the spec
@@ -34,7 +34,7 @@ What it took, for M2:
 
 ### Spike 2: preview latency (passed, 2026-12-13)
 
-From the last keystroke to the repainted preview: median 625 ms, worst 663 ms, over 30 edits in 3 runs. Target 1 s. 500 ms of it is the autosave debounce, so the draft save, `router.refresh()` and paint take about 125 ms. No fallback needed.
+From the last keystroke to the repainted preview: median 580 ms, worst 602 ms, over 30 edits in 3 runs (re-measured after the fix below; the first measurement, 625 ms median, already ran on a loaded machine). Target 1 s. 500 ms of it is the autosave debounce, so the draft save, `router.refresh()` and paint take about 80 ms. No fallback needed.
 
 Setup: a 12-section page, the spike editor at `/admin/spike-editor/:id` with the preview route `/spike-preview/:id` in an iframe, `next dev`, SQLite. The editor saves with `PATCH ?draft=true&autosave=true`, then posts `atelier:refresh`; the preview calls `router.refresh()` and posts `atelier:painted` two animation frames after the new render commits. Proof: `dev/spike/latency.e2e.spec.ts`.
 
@@ -66,10 +66,23 @@ Open point for M3 (revisions): with `revisions.keep: 20` passed straight to `max
 
 In-memory MongoDB failed once to connect at startup ("operation was interrupted") and passed on two reruns. CI should retry that job once.
 
+### Spike 5: blocks per page type (passed, 2026-12-13)
+
+`filterOptions` on a blocks field works in 3.96 and covers both paths, so no picker filter or custom `validate` is needed.
+
+- Save: a `post` holding a block it doesn't allow is rejected with an error naming `sections`, on create and when an existing page switches type. Passes on all three adapters (`dev/spike/int.spec.ts`).
+- Picker: in Payload's native edit view, the "add block" drawer offers both blocks for a `page` and only the allowed one once the type changes to `post`, without a reload (`dev/spike/filter.e2e.spec.ts`). The allowed list travels in form state as `blocksFilterOptions` on the blocks field, so the M2 picker can read it from there.
+
+### Stuck type-generation processes (found 2026-12-13)
+
+While re-running spike 2 the latency rose to a 1.3 s median. The cause was outside the editor: Payload's dev-time type generation (`typescript.autoGenerate`, on by default) starts a `payload generate:types` child on every config reload, and these never exited. 30 of them were running at about 40% CPU each, pushing the load average to 55 on 12 cores. The dev config now sets `autoGenerate: false`; run `pnpm dev:generate-types` after a schema change. With them gone, latency dropped to the numbers above.
+
+Worth checking in M9: whether this happens in a plain Payload 3.96 app with SQLite, and if so, a line in the README and an upstream issue.
+
 ## Measurements
 
 | What | Result | Target | Where |
 |------|--------|--------|-------|
-| Preview pause-to-painted, 12 sections | median 625 ms, max 663 ms | 1 s | M2 Pro 16 GB, `next dev`, SQLite |
+| Preview pause-to-painted, 12 sections | median 580 ms, max 602 ms | 1 s | M2 Pro 16 GB, `next dev`, SQLite |
 | Version rows after 100 autosaves | 2 | 1 draft row per document | all three adapters |
 | Version rows after 30 publish-and-edit cycles, `maxPerDoc: 20` | 20 (10 published, 10 drafts) | capped at 20 | all three adapters |

@@ -4,10 +4,14 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 
+import type { SpikePage } from '../payload-types.js'
+
 // M0 spike 3: run once per adapter (DATABASE_URL picks it, see dev/db.ts).
 let payload: Payload
 const run = Date.now().toString(36)
 const slug = (s: string) => `${s}-${run}`
+// only spike rows have headings and items; TS infers the type guard
+const rows = (d: { sections?: SpikePage['sections'] }) => (d.sections || []).filter((s) => s.blockType === 'spike')
 
 beforeAll(async () => {
   payload = await getPayload({ config })
@@ -78,15 +82,15 @@ describe(`adapters (${process.env.DATABASE_URL || 'sqlite'})`, () => {
     })
 
     // English untouched
-    expect(readEn.sections!.map((s) => s.heading)).toEqual(['Hello', 'Second'])
-    expect(readEn.sections![0].items!.map((i) => i.label)).toEqual(['one'])
+    expect(rows(readEn).map((s) => s.heading)).toEqual(['Hello', 'Second'])
+    expect(rows(readEn)[0].items!.map((i) => i.label)).toEqual(['one'])
     // Arabic saved per locale, one shared order
     expect(readAr.sections!.map((s) => s.id)).toEqual(en.map((s) => s.id))
-    expect(readAr.sections![0].heading).toBe('مرحبا')
-    expect(readAr.sections![0].items!.map((i) => i.label)).toEqual(['واحد', 'اثنان'])
+    expect(rows(readAr)[0].heading).toBe('مرحبا')
+    expect(rows(readAr)[0].items!.map((i) => i.label)).toEqual(['واحد', 'اثنان'])
     // untranslated field falls back to English, and is empty without fallback
-    expect(readAr.sections![1].heading).toBe('Second')
-    expect(readArNoFallback.sections![1].heading ?? null).toBeNull()
+    expect(rows(readAr)[1].heading).toBe('Second')
+    expect(rows(readArNoFallback)[1].heading ?? null).toBeNull()
 
     // reordering in one locale reorders every locale
     await payload.update({
@@ -96,7 +100,7 @@ describe(`adapters (${process.env.DATABASE_URL || 'sqlite'})`, () => {
       locale: 'en',
     })
     const after = await payload.findByID({ id: doc.id, collection: 'spike-pages', locale: 'ar' })
-    expect(after.sections!.map((s) => s.heading)).toEqual(['Second', 'مرحبا'])
+    expect(rows(after).map((s) => s.heading)).toEqual(['Second', 'مرحبا'])
   })
 })
 
@@ -140,5 +144,29 @@ describe(`versions (${process.env.DATABASE_URL || 'sqlite'})`, () => {
     expect(rows.after30Cycles).toBeLessThanOrEqual(20)
     expect(live.title).toBe('live 31')
     expect(draft.title).toBe('draft 31')
+  })
+})
+
+describe(`block filter (${process.env.DATABASE_URL || 'sqlite'})`, () => {
+  test('filterOptions limits blocks per page type on save', async () => {
+    // save path: a post may not hold a quote block, a page may
+    await expect(
+      payload.create({
+        collection: 'spike-pages',
+        data: { slug: slug('post-quote'), pageType: 'post', sections: [{ blockType: 'spikeQuote', quote: 'no' }] },
+        locale: 'en',
+      }),
+    ).rejects.toThrow(/sections/i)
+    const page = await payload.create({
+      collection: 'spike-pages',
+      data: { slug: slug('page-quote'), pageType: 'page', sections: [{ blockType: 'spikeQuote', quote: 'yes' }] },
+      locale: 'en',
+    })
+    expect(page.sections![0].blockType).toBe('spikeQuote')
+
+    // switching an existing page to post with a quote in it is rejected too
+    await expect(
+      payload.update({ id: page.id, collection: 'spike-pages', data: { pageType: 'post' }, locale: 'en' }),
+    ).rejects.toThrow(/sections/i)
   })
 })

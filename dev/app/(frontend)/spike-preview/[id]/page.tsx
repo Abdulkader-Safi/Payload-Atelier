@@ -19,7 +19,7 @@ export default async function SpikePreview({
 
   return (
     <main dir={locale === 'ar' ? 'rtl' : 'ltr'}>
-      {(doc.sections || []).map((s, i) => (
+      {(doc.sections || []).map((s, i) => s.blockType !== 'spike' ? null : (
         <section data-atelier-block={i} key={s.id || i} style={{ borderBottom: '1px solid #ddd', minHeight: 320, padding: 48 }}>
           <h2>{s.heading}</h2>
           <ul>{(s.items || []).map((it, j) => <li key={it.id || j}>{it.label}</li>)}</ul>

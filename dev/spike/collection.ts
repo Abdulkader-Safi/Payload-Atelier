@@ -7,10 +7,13 @@ export const SpikePages: CollectionConfig = {
     { name: 'title', type: 'text', localized: true },
     // spike 3: unique per locale
     { name: 'slug', type: 'text', index: true, localized: true, unique: true },
+    // spike 5: page type decides which blocks are allowed
+    { name: 'pageType', type: 'select', defaultValue: 'page', options: ['page', 'post'] },
     {
       name: 'sections',
       type: 'blocks',
       blocks: [
+        { slug: 'spikeQuote', fields: [{ name: 'quote', type: 'text', localized: true }] },
         {
           slug: 'spike',
           fields: [
@@ -26,6 +29,7 @@ export const SpikePages: CollectionConfig = {
           ],
         },
       ],
+      filterOptions: ({ data }) => (data?.pageType === 'post' ? ['spike'] : true),
     },
   ],
   versions: { drafts: { autosave: { interval: 500 } }, maxPerDoc: 20 },

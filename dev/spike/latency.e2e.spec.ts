@@ -43,6 +43,7 @@ test('preview repaints within 1 s of the pause', async ({ page }) => {
   const sorted = [...samples].sort((a, b) => a - b)
   const median = sorted[Math.floor(sorted.length / 2)]
   const p90 = sorted[Math.ceil(sorted.length * 0.9) - 1]
+  console.log('STEPS', JSON.stringify(await page.evaluate(() => window.__atelierSteps.map((x) => Object.fromEntries(Object.entries(x).map(([k, v]) => [k, Math.round(v)]))))))
   console.log(`LATENCY samples=${JSON.stringify(samples)} median=${median} p90=${p90} max=${sorted.at(-1)}`)
 
   await expect(frame.getByRole('heading', { name: 'Section 1w0123456789' })).toBeVisible()

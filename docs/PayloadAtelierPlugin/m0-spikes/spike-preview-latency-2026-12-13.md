@@ -26,6 +26,6 @@ Build a 12-section page. Edit a field, save the draft with `?draft=true&autosave
 
 ## Done
 
-Passed. Median 625 ms, worst 663 ms from pause to painted over 30 edits; about 125 ms of that is save, refresh and paint, the rest is the 500 ms debounce. Scroll held at 2400 px and the iframe never reloaded. `dev/spike/latency.e2e.spec.ts` measures it.
+Passed. Median 580 ms, worst 602 ms (first run 625 ms on a loaded machine; see `PROGRESS.md`) from pause to painted over 30 edits; about 125 ms of that is save, refresh and paint, the rest is the 500 ms debounce. Scroll held at 2400 px and the iframe never reloaded. `dev/spike/latency.e2e.spec.ts` measures it.
 
 Deviation: measured on an M2 Pro 16 GB, not the 2021 M1 in the spec. Noted in `PROGRESS.md`.

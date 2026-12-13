@@ -59,6 +59,8 @@ export default buildConfig({
   secret: process.env.PAYLOAD_SECRET || 'test-secret_key',
   sharp,
   typescript: {
+    // the dev-time child process never exits and piles up at ~40% CPU each; run pnpm dev:generate-types instead
+    autoGenerate: false,
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
 })
