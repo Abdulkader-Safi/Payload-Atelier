@@ -1,0 +1,66 @@
+import { atelier } from '@binafold/payload-atelier'
+import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import path from 'path'
+import { buildConfig } from 'payload'
+import sharp from 'sharp'
+import { fileURLToPath } from 'url'
+
+import { devDatabase } from './db.js'
+import { testEmailAdapter } from './helpers/testEmailAdapter.js'
+import { seed } from './seed.js'
+import { SpikePages } from './spike/collection.js'
+
+const dirname = path.dirname(fileURLToPath(import.meta.url))
+
+if (!process.env.ROOT_DIR) {
+  process.env.ROOT_DIR = dirname
+}
+
+export default buildConfig({
+  admin: {
+    components: {
+      views: {
+        // M0 spike 1: throwaway full-screen view
+        spikeEditor: {
+          Component: '/spike/SpikeEditorView.js#SpikeEditorView',
+          path: '/spike-editor/:id',
+        },
+      },
+    },
+    importMap: {
+      baseDir: path.resolve(dirname),
+    },
+  },
+  collections: [
+    SpikePages,
+    {
+      slug: 'media',
+      fields: [],
+      upload: {
+        staticDir: path.resolve(dirname, 'media'),
+      },
+    },
+  ],
+  db: await devDatabase(),
+  editor: lexicalEditor(),
+  email: testEmailAdapter,
+  localization: {
+    defaultLocale: 'en',
+    fallback: true,
+    locales: [
+      { code: 'en', label: 'English' },
+      { code: 'ar', label: 'العربية', rtl: true },
+    ],
+  },
+  onInit: async (payload) => {
+    await seed(payload)
+  },
+  plugins: [atelier()],
+  secret: process.env.PAYLOAD_SECRET || 'test-secret_key',
+  sharp,
+  typescript: {
+    // the dev-time child process never exits and piles up at ~40% CPU each; run pnpm dev:generate-types instead
+    autoGenerate: false,
+    outputFile: path.resolve(dirname, 'payload-types.ts'),
+  },
+})

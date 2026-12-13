@@ -1,11 +1,11 @@
 ---
 id: "scaffold-plugin-2026-12-13"
-status: "backlog"
+status: "done"
 priority: "high"
 assignee: "safi"
 dueDate: null
 created: "2026-12-13T10:00:00.000Z"
-modified: "2026-12-13T10:00:00.000Z"
+modified: "2026-12-13T11:10:10.000Z"
 labels: ["m1", "setup"]
 order: 1
 ---
@@ -23,3 +23,9 @@ Start from `payloadcms/plugin-template`: pnpm, plugin in `src/`, `dev/` Payload 
 
 > [!note]
 > Milestone M1: foundation and public rendering. Full context in `docs/spec/06-build-spec.md`, section 8. Starts after the previous milestone's exit criteria pass.
+
+## Done
+
+Scaffolded with `create-payload-app@3.96.0 -t plugin`, renamed to `@binafold/payload-atelier` 0.0.0, demo code removed, `atelier()` is an empty skeleton with `enabled`. `dev/db.ts` picks SQLite, Postgres or MongoDB from `DATABASE_URL`; English and Arabic locales on. `pnpm build`, `pnpm lint` and `pnpm test:int --run` pass; the dev admin serves at `/admin`.
+
+Done ahead of M1 because the M0 spikes need `dev/`. Package exports for `./next`, `./blocks` and `./tailwind.css` are left for the milestones that create them. Template fixes logged in `PROGRESS.md`.
