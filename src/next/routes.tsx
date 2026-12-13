@@ -4,6 +4,7 @@ import type { SanitizedConfig } from 'payload'
 import { getPayload } from 'payload'
 
 import { getAtelier } from '../index.js'
+import { layoutFor } from '../options.js'
 import { AtelierTokens } from '../rsc/AtelierTokens.js'
 import { RenderBlocks } from '../rsc/RenderBlocks.js'
 import { localesOf, resolvePage } from '../rsc/resolvePage.js'
@@ -36,8 +37,7 @@ export const atelierPage = (config: Config) => {
     }
     const atelier = getAtelier(payload.config)!
     const { locale, page, rtl } = resolved
-    const layout = atelier.layouts[String(page.layout)] ?? atelier.layouts[atelier.defaultLayout!]
-    const Layout = layout.component
+    const Layout = layoutFor(atelier, page.layout).component
     return (
       // The host's root layout owns <html>, so lang and dir go on the page root (FR-I18N-05).
       <div data-atelier-page="" dir={rtl ? 'rtl' : 'ltr'} lang={locale}>

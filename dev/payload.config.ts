@@ -8,6 +8,7 @@ import { fileURLToPath } from 'url'
 import { note } from './blocks/note.js'
 import { devDatabase } from './db.js'
 import { testEmailAdapter } from './helpers/testEmailAdapter.js'
+import { bare, site } from './layouts/site.js'
 import { seed } from './seed.js'
 import { SpikePages } from './spike/collection.js'
 
@@ -56,7 +57,7 @@ export default buildConfig({
   onInit: async (payload) => {
     await seed(payload)
   },
-  plugins: [atelier({ blocks: [note] })],
+  plugins: [atelier({ blocks: [note], defaultLayout: 'site', layouts: { bare, site } })],
   secret: process.env.PAYLOAD_SECRET || 'test-secret_key',
   sharp,
   typescript: {

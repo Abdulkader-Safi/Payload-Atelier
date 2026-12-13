@@ -2,6 +2,7 @@ import { buildConfig } from 'payload'
 import { describe, expect, it } from 'vitest'
 
 import { atelier, getAtelier } from './index.js'
+import { layoutFor, resolveOptions } from './options.js'
 
 describe('atelier options', () => {
   it('rejects unknown and mistyped options at compile time (FR-INSTALL-04)', () => {
@@ -26,5 +27,15 @@ describe('atelier options', () => {
     expect(resolved?.collectionSlug).toBe('atelier-pages')
     expect(resolved?.revisionsKeep).toBe(5)
     expect(resolved?.linkExpiry).toBe(86_400)
+  })
+
+  it('falls back to the default layout for a removed key, and rejects a bad default (FR-LAYOUT-03)', () => {
+    const site = { component: () => null, label: 'Site' }
+    const bare = { component: () => null, label: 'Bare' }
+    const resolved = resolveOptions({ defaultLayout: 'site', layouts: { bare, site } })
+    expect(layoutFor(resolved, 'bare')).toBe(bare)
+    expect(layoutFor(resolved, 'docs')).toBe(site)
+    expect(layoutFor(resolved, undefined)).toBe(site)
+    expect(() => resolveOptions({ defaultLayout: 'docs', layouts: { site } })).toThrow(/defaultLayout "docs"/)
   })
 })

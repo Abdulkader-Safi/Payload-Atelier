@@ -133,7 +133,7 @@ export type AtelierOptions = {
 export type ResolvedOptions = {
   blocks: BlockDefinition[]
   collectionSlug: CollectionSlug
-  defaultLayout: string | undefined
+  defaultLayout: string
   enabled: boolean
   layouts: Record<string, LayoutDefinition>
   linkExpiry: number
@@ -150,6 +150,9 @@ const bareLayout: LayoutDefinition = { component: ({ children }) => children, la
 
 export const resolveOptions = (options: AtelierOptions): ResolvedOptions => {
   const layouts = options.layouts && Object.keys(options.layouts).length ? options.layouts : { default: bareLayout }
+  if (options.defaultLayout && !layouts[options.defaultLayout]) {
+    throw new Error(`[atelier] defaultLayout "${options.defaultLayout}" is not one of: ${Object.keys(layouts).join(', ')}`)
+  }
   return {
     blocks: options.blocks ?? [],
     // A plain string in this package, a union of the host's slugs once it generates types.
@@ -171,3 +174,7 @@ export const resolveOptions = (options: AtelierOptions): ResolvedOptions => {
 export const defineBlock = <TData = Record<string, unknown>>(block: BlockDefinition<TData>) => block
 export const definePageType = (pageType: PageTypeDefinition) => pageType
 export const defineLayout = (layout: LayoutDefinition) => layout
+
+/** The page's layout, or the default when its key was removed from the config (FR-LAYOUT-03). */
+export const layoutFor = (resolved: ResolvedOptions, key: unknown): LayoutDefinition =>
+  resolved.layouts[String(key)] ?? resolved.layouts[resolved.defaultLayout]

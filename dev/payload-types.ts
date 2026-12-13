@@ -204,7 +204,7 @@ export interface AtelierPage {
   slug: string;
   path?: string | null;
   isHome?: boolean | null;
-  layout?: 'default' | null;
+  layout?: ('bare' | 'site') | null;
   firstPublishedAt?: string | null;
   lastPublishedAt?: string | null;
   sections?:
