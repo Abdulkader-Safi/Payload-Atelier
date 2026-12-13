@@ -53,8 +53,23 @@ For M2: the bridge needs a same-origin iframe with `allow-scripts` and `allow-sa
 
 Test setup change: Vitest now uses its own `dev/test.db`, recreated each run, and runs test files one at a time. Sharing `dev/payload.db` with a running `pnpm dev` failed with "index already exists" and "database is locked". Postgres for the spike ran in a throwaway container (`atelier-spike-pg`, port 54399).
 
+### Spike 4: autosave versions and maxPerDoc (passed, 2026-12-13)
+
+Same numbers on SQLite, Postgres 17 and in-memory MongoDB (`dev/spike/int.spec.ts`). No pruning hook needed.
+
+- 100 autosaves leave 2 version rows: the row from create, plus one autosave row that later autosaves update in place.
+- Publishing adds a row. The first autosave after it adds one more, and the rest update that row.
+- `maxPerDoc: 20` caps all versions together, drafts and published alike. After 30 publish-then-edit cycles the document holds exactly 20 rows: 10 published and 10 drafts. Payload deletes the oldest.
+- The live doc stays the last publish and the draft stays the last autosave throughout.
+
+Open point for M3 (revisions): with `revisions.keep: 20` passed straight to `maxPerDoc`, a page edited between every publish keeps only its last 10 publishes. Either document "keep counts drafts too" or set `maxPerDoc` to `keep * 2`. Not changed here; it belongs in stage 03 or 05 if Safi wants it.
+
+In-memory MongoDB failed once to connect at startup ("operation was interrupted") and passed on two reruns. CI should retry that job once.
+
 ## Measurements
 
 | What | Result | Target | Where |
 |------|--------|--------|-------|
 | Preview pause-to-painted, 12 sections | median 625 ms, max 663 ms | 1 s | M2 Pro 16 GB, `next dev`, SQLite |
+| Version rows after 100 autosaves | 2 | 1 draft row per document | all three adapters |
+| Version rows after 30 publish-and-edit cycles, `maxPerDoc: 20` | 20 (10 published, 10 drafts) | capped at 20 | all three adapters |
