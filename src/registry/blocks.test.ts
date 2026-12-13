@@ -38,7 +38,11 @@ describe('toPayloadBlock', () => {
   })
 
   it('applies defaults, including inside a row (FR-BLOCK-04)', () => {
-    expect(fields.heading).toMatchObject({ defaultValue: 'Welcome' })
+    const heading = (fields.heading as { defaultValue: (a: object) => unknown }).defaultValue
+    const req = (defaultLocale: string) => ({ payload: { config: { localization: { defaultLocale } } } })
+    expect(heading({ locale: 'en', req: req('en') })).toBe('Welcome')
+    // translated defaults stay out of other locales, so they fall back (FR-I18N-04)
+    expect(heading({ locale: 'ar', req: req('en') })).toBeUndefined()
     expect(fields.align).toMatchObject({ defaultValue: 'left' })
   })
 

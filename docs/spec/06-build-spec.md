@@ -4,7 +4,7 @@
 
 Status: signed off 2026-12-13. Sources: 01 to 05 as of that date.
 
-> Changes: regenerated 2026-12-13 for the `examples/website/` change in 04 and 05.
+> Changes: regenerated 2026-12-13 for the `examples/website/` change in 04 and 05, and again for the route-file change in 03, 04 and 05.
 
 ## 1. What we're building
 
@@ -58,9 +58,9 @@ The difference from payload-canvas and payload-puck: the developer locks down wh
  |         v                                                           |
  |    <iframe src="/{path}?atelier-preview=<token>&locale=xx">         |
  |                                                                     |
- |  /(frontend)/[[...path]]/page.tsx  -> re-export atelier/next        |
- |  /(frontend)/sitemap.xml/route.ts  -> re-export atelier/next        |
- |  /(frontend)/robots.txt/route.ts   -> re-export atelier/next        |
+ |  /(frontend)/[[...path]]/page.tsx  -> atelier/next with config      |
+ |  /(frontend)/sitemap.xml/route.ts  -> atelier/next with config      |
+ |  /(frontend)/robots.txt/route.ts   -> atelier/next with config      |
  |         |                                                           |
  |         v                                                           |
  |  resolvePage(path, locale, draft?) -> Layout -> RenderBlocks        |
@@ -103,7 +103,7 @@ payload-atelier/
       menus/                 Menus view
       components/            Edit page button, nav links for page types, banners
     rsc/                     AtelierPage, RenderBlocks, AtelierTokens, AtelierJsonLd, resolvePage, getMenu
-    next/                    route modules: page + generateMetadata, sitemapRoute, robotsRoute
+    next/                    route modules: atelierPage, atelierSitemap, atelierRobots (take the host config)
     preview/                 preview client script (refresh, click-to-select, styles check)
     blocks/                  14 bundled block definitions and components
     schema/                  JSON-LD graph builder, page type node builders
@@ -136,7 +136,7 @@ Full tables are in Stage 5. Conventions: adapter-default IDs treated as `string 
 - `atelier(options)` : plugin. Options: `enabled`, `blocks`, `pageTypes`, `layouts`, `defaultLayout`, `tokens`, `menus`, `sitemap`, `mediaCollection`, `collectionSlug`, `access` (`read`, `create`, `update`, `delete`, `publish`, `site`, `menus`), `preview` (`widths`, `linkExpiry`), `revisions.keep`, `rawHtml` (`enabled`, `access`), `overrides`.
 - `defineBlock`, `definePageType`, `defineLayout` : typed definitions. `defaultBlocks` : the 14 bundled blocks.
 - `BlockProps<T>` : `{ data, id, locale, editing, children, shared }`.
-- `AtelierPage`, `generateMetadata`, `sitemapRoute`, `robotsRoute` : route modules from `/next`.
+- `atelierPage(config)` (page and `generateMetadata`), `atelierSitemap(config)`, `atelierRobots(config)` : route modules from `/next`.
 - `resolvePage`, `RenderBlocks`, `AtelierTokens`, `AtelierJsonLd`, `buildGraph`, `getMenu`, `safeUrl` : from `/rsc`.
 - `POST /api/atelier/preview-link` : signed share link. Auth: `update`.
 - `POST /api/atelier/publish`, `POST /api/atelier/unpublish` : publish state. Auth: `access.publish`.
@@ -155,11 +155,16 @@ plugins: [atelier({ blocks: defaultBlocks })]
 
 ```ts
 // app/(frontend)/[[...path]]/page.tsx
-export { AtelierPage as default, generateMetadata } from '@binafold/payload-atelier/next'
+import config from '@payload-config'
+import { atelierPage } from '@binafold/payload-atelier/next'
+const { default: Page, generateMetadata } = atelierPage(config)
+export default Page
+export { generateMetadata }
 // app/(frontend)/sitemap.xml/route.ts
-export { sitemapRoute as GET } from '@binafold/payload-atelier/next'
-// app/(frontend)/robots.txt/route.ts
-export { robotsRoute as GET } from '@binafold/payload-atelier/next'
+import config from '@payload-config'
+import { atelierSitemap } from '@binafold/payload-atelier/next'
+export const GET = atelierSitemap(config)
+// app/(frontend)/robots.txt/route.ts: the same with atelierRobots
 ```
 
 ```css
@@ -256,7 +261,7 @@ POC proves the core idea: install and render, then edit with a live preview (M1 
 
 - [ ] **FR-INSTALL-01** Karim installs the plugin from npm as `@binafold/payload-atelier` and enables it by adding one plugin call to `plugins` in `payload.config.ts`. Check: on a fresh `create-payload-app` project (blank template), `pnpm add @binafold/payload-atelier` plus the plugin call, the three route files from FR-INSTALL-03 and one CSS import gives a working Pages entry in the admin, with no other edits.
 - [ ] **FR-INSTALL-02** The plugin works with every Payload database adapter (Postgres, SQLite, MongoDB) without adapter-specific code from Karim. Check: the end-to-end suite passes on each adapter. All of them, every release.
-- [ ] **FR-INSTALL-03** Karim adds the public routes by creating three route files in the frontend (the catch-all page, `sitemap.xml` and `robots.txt`), each a one-line re-export of what the plugin provides. Check: with the three files in place, `/`, `/{slug}` and `/{locale}/{slug}` render Atelier pages, and both `/sitemap.xml` and `/robots.txt` respond. The host app's other routes still take priority.
+- [ ] **FR-INSTALL-03** Karim adds the public routes by creating three route files in the frontend (the catch-all page, `sitemap.xml` and `robots.txt`), each importing the site's Payload config and passing it to what the plugin provides. Check: with the three files in place, `/`, `/{slug}` and `/{locale}/{slug}` render Atelier pages, and both `/sitemap.xml` and `/robots.txt` respond. The host app's other routes still take priority.
 - [ ] **FR-INSTALL-04** All plugin options are typed, so Karim gets autocomplete and type errors for blocks, page types, layouts, tokens, menu locations, sitemap sources and access overrides. Check: `tsc` fails on an unknown option. It also fails on a wrong type.
 - [ ] **FR-INSTALL-05** Disabling the plugin (`enabled: false`) keeps its collections and fields in the schema, so data and migrations survive, while removing its admin views and public routes. Check: toggling `enabled` off and on loses no page data and generates no new migration.
 - [ ] **FR-BLOCK-01** Karim defines a block type as one definition (key, label, icon, category, fields) and one React component, registered through the plugin's `blocks` option. Adding a block never means editing plugin code. Check: a new block written in the host app appears in the editor's section picker with a working settings form after a dev server reload.

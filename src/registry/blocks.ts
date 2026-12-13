@@ -68,7 +68,15 @@ export const toPayloadBlock = (block: BlockDefinition, tokens: Tokens): Block =>
       next.localized = true
     }
     if (field.name in defaults && next.defaultValue === undefined) {
-      next.defaultValue = defaults[field.name]
+      const value = defaults[field.name]
+      // A translated default fills the default locale only. Written into every
+      // locale on save, it would hide the fallback to the default (FR-I18N-04).
+      next.defaultValue = translated.has(field.name)
+        ? ({ locale, req }: { locale?: string; req: { payload: { config: { localization: { defaultLocale: string } | false } } } }) => {
+            const l = req.payload.config.localization
+            return !l || !locale || locale === l.defaultLocale ? value : undefined
+          }
+        : value
     }
     return next as Field
   })

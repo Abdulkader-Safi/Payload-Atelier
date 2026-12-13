@@ -5,6 +5,7 @@ Status: signed off 2026-12-13
 For each decision: what was chosen, what else was considered, and why, traced to a requirement (Stage 3) or the mission and users (Stages 1 and 2).
 
 > **Constraints going in:** Payload CMS 3 and Next.js only (Stage 1). No new runtime services, no hosted component, $0 running cost (MIT, open source). Solo developer (Safi) under the Binafold name. Filament Atelier 1.2.0 is the behavioural reference (`Projects/atelier`); its PHP doesn't port, but its data model, JSON-LD builder and editor behaviour do. Install must work on a stock `create-payload-app` project (NFR-08).
+> **Changes:** 2026-12-13, route files take the config: `import config from '@payload-config'` then `atelierPage(config)`, `atelierSitemap(config)`, `atelierRobots(config)`. Next doesn't resolve the host's tsconfig paths inside `node_modules` (a probe package importing `@payload-config` failed with "Module not found"), so one-line re-exports can't work. A `next.config` wrapper aliasing the path was the other option; dropped for the reason in assumption 6. Safi said to go ahead with it on 2026-12-13.
 > **Changes:** 2026-12-13, added `examples/website/`: Payload's website template (3.96.0, SQLite) with the plugin installed from the `pnpm pack` tarball, on port 3001. `dev/` reads `src/` through tsconfig paths, so only a separate host app tests the compiled `dist/`, the package exports and the peer dependencies, and a production `next build`. It complements the CI install smoke test on a fresh blank-template project (FR-INSTALL-01); it doesn't replace it. Safi asked for an example project to build and test the plugin.
 
 Versions checked on npm on 2026-12-13: `payload` 3.96.0 (published 2026-12-12), `@payloadcms/ui` 3.96.0, `next` 16.5.0 in Payload's website template, `tailwindcss` 4.3.5, `@dnd-kit/core` 6.3.1, `@dnd-kit/sortable` 10.0.0, `vitest` 5.1.2, `@playwright/test` 1.66.0.
@@ -76,7 +77,7 @@ Versions checked on npm on 2026-12-13: `payload` 3.96.0 (published 2026-12-12), 
 
 ## Public rendering and routing
 
-- **Choice:** React Server Components, rendered per request. The host adds route files that re-export modules from `@binafold/payload-atelier/next`: an optional catch-all page (`app/(frontend)/[[...path]]/page.tsx`, exporting the page and `generateMetadata`), a `sitemap.xml` route handler and a `robots.txt` route handler. Because they sit under the host's `app/`, the host's own routes win (FR-INSTALL-03). Locale comes from the first path segment when it matches a configured locale (FR-I18N-03). Lookup order: published page by path and locale, then redirect, then page type index, then `notFound()`.
+- **Choice:** React Server Components, rendered per request. The host adds route files that pass its config to modules from `@binafold/payload-atelier/next`: an optional catch-all page (`app/(frontend)/[[...path]]/page.tsx`, exporting the page and `generateMetadata`), a `sitemap.xml` route handler and a `robots.txt` route handler. Because they sit under the host's `app/`, the host's own routes win (FR-INSTALL-03). Locale comes from the first path segment when it matches a configured locale (FR-I18N-03). Lookup order: published page by path and locale, then redirect, then page type index, then `notFound()`.
 - **Considered:** Static generation with on-demand revalidation on publish (deferred: per-request matches Filament, keeps "no cache to clear" true for the sitemap, and NFR-02 is measured before adding caching). Next's `sitemap.ts` metadata route (dropped: it can't add the XSL stylesheet line FR-SITE-06 needs). Serving the sitemap from a Payload endpoint plus a rewrite (dropped: needs a `next.config` wrapper, another host edit).
 - **Why:** FR-RENDER-01 to FR-RENDER-04, FR-SITE-01, FR-SITE-03.
 - **Landmines:** Three route files, because Next can't serve `sitemap.xml` and `robots.txt` from a page component. FR-INSTALL-03 was amended to match.
@@ -203,7 +204,7 @@ None.
 3. **Preview model : RESOLVED.** Two states, as in Filament: edits save to the draft (undeployed) and the preview renders it; Publish deploys the draft to live.
 4. **Repo : RESOLVED.** Payload's plugin template layout.
 5. **Versions : RESOLVED.** Payload `^3.96`, Next `^16.4.5`, Node per Payload's engines.
-6. **Route files : RESOLVED.** Three one-line re-exports (page, sitemap, robots). FR-INSTALL-01 and FR-INSTALL-03 in Stage 3 amended to match. No `next.config` wrapper.
+6. **Route files : RESOLVED.** Three route files (page, sitemap, robots), each importing the host config and passing it in (changed 2026-12-13, see Changes). FR-INSTALL-01 and FR-INSTALL-03 in Stage 3 amended to match. No `next.config` wrapper.
 7. **Collection slug : RESOLVED.** `atelier-pages`, overridable through options.
 8. **Caching : RESOLVED.** None in v1, per-request rendering as in Filament. Add `revalidatePath` on publish only if NFR-02 fails.
 9. **Sites without Tailwind 4 : RESOLVED.** Custom blocks work anywhere; bundled block styling needs Tailwind 4, stated at the top of the README.

@@ -56,16 +56,24 @@ export default buildConfig({
 
 ```ts
 // app/(frontend)/[[...path]]/page.tsx
-export {
-  AtelierPage as default,
-  generateMetadata,
-} from "@binafold/payload-atelier/next";
+import config from "@payload-config";
+import { atelierPage } from "@binafold/payload-atelier/next";
+
+const { default: Page, generateMetadata } = atelierPage(config);
+export default Page;
+export { generateMetadata };
 
 // app/(frontend)/sitemap.xml/route.ts
-export { sitemapRoute as GET } from "@binafold/payload-atelier/next";
+import config from "@payload-config";
+import { atelierSitemap } from "@binafold/payload-atelier/next";
+
+export const GET = atelierSitemap(config);
 
 // app/(frontend)/robots.txt/route.ts
-export { robotsRoute as GET } from "@binafold/payload-atelier/next";
+import config from "@payload-config";
+import { atelierRobots } from "@binafold/payload-atelier/next";
+
+export const GET = atelierRobots(config);
 ```
 
 ```css

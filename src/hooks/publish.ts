@@ -32,6 +32,10 @@ const matches = async (req: PayloadRequest, collection: CollectionSlug, id: Id, 
  * editing a live page without `draft`, and restoring a version onto it.
  * Checked in `beforeOperation`, the one hook that sees the draft flag and the
  * bulk `where`, so REST and GraphQL can't skip it (principle 9).
+ *
+ * A query rule is matched against the page as stored, the same way Payload
+ * applies a query result from `access.update`: it decides which pages a user
+ * may change, not what the change may contain.
  */
 export const publishAccess =
   (rule: Access, collection: CollectionSlug): CollectionBeforeOperationHook =>
