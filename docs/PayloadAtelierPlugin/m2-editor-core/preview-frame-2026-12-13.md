@@ -1,0 +1,27 @@
+---
+id: "preview-frame-2026-12-13"
+status: "backlog"
+priority: "high"
+assignee: "safi"
+dueDate: null
+created: "2026-12-13T10:00:00.000Z"
+modified: "2026-12-13T10:00:00.000Z"
+labels: ["m2", "editor", "preview"]
+order: 17
+---
+
+# Live preview iframe and click-to-select
+
+Covers: FR-EDIT-03, FR-EDIT-04, FR-EDIT-05, FR-EDIT-08.
+
+Iframe of the host's page with an editor preview token. Preview script (loaded only with a valid token): `atelier:refresh` triggers `router.refresh()`, clicks on `data-atelier-block` post `atelier:select`, `atelier:ready` reports whether Atelier's Tailwind styles loaded. Origin checked both ways. Timed e2e for the 1 s target.
+
+## Acceptance
+
+- [ ] FR-EDIT-03 [Must]: The preview renders the real page: the site's own layout, block components and stylesheet, from the draft data. Check: a style change in the site's CSS shows in the preview after a reload, with no plugin change.
+- [ ] FR-EDIT-04 [Must]: The preview updates while Lina types, within 1 second of them pausing, without saving manually and without reloading the editor. Check: typing in a hero heading updates the preview within 1 s of the last keystroke (see NFR-01).
+- [ ] FR-EDIT-05 [Must]: A preview update keeps the scroll position and doesn't flash unstyled content. Check: scrolled to the footer, editing the footer keeps the footer in view.
+- [ ] FR-EDIT-08 [Must]: Clicking a section in the preview selects it in the sidebar. Check: click the FAQ, get its settings.
+
+> [!note]
+> Milestone M2: editor core. Full context in `docs/spec/06-build-spec.md`, section 8. Starts after the previous milestone's exit criteria pass.
