@@ -8,6 +8,19 @@ Payload Atelier (`@binafold/payload-atelier`) is a Payload CMS 3 plugin: develop
 
 `docs/spec/06-build-spec.md` is the build spec. Build milestone by milestone (M0 spikes first) and follow its section 13. Files 01 to 05 hold the reasoning. Track progress and deviations in `PROGRESS.md`, along with every measured number.
 
+## Task workflow
+
+Track every task with the `md-kanban` skill. The board is `tasks/`, with one subfolder per milestone (`tasks/m0-spikes/`, `tasks/m1-foundation/` and so on). Each task names the FR or NFR IDs it covers.
+
+For each task:
+
+1. Create its card, or move the existing one to `in-progress`.
+2. Do the work and run the tests it touches.
+3. Set the card to `done`, noting what was built and any deviation (deviations also go in `PROGRESS.md`).
+4. Commit the code and the card together, one commit per task, with the task title as the subject.
+
+## Changing the spec
+
 To change the spec, edit the earliest stage the change belongs to (01 to 05), add a dated `> Changes:` note there, then regenerate 06. Never add something new to 06 by hand.
 
 ## Commands
