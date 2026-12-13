@@ -4,7 +4,7 @@
 
 Status: signed off 2026-12-13. Sources: 01 to 05 as of that date.
 
-> Changes: regenerated 2026-12-13 for the `examples/website/` change in 04 and 05, again for the route-file change in 03, 04 and 05, and for config-driven keys stored as text (04, 05).
+> Changes: regenerated 2026-12-13 for the `examples/website/` change in 04 and 05, again for the route-file change in 03, 04 and 05, for config-driven keys stored as text (04, 05), and for the FR-INSTALL-01 check (03).
 
 ## 1. What we're building
 
@@ -259,7 +259,7 @@ POC proves the core idea: install and render, then edit with a live preview (M1 
 
 ### POC (M1 and M2)
 
-- [ ] **FR-INSTALL-01** Karim installs the plugin from npm as `@binafold/payload-atelier` and enables it by adding one plugin call to `plugins` in `payload.config.ts`. Check: on a fresh `create-payload-app` project (blank template), `pnpm add @binafold/payload-atelier` plus the plugin call, the three route files from FR-INSTALL-03 and one CSS import gives a working Pages entry in the admin, with no other edits.
+- [ ] **FR-INSTALL-01** Karim installs the plugin from npm as `@binafold/payload-atelier` and enables it by adding one plugin call to `plugins` in `payload.config.ts`. Check: on a fresh `create-payload-app` project (blank template), `pnpm add @binafold/payload-atelier`, the plugin call, the three route files from FR-INSTALL-03 and deleting the template's `app/(frontend)/page.tsx` give a working Pages entry in the admin and a published page at its URL, with no other edits. On a site that uses Tailwind 4, one CSS import styles the bundled blocks; the blank template has no Tailwind, so its blocks render unstyled.
 - [ ] **FR-INSTALL-02** The plugin works with every Payload database adapter (Postgres, SQLite, MongoDB) without adapter-specific code from Karim. Check: the end-to-end suite passes on each adapter. All of them, every release.
 - [ ] **FR-INSTALL-03** Karim adds the public routes by creating three route files in the frontend (the catch-all page, `sitemap.xml` and `robots.txt`), each importing the site's Payload config and passing it to what the plugin provides. Check: with the three files in place, `/`, `/{slug}` and `/{locale}/{slug}` render Atelier pages, and both `/sitemap.xml` and `/robots.txt` respond. The host app's other routes still take priority.
 - [ ] **FR-INSTALL-04** All plugin options are typed, so Karim gets autocomplete and type errors for blocks, page types, layouts, tokens, menu locations, sitemap sources and access overrides. Check: `tsc` fails on an unknown option. It also fails on a wrong type.

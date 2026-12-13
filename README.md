@@ -56,6 +56,7 @@ export default buildConfig({
 
 ```ts
 // app/(frontend)/[[...path]]/page.tsx
+// Delete the template's app/(frontend)/page.tsx first: Next won't serve "/" from both.
 import config from "@payload-config";
 import { atelierPage } from "@binafold/payload-atelier/next";
 
@@ -75,6 +76,8 @@ import { atelierRobots } from "@binafold/payload-atelier/next";
 
 export const GET = atelierRobots(config);
 ```
+
+If the site uses Tailwind 4, add one line after its Tailwind import so the bundled blocks get styled. Payload's blank template has no Tailwind, and there the blocks render unstyled until you add it.
 
 ```css
 /* app/(frontend)/globals.css */
