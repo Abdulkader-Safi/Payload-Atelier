@@ -27,14 +27,18 @@ To change the spec, edit the earliest stage the change belongs to (01 to 05), ad
 
 ## Commands
 
-No code yet. The spec defines these scripts (plugin-template layout, pnpm):
+pnpm 12 and Node 26. `dev/` is a Payload + Next app that installs the plugin from `src/` through tsconfig paths.
 
-- `pnpm test`: unit tests (Vitest)
-- `pnpm test:int`: integration on every database adapter (Postgres needs Docker)
-- `pnpm test:e2e`: Playwright against `dev/`
-- `pnpm test:a11y`: axe checks
+- `pnpm dev`: dev app at http://localhost:3000/admin (login `dev@payloadcms.com` / `test`)
+- `pnpm test:int --run`: Vitest on `dev/**/int.spec.ts` and `src/**/*.test.ts`. One file: `pnpm test:int --run src/lib/safe-url.test.ts`
+- `pnpm test:e2e`: Playwright against `pnpm dev`
+- `pnpm build`: SWC to `dist/` plus `tsc` types
+- `pnpm lint`
+- `pnpm dev:generate-importmap`: run after adding or renaming an admin component path
 
-Update this section once `package.json` exists.
+`DATABASE_URL` picks the adapter (`dev/db.ts`): unset means SQLite at `dev/payload.db`, `postgres://...` Postgres, `mongodb://...` MongoDB, `mongodb-memory` in-memory MongoDB.
+
+Before writing Next.js code, read the matching guide in `node_modules/next/dist/docs/`; this Next version differs from older training data.
 
 ## Rules that are easy to break
 
