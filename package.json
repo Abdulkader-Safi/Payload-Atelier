@@ -25,7 +25,12 @@
       "types": "./src/exports/next.ts",
       "default": "./src/exports/next.ts"
     },
-    "./tailwind.css": "./src/styles/tailwind.css"
+    "./tailwind.css": "./src/styles/tailwind.css",
+    "./blocks": {
+      "import": "./src/exports/blocks.ts",
+      "types": "./src/exports/blocks.ts",
+      "default": "./src/exports/blocks.ts"
+    }
   },
   "main": "./src/index.ts",
   "types": "./src/index.ts",
@@ -41,7 +46,7 @@
     "copyfiles": "copyfiles -u 1 \"src/**/*.{html,css,scss,ttf,woff,woff2,eot,svg,jpg,png,json}\" dist/",
     "dev": "next dev dev --turbo",
     "dev:generate-importmap": "pnpm dev:payload generate:importmap",
-    "dev:generate-types": "pnpm dev:payload generate:types",
+    "dev:generate-types": "node scripts/generate-types.mjs",
     "dev:payload": "cross-env PAYLOAD_CONFIG_PATH=./dev/payload.config.ts payload",
     "generate:importmap": "pnpm dev:generate-importmap",
     "generate:types": "pnpm dev:generate-types",
@@ -116,7 +121,12 @@
         "types": "./dist/exports/next.d.ts",
         "default": "./dist/exports/next.js"
       },
-      "./tailwind.css": "./dist/styles/tailwind.css"
+      "./tailwind.css": "./dist/styles/tailwind.css",
+      "./blocks": {
+        "import": "./dist/exports/blocks.js",
+        "types": "./dist/exports/blocks.d.ts",
+        "default": "./dist/exports/blocks.js"
+      }
     },
     "main": "./dist/index.js",
     "types": "./dist/index.d.ts",

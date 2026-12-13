@@ -219,6 +219,51 @@ export interface AtelierPage {
              */
             background?: string | null;
             padding?: ('loose' | 'none' | 'normal' | 'tight') | null;
+            eyebrow?: string | null;
+            heading?: string | null;
+            subheading?: string | null;
+            ctaLabel?: string | null;
+            ctaUrl?: string | null;
+            image?: (number | null) | Media;
+            align?: ('left' | 'center') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'hero';
+          }
+        | {
+            hidden?: boolean | null;
+            /**
+             * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+             */
+            background?: string | null;
+            padding?: ('loose' | 'none' | 'normal' | 'tight') | null;
+            heading?: string | null;
+            body?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'richText';
+          }
+        | {
+            hidden?: boolean | null;
+            /**
+             * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+             */
+            background?: string | null;
+            padding?: ('loose' | 'none' | 'normal' | 'tight') | null;
             heading?: string | null;
             body?: string | null;
             tone?: ('plain' | 'loud') | null;
@@ -445,6 +490,33 @@ export interface AtelierPagesSelect<T extends boolean = true> {
   sections?:
     | T
     | {
+        hero?:
+          | T
+          | {
+              hidden?: T;
+              background?: T;
+              padding?: T;
+              eyebrow?: T;
+              heading?: T;
+              subheading?: T;
+              ctaLabel?: T;
+              ctaUrl?: T;
+              image?: T;
+              align?: T;
+              id?: T;
+              blockName?: T;
+            };
+        richText?:
+          | T
+          | {
+              hidden?: T;
+              background?: T;
+              padding?: T;
+              heading?: T;
+              body?: T;
+              id?: T;
+              blockName?: T;
+            };
         note?:
           | T
           | {

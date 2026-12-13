@@ -117,6 +117,35 @@ describe('RenderBlocks', () => {
     expect(row.children[0].heading).toBe('Kid')
   })
 
+  test('hero and rich text render, and a stored javascript: link becomes # (FR-LIB-01, NFR-03)', async () => {
+    const out = await html([
+      { id: 'h', align: 'center', blockType: 'hero', ctaLabel: 'Go', ctaUrl: 'javascript:alert(1)', heading: 'Big title' },
+      {
+        id: 't',
+        blockType: 'richText',
+        body: { root: { type: 'root', children: [{ type: 'paragraph', children: [{ type: 'text', text: 'Para text', version: 1 }], version: 1 }], version: 1 } },
+        heading: 'Small title',
+      },
+    ])
+    expect(out).toContain('<h1 class="mt-3 text-4xl')
+    expect(out).toContain('Big title')
+    expect(out).toContain('href="#"')
+    expect(out).not.toContain('javascript')
+    expect(out).toContain('Small title')
+    expect(out).toContain('Para text')
+  })
+
+  test('refuses an unsafe link on save (NFR-03)', async () => {
+    await expect(
+      payload.create({
+        collection,
+        data: { sections: [{ blockType: 'hero', ctaUrl: ' JavaScript:alert(1)' }], title: `Bad link ${run}` },
+        draft: false,
+        locale: 'en',
+      }),
+    ).rejects.toMatchObject({ data: { errors: [{ path: expect.stringMatching(/ctaUrl/) }] } })
+  })
+
   test('a throwing block loses its section, not the page', async () => {
     const note = payload.config.custom.atelier.registry.get('note')
     const original = note.component

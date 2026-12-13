@@ -50,7 +50,7 @@ const sharedFields = (supports: BlockDefinition['supports'], tokens: Tokens): Fi
 }
 
 /** One block definition as a Payload block config: the form, the stored shape and the GraphQL type. */
-export const toPayloadBlock = (block: BlockDefinition, tokens: Tokens): Block => {
+export const toPayloadBlock = (block: BlockDefinition, tokens: Tokens, mediaCollection = 'media'): Block => {
   const translated = new Set(block.translated ?? [])
   const defaults = (block.defaults ?? {}) as Record<string, unknown>
   const seen = new Set<string>()
@@ -64,6 +64,10 @@ export const toPayloadBlock = (block: BlockDefinition, tokens: Tokens): Block =>
     }
     seen.add(field.name)
     const next = { ...field } as { defaultValue?: unknown; localized?: boolean } & Field
+    // ponytail: top-level upload fields only; bundled blocks with images inside arrays (M5) need a deep walk
+    if (next.type === 'upload' && next.custom?.atelierMedia) {
+      ;(next as { relationTo: string }).relationTo = mediaCollection
+    }
     if (translated.has(field.name)) {
       next.localized = true
     }
@@ -108,8 +112,8 @@ export const toPayloadBlock = (block: BlockDefinition, tokens: Tokens): Block =>
  * Every registered block as a Payload block. A block with `allowedChildren` gets a
  * `children` blocks field holding those types (FR-BLOCK-10). Not localized, like `sections`.
  */
-export const toPayloadBlocks = (registry: Map<string, BlockDefinition>, tokens: Tokens): Block[] => {
-  const plain = new Map([...registry].map(([slug, block]) => [slug, toPayloadBlock(block, tokens)]))
+export const toPayloadBlocks = (registry: Map<string, BlockDefinition>, tokens: Tokens, mediaCollection?: string): Block[] => {
+  const plain = new Map([...registry].map(([slug, block]) => [slug, toPayloadBlock(block, tokens, mediaCollection)]))
   return [...registry.values()].map((block) => {
     const base = plain.get(block.slug)!
     if (!block.allowedChildren?.length) {

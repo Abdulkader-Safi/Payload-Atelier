@@ -1,4 +1,4 @@
-import { atelier } from '@binafold/payload-atelier'
+import { atelier, defaultBlocks } from '@binafold/payload-atelier'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import path from 'path'
 import { buildConfig } from 'payload'
@@ -58,7 +58,7 @@ export default buildConfig({
   onInit: async (payload) => {
     await seed(payload)
   },
-  plugins: [atelier({ blocks: [note, columns], defaultLayout: 'site', layouts: { bare, site } })],
+  plugins: [atelier({ blocks: [...defaultBlocks, note, columns], defaultLayout: 'site', layouts: { bare, site } })],
   secret: process.env.PAYLOAD_SECRET || 'test-secret_key',
   sharp,
   typescript: {

@@ -4,6 +4,8 @@ import { pagesCollection } from './collections/pages.js'
 import { publishEndpoints } from './endpoints/publish.js'
 import { type AtelierOptions, type ResolvedOptions, resolveOptions } from './options.js'
 
+export { defaultBlocks } from './blocks/index.js'
+export { safeUrl } from './lib/safe-url.js'
 export type {
   AtelierOptions,
   BlockDefinition,

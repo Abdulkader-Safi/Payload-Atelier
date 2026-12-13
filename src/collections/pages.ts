@@ -94,7 +94,7 @@ export const pagesCollection = (resolved: ResolvedOptions): CollectionConfig => 
       {
         name: 'sections',
         type: 'blocks',
-        blocks: toPayloadBlocks(resolved.registry, resolved.tokens),
+        blocks: toPayloadBlocks(resolved.registry, resolved.tokens, resolved.mediaCollection),
       },
     ],
     hooks: {
