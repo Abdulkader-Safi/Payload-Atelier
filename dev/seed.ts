@@ -1,4 +1,4 @@
-import type { Payload } from 'payload'
+import type { Payload, Where } from 'payload'
 
 import { devUser } from './helpers/credentials.js'
 
@@ -54,11 +54,13 @@ export const seed = async (payload: Payload) => {
     await payload.create({ collection: 'users', data: devUser })
   }
 
-  // Pages only into an empty collection, so restarts and tests don't duplicate them.
-  if ((await payload.count({ collection: 'atelier-pages' })).totalDocs) {
-    return
-  }
+  // Each seed page only when missing, so restarts and test runs don't duplicate them.
+  const exists = async (where: Where) => (await payload.count({ collection: 'atelier-pages', locale: 'en', where })).totalDocs > 0
   for (const seed of pages) {
+    const slug = seed.en.title.toLowerCase()
+    if ((await exists({ slug: { equals: slug } })) || (seed.isHome && (await exists({ isHome: { equals: true } })))) {
+      continue
+    }
     const _status = seed.publish ? 'published' : 'draft'
     const page = await payload.create({
       collection: 'atelier-pages',
