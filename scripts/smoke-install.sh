@@ -16,7 +16,10 @@ cd "$WORK"
 pnpm dlx create-payload-app@3.96.0 --name smoke --template blank --db sqlite \
   --db-connection-string "file:./smoke.db" --secret smoke-secret --use-pnpm --no-git --no-agent
 cd smoke
-pnpm add "$TARBALL"
+# The blank template's engines field allows pnpm 9 to 11 only, so the project itself uses pnpm 10.
+P="npx -y pnpm@10"
+$P install
+$P add "$TARBALL"
 
 # 1. the plugin call
 node -e '
@@ -43,8 +46,8 @@ TS
 printf "import config from '@payload-config'\nimport { atelierSitemap } from '@binafold/payload-atelier/next'\n\nexport const GET = atelierSitemap(config)\n" > "$F/sitemap.xml/route.ts"
 printf "import config from '@payload-config'\nimport { atelierRobots } from '@binafold/payload-atelier/next'\n\nexport const GET = atelierRobots(config)\n" > "$F/robots.txt/route.ts"
 
-pnpm build
-PORT=$PORT pnpm start > server.log 2>&1 &
+$P build
+PORT=$PORT $P start > server.log 2>&1 &
 SERVER=$!
 trap 'kill $SERVER 2>/dev/null || true' EXIT
 B="http://localhost:$PORT"
