@@ -1,4 +1,4 @@
-import type { Access, Field, FieldAccess, Payload } from 'payload'
+import type { Access, CollectionSlug, Field, FieldAccess, Payload } from 'payload'
 import type { ComponentType, CSSProperties, ReactNode } from 'react'
 
 import { mergeTokens } from './lib/tokens.js'
@@ -132,7 +132,7 @@ export type AtelierOptions = {
 
 export type ResolvedOptions = {
   blocks: BlockDefinition[]
-  collectionSlug: string
+  collectionSlug: CollectionSlug
   defaultLayout: string | undefined
   enabled: boolean
   layouts: Record<string, LayoutDefinition>
@@ -145,11 +145,16 @@ export type ResolvedOptions = {
   widths: number[]
 }
 
+/** Used when the host registers no layouts: the blocks with nothing around them. */
+const bareLayout: LayoutDefinition = { component: ({ children }) => children, label: 'Default' }
+
 export const resolveOptions = (options: AtelierOptions): ResolvedOptions => {
-  const layouts = options.layouts ?? {}
+  const layouts = options.layouts && Object.keys(options.layouts).length ? options.layouts : { default: bareLayout }
   return {
     blocks: options.blocks ?? [],
-    collectionSlug: options.collectionSlug ?? 'atelier-pages',
+    // A plain string in this package, a union of the host's slugs once it generates types.
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
+    collectionSlug: (options.collectionSlug ?? 'atelier-pages') as CollectionSlug,
     defaultLayout: options.defaultLayout ?? Object.keys(layouts)[0],
     enabled: options.enabled !== false,
     layouts,

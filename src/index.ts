@@ -1,5 +1,6 @@
 import type { Config, SanitizedConfig } from 'payload'
 
+import { pagesCollection } from './collections/pages.js'
 import { type AtelierOptions, type ResolvedOptions, resolveOptions } from './options.js'
 
 export type {
@@ -28,6 +29,7 @@ export const atelier =
     // endpoints and public routes check `enabled`.
     return {
       ...config,
+      collections: [...(config.collections ?? []), pagesCollection(resolved)],
       custom: { ...config.custom, atelier: resolved },
     }
   }

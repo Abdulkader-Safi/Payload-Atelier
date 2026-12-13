@@ -16,7 +16,10 @@ export const devDatabase = async (): Promise<DatabaseAdapterObj> => {
 
   if (url === 'mongodb-memory') {
     const { MongoMemoryReplSet } = await import('mongodb-memory-server')
-    const memory = await MongoMemoryReplSet.create({ replSet: { count: 3, dbName: 'atelier' } })
+    // One member elects itself at once; with three, Payload sometimes connected mid-election
+    // and failed with "operation was interrupted". Transactions still work on a one-member set.
+    const memory = await MongoMemoryReplSet.create({ replSet: { count: 1, dbName: 'atelier' } })
+    await memory.waitUntilRunning()
     url = `${memory.getUri()}&retryWrites=true`
   }
 

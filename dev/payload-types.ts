@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     'spike-pages': SpikePage;
     media: Media;
+    'atelier-pages': AtelierPage;
     'payload-kv': PayloadKv;
     users: User;
     'payload-locked-documents': PayloadLockedDocument;
@@ -79,6 +80,7 @@ export interface Config {
   collectionsSelect: {
     'spike-pages': SpikePagesSelect<false> | SpikePagesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    'atelier-pages': AtelierPagesSelect<false> | AtelierPagesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -190,6 +192,46 @@ export interface Media {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "atelier-pages".
+ */
+export interface AtelierPage {
+  id: number;
+  title: string;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  path?: string | null;
+  isHome?: boolean | null;
+  layout?: 'default' | null;
+  sections?:
+    | {
+        hidden?: boolean | null;
+        background?:
+          | ('color.border' | 'color.muted' | 'color.on-primary' | 'color.primary' | 'color.surface' | 'color.text')
+          | null;
+        padding?: ('loose' | 'none' | 'normal' | 'tight') | null;
+        heading?: string | null;
+        body?: string | null;
+        tone?: ('plain' | 'loud') | null;
+        items?:
+          | {
+              label?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'note';
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -245,6 +287,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'atelier-pages';
+        value: number | AtelierPage;
       } | null)
     | ({
         relationTo: 'users';
@@ -346,6 +392,43 @@ export interface MediaSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "atelier-pages_select".
+ */
+export interface AtelierPagesSelect<T extends boolean = true> {
+  title?: T;
+  generateSlug?: T;
+  slug?: T;
+  path?: T;
+  isHome?: T;
+  layout?: T;
+  sections?:
+    | T
+    | {
+        note?:
+          | T
+          | {
+              hidden?: T;
+              background?: T;
+              padding?: T;
+              heading?: T;
+              body?: T;
+              tone?: T;
+              items?:
+                | T
+                | {
+                    label?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
