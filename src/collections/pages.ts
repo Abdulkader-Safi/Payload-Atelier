@@ -50,6 +50,7 @@ export const pagesCollection = (resolved: ResolvedOptions): CollectionConfig => 
       update: access.update ?? isAdminUser,
     },
     admin: {
+      components: resolved.enabled ? { edit: { beforeDocumentControls: ['@binafold/payload-atelier/client#EditPageButton'] } } : {},
       defaultColumns: ['title', 'path', '_status', 'updatedAt'],
       useAsTitle: 'title',
     },

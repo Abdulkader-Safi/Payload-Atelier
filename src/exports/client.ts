@@ -1,2 +1,2 @@
-// Admin client components are exported here from M2.
-export {}
+export { EditorShell } from '../admin/EditorShell.js'
+export { EditPageButton } from '../admin/EditPageButton.js'
