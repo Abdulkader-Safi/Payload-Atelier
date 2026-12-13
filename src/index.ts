@@ -1,20 +1,39 @@
-import type { Config } from 'payload'
+import type { Config, SanitizedConfig } from 'payload'
 
-export type AtelierOptions = {
-  /**
-   * Turn the plugin off without dropping its collections or fields, so the
-   * database schema and migrations stay stable (FR-INSTALL-05).
-   */
-  enabled?: boolean
-}
+import { pagesCollection } from './collections/pages.js'
+import { publishEndpoints } from './endpoints/publish.js'
+import { type AtelierOptions, type ResolvedOptions, resolveOptions } from './options.js'
 
-// ponytail: empty skeleton. Collections, globals and views arrive in M1.
+export { defaultBlocks } from './blocks/index.js'
+export { safeUrl } from './lib/safe-url.js'
+export type {
+  AtelierOptions,
+  BlockDefinition,
+  BlockProps,
+  LayoutDefinition,
+  LayoutProps,
+  PageTypeDefinition,
+  SharedControl,
+  Tokens,
+} from './options.js'
+export { defineBlock, defineLayout, definePageType } from './options.js'
+
+/** The resolved options, from a built Payload config. Server only: `custom` never reaches the client. */
+export const getAtelier = (config: Config | SanitizedConfig): ResolvedOptions | undefined =>
+  config.custom?.atelier as ResolvedOptions | undefined
+
 export const atelier =
   (options: AtelierOptions = {}) =>
   (config: Config): Config => {
-    if (options.enabled === false) {
-      return config
-    }
+    const resolved = resolveOptions(options)
 
-    return config
+    // Collections and fields are added whether or not the plugin is enabled,
+    // so turning it off generates no migration (FR-INSTALL-05). Views,
+    // endpoints and public routes check `enabled`.
+    return {
+      ...config,
+      collections: [...(config.collections ?? []), pagesCollection(resolved)],
+      custom: { ...config.custom, atelier: resolved },
+      endpoints: [...(config.endpoints ?? []), ...(resolved.enabled ? publishEndpoints(resolved) : [])],
+    }
   }

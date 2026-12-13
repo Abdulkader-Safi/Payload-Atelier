@@ -144,7 +144,7 @@ describe(`versions (${process.env.DATABASE_URL || 'sqlite'})`, () => {
     expect(rows.after30Cycles).toBeLessThanOrEqual(20)
     expect(live.title).toBe('live 31')
     expect(draft.title).toBe('draft 31')
-  })
+  }, 60_000) // 100 sequential writes take about 26 s on Postgres
 })
 
 describe(`block filter (${process.env.DATABASE_URL || 'sqlite'})`, () => {

@@ -72,6 +72,7 @@ export interface Config {
     media: Media;
     categories: Category;
     users: User;
+    'atelier-pages': AtelierPage;
     redirects: Redirect;
     forms: Form;
     'form-submissions': FormSubmission;
@@ -94,6 +95,7 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    'atelier-pages': AtelierPagesSelect<false> | AtelierPagesSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
@@ -775,6 +777,79 @@ export interface Form {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "atelier-pages".
+ */
+export interface AtelierPage {
+  id: number;
+  title: string;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  path?: string | null;
+  isHome?: boolean | null;
+  /**
+   * One of: default
+   */
+  layout?: string | null;
+  firstPublishedAt?: string | null;
+  lastPublishedAt?: string | null;
+  sections?:
+    | (
+        | {
+            hidden?: boolean | null;
+            /**
+             * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+             */
+            background?: string | null;
+            padding?: ('loose' | 'none' | 'normal' | 'tight') | null;
+            eyebrow?: string | null;
+            heading?: string | null;
+            subheading?: string | null;
+            ctaLabel?: string | null;
+            ctaUrl?: string | null;
+            image?: (number | null) | Media;
+            align?: ('left' | 'center') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'hero';
+          }
+        | {
+            hidden?: boolean | null;
+            /**
+             * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+             */
+            background?: string | null;
+            padding?: ('loose' | 'none' | 'normal' | 'tight') | null;
+            heading?: string | null;
+            body?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'richText';
+          }
+      )[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
  */
 export interface Redirect {
@@ -982,6 +1057,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: number | User;
+      } | null)
+    | ({
+        relationTo: 'atelier-pages';
+        value: number | AtelierPage;
       } | null)
     | ({
         relationTo: 'redirects';
@@ -1348,6 +1427,54 @@ export interface UsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "atelier-pages_select".
+ */
+export interface AtelierPagesSelect<T extends boolean = true> {
+  title?: T;
+  generateSlug?: T;
+  slug?: T;
+  path?: T;
+  isHome?: T;
+  layout?: T;
+  firstPublishedAt?: T;
+  lastPublishedAt?: T;
+  sections?:
+    | T
+    | {
+        hero?:
+          | T
+          | {
+              hidden?: T;
+              background?: T;
+              padding?: T;
+              eyebrow?: T;
+              heading?: T;
+              subheading?: T;
+              ctaLabel?: T;
+              ctaUrl?: T;
+              image?: T;
+              align?: T;
+              id?: T;
+              blockName?: T;
+            };
+        richText?:
+          | T
+          | {
+              hidden?: T;
+              background?: T;
+              padding?: T;
+              heading?: T;
+              body?: T;
+              id?: T;
+              blockName?: T;
+            };
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

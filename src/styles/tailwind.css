@@ -1,0 +1,25 @@
+/*
+ * Import after `@import 'tailwindcss'` in the site's stylesheet:
+ *   @import '@binafold/payload-atelier/tailwind.css';
+ * Without it Tailwind never sees the plugin's class names and the bundled blocks render unstyled.
+ */
+
+/* the plugin's components, compiled or source, relative to this file */
+@source "..";
+
+/* Tokens as Tailwind theme values (bg-atelier-primary, font-atelier-sans, p-atelier-gutter, max-w-atelier-prose).
+   `inline` keeps the var() reference, so a token changed at runtime still applies. */
+@theme inline {
+  --color-atelier-border: var(--atelier-color-border);
+  --color-atelier-muted: var(--atelier-color-muted);
+  --color-atelier-on-primary: var(--atelier-color-on-primary);
+  --color-atelier-primary: var(--atelier-color-primary);
+  --color-atelier-surface: var(--atelier-color-surface);
+  --color-atelier-text: var(--atelier-color-text);
+  --font-atelier-arabic: var(--atelier-font-arabic);
+  --font-atelier-sans: var(--atelier-font-sans);
+  --spacing-atelier-gutter: var(--atelier-space-gutter);
+  --spacing-atelier-section: var(--atelier-space-section);
+  --container-atelier-container: var(--atelier-width-container);
+  --container-atelier-prose: var(--atelier-width-prose);
+}

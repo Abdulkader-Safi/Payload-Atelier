@@ -27,6 +27,12 @@
       ],
       "@binafold/payload-atelier/rsc": [
         "../src/exports/rsc.ts"
+      ],
+      "@binafold/payload-atelier/next": [
+        "../src/exports/next.ts"
+      ],
+      "@binafold/payload-atelier/blocks": [
+        "../src/exports/blocks.ts"
       ]
     },
     "noEmit": true,

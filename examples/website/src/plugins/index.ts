@@ -1,4 +1,4 @@
-import { atelier } from '@binafold/payload-atelier'
+import { atelier, defaultBlocks } from '@binafold/payload-atelier'
 import { formBuilderPlugin } from '@payloadcms/plugin-form-builder'
 import { nestedDocsPlugin } from '@payloadcms/plugin-nested-docs'
 import { redirectsPlugin } from '@payloadcms/plugin-redirects'
@@ -26,7 +26,7 @@ const generateURL: GenerateURL<Post | Page> = ({ doc }) => {
 
 export const plugins: Plugin[] = [
   // installed from the packed tarball, the same file npm ships (pnpm atelier)
-  atelier(),
+  atelier({ blocks: defaultBlocks }),
   redirectsPlugin({
     collections: ['pages', 'posts'],
     overrides: {

@@ -3,6 +3,8 @@
 Status: signed off 2026-12-13
 
 > Changes: 2026-12-13, FR-BLOCK-05 example key changed from `spacing` to `padding`, matching Filament's shared-control key (Stage 1, assumption 9).
+> Changes: 2026-12-13, FR-INSTALL-01's check adds one step and narrows the CSS import. The blank template ships `app/(frontend)/page.tsx`, which Next refuses beside the optional catch-all `[[...path]]` (both match `/`), so the install deletes it. The blank template also has no Tailwind, so the `tailwind.css` import applies only to sites on Tailwind 4. Found while writing the M1 smoke test; Safi chose documenting both steps over shipping precompiled CSS.
+> Changes: 2026-12-13, FR-INSTALL-03: each route file imports the host's config and passes it to the plugin (two or three lines), instead of a one-line re-export. Next doesn't apply the host's `@payload-config` tsconfig path inside `node_modules`, so a re-export can't find the config (tested in M1). This is how Payload's own admin route files work.
 > Changes: 2026-12-13, FR-INSTALL-01 and FR-INSTALL-03 amended from one route file to three (page, sitemap, robots), because Next.js serves `sitemap.xml` and `robots.txt` from route handlers, not from a page (Stage 4, open question 1). FR-INSTALL-01 also counts the one-line `tailwind.css` import from Stage 4.
 > Changes: 2026-12-13, npm package renamed from unscoped `payload-atelier` to `@binafold/payload-atelier`. Safi created the Binafold npm org (binafold.com) as the plugin's developer agency. The GitHub repo stays at `Abdulkader-Safi/payload-atelier`.
 
@@ -17,10 +19,10 @@ Areas are ordered by Karim's journey (install, define, render) and then Lina's (
 ### Install and configure
 
 - **FR-INSTALL-01 [Must]** Karim installs the plugin from npm as `@binafold/payload-atelier` and enables it by adding one plugin call to `plugins` in `payload.config.ts`.
-  *Acceptance:* on a fresh `create-payload-app` project (blank template), `pnpm add @binafold/payload-atelier` plus the plugin call, the three route files from FR-INSTALL-03 and one CSS import gives a working Pages entry in the admin, with no other edits.
+  *Acceptance:* on a fresh `create-payload-app` project (blank template), `pnpm add @binafold/payload-atelier`, the plugin call, the three route files from FR-INSTALL-03 and deleting the template's `app/(frontend)/page.tsx` give a working Pages entry in the admin and a published page at its URL, with no other edits. On a site that uses Tailwind 4, one CSS import styles the bundled blocks; the blank template has no Tailwind, so its blocks render unstyled.
 - **FR-INSTALL-02 [Must]** The plugin works with every Payload database adapter (Postgres, SQLite, MongoDB) without adapter-specific code from Karim.
   *Acceptance:* the end-to-end suite passes on each adapter. All of them, every release.
-- **FR-INSTALL-03 [Must]** Karim adds the public routes by creating three route files in the frontend (the catch-all page, `sitemap.xml` and `robots.txt`), each a one-line re-export of what the plugin provides.
+- **FR-INSTALL-03 [Must]** Karim adds the public routes by creating three route files in the frontend (the catch-all page, `sitemap.xml` and `robots.txt`), each importing the site's Payload config and passing it to what the plugin provides.
   *Acceptance:* with the three files in place, `/`, `/{slug}` and `/{locale}/{slug}` render Atelier pages, and both `/sitemap.xml` and `/robots.txt` respond. The host app's other routes still take priority.
 - **FR-INSTALL-04 [Must]** All plugin options are typed, so Karim gets autocomplete and type errors for blocks, page types, layouts, tokens, menu locations, sitemap sources and access overrides.
   *Acceptance:* `tsc` fails on an unknown option. It also fails on a wrong type.

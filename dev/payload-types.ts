@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     'spike-pages': SpikePage;
     media: Media;
+    'atelier-pages': AtelierPage;
     'payload-kv': PayloadKv;
     users: User;
     'payload-locked-documents': PayloadLockedDocument;
@@ -79,6 +80,7 @@ export interface Config {
   collectionsSelect: {
     'spike-pages': SpikePagesSelect<false> | SpikePagesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    'atelier-pages': AtelierPagesSelect<false> | AtelierPagesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -190,6 +192,127 @@ export interface Media {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "atelier-pages".
+ */
+export interface AtelierPage {
+  id: number;
+  title: string;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  path?: string | null;
+  isHome?: boolean | null;
+  /**
+   * One of: bare, site
+   */
+  layout?: string | null;
+  firstPublishedAt?: string | null;
+  lastPublishedAt?: string | null;
+  sections?:
+    | (
+        | {
+            hidden?: boolean | null;
+            /**
+             * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+             */
+            background?: string | null;
+            padding?: ('loose' | 'none' | 'normal' | 'tight') | null;
+            eyebrow?: string | null;
+            heading?: string | null;
+            subheading?: string | null;
+            ctaLabel?: string | null;
+            ctaUrl?: string | null;
+            image?: (number | null) | Media;
+            align?: ('left' | 'center') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'hero';
+          }
+        | {
+            hidden?: boolean | null;
+            /**
+             * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+             */
+            background?: string | null;
+            padding?: ('loose' | 'none' | 'normal' | 'tight') | null;
+            heading?: string | null;
+            body?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'richText';
+          }
+        | {
+            hidden?: boolean | null;
+            /**
+             * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+             */
+            background?: string | null;
+            padding?: ('loose' | 'none' | 'normal' | 'tight') | null;
+            heading?: string | null;
+            body?: string | null;
+            tone?: ('plain' | 'loud') | null;
+            items?:
+              | {
+                  label?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'note';
+          }
+        | {
+            hidden?: boolean | null;
+            children?:
+              | {
+                  hidden?: boolean | null;
+                  /**
+                   * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+                   */
+                  background?: string | null;
+                  padding?: ('loose' | 'none' | 'normal' | 'tight') | null;
+                  heading?: string | null;
+                  body?: string | null;
+                  tone?: ('plain' | 'loud') | null;
+                  items?:
+                    | {
+                        label?: string | null;
+                        id?: string | null;
+                      }[]
+                    | null;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'note';
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'columns';
+          }
+      )[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -245,6 +368,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'atelier-pages';
+        value: number | AtelierPage;
       } | null)
     | ({
         relationTo: 'users';
@@ -346,6 +473,101 @@ export interface MediaSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "atelier-pages_select".
+ */
+export interface AtelierPagesSelect<T extends boolean = true> {
+  title?: T;
+  generateSlug?: T;
+  slug?: T;
+  path?: T;
+  isHome?: T;
+  layout?: T;
+  firstPublishedAt?: T;
+  lastPublishedAt?: T;
+  sections?:
+    | T
+    | {
+        hero?:
+          | T
+          | {
+              hidden?: T;
+              background?: T;
+              padding?: T;
+              eyebrow?: T;
+              heading?: T;
+              subheading?: T;
+              ctaLabel?: T;
+              ctaUrl?: T;
+              image?: T;
+              align?: T;
+              id?: T;
+              blockName?: T;
+            };
+        richText?:
+          | T
+          | {
+              hidden?: T;
+              background?: T;
+              padding?: T;
+              heading?: T;
+              body?: T;
+              id?: T;
+              blockName?: T;
+            };
+        note?:
+          | T
+          | {
+              hidden?: T;
+              background?: T;
+              padding?: T;
+              heading?: T;
+              body?: T;
+              tone?: T;
+              items?:
+                | T
+                | {
+                    label?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        columns?:
+          | T
+          | {
+              hidden?: T;
+              children?:
+                | T
+                | {
+                    note?:
+                      | T
+                      | {
+                          hidden?: T;
+                          background?: T;
+                          padding?: T;
+                          heading?: T;
+                          body?: T;
+                          tone?: T;
+                          items?:
+                            | T
+                            | {
+                                label?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              id?: T;
+              blockName?: T;
+            };
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

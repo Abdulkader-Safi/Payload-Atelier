@@ -19,12 +19,24 @@
       "import": "./src/exports/rsc.ts",
       "types": "./src/exports/rsc.ts",
       "default": "./src/exports/rsc.ts"
+    },
+    "./next": {
+      "import": "./src/exports/next.ts",
+      "types": "./src/exports/next.ts",
+      "default": "./src/exports/next.ts"
+    },
+    "./tailwind.css": "./src/styles/tailwind.css",
+    "./blocks": {
+      "import": "./src/exports/blocks.ts",
+      "types": "./src/exports/blocks.ts",
+      "default": "./src/exports/blocks.ts"
     }
   },
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "files": [
-    "dist"
+    "dist",
+    "!dist/**/*.test.*"
   ],
   "scripts": {
     "build": "pnpm copyfiles && pnpm build:types && pnpm build:swc",
@@ -34,7 +46,7 @@
     "copyfiles": "copyfiles -u 1 \"src/**/*.{html,css,scss,ttf,woff,woff2,eot,svg,jpg,png,json}\" dist/",
     "dev": "next dev dev --turbo",
     "dev:generate-importmap": "pnpm dev:payload generate:importmap",
-    "dev:generate-types": "pnpm dev:payload generate:types",
+    "dev:generate-types": "node scripts/generate-types.mjs",
     "dev:payload": "cross-env PAYLOAD_CONFIG_PATH=./dev/payload.config.ts payload",
     "generate:importmap": "pnpm dev:generate-importmap",
     "generate:types": "pnpm dev:generate-types",
@@ -42,7 +54,8 @@
     "lint:fix": "eslint ./src --fix",
     "test": "pnpm test:int",
     "test:e2e": "playwright test",
-    "test:int": "vitest"
+    "test:int": "vitest",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p dev/tsconfig.json"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.2.0",
@@ -102,6 +115,17 @@
         "import": "./dist/exports/rsc.js",
         "types": "./dist/exports/rsc.d.ts",
         "default": "./dist/exports/rsc.js"
+      },
+      "./next": {
+        "import": "./dist/exports/next.js",
+        "types": "./dist/exports/next.d.ts",
+        "default": "./dist/exports/next.js"
+      },
+      "./tailwind.css": "./dist/styles/tailwind.css",
+      "./blocks": {
+        "import": "./dist/exports/blocks.js",
+        "types": "./dist/exports/blocks.d.ts",
+        "default": "./dist/exports/blocks.js"
       }
     },
     "main": "./dist/index.js",

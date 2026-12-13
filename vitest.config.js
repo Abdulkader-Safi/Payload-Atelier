@@ -27,7 +27,7 @@ export default defineConfig(() => {
       environment: 'node',
       // one database per run, so files take turns
       fileParallelism: false,
-      include: ['dev/**/int.spec.ts', 'src/**/*.test.ts'],
+      include: ['dev/**/int.spec.ts', 'src/**/*.test.ts', 'test/**/*.int.spec.ts'],
       hookTimeout: 30_000,
       testTimeout: 30_000,
     },
