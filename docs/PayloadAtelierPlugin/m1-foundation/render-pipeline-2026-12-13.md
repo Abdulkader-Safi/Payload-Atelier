@@ -33,10 +33,10 @@ Covers: FR-INSTALL-03, FR-BLOCK-06, FR-BLOCK-07, FR-I18N-04, FR-I18N-05, FR-REND
 
 ## Done
 
-Built `resolvePage` (locale from the first segment when it names one, `/{default}/x` redirects to `/x`, home found by `isHome`, published only unless `draft`), `RenderBlocks` (registry lookup, token fields resolved, shared-control styles on the root, hidden rows skipped publicly, unknown rows dropped publicly and flagged in the editor), `AtelierTokens`, and route modules `atelierPage(config)`, `atelierSitemap(config)` and `atelierRobots(config)` from `/next`. The sitemap and robots files are minimal until M7.
+Built `resolvePage` (locale from the first segment when it names one, `/{default}/x` redirects to `/x`, home found by `isHome`, published only unless `draft`), `RenderBlocks` (registry lookup, token fields resolved, shared-control styles on the root, hidden rows skipped publicly, unknown rows dropped publicly and flagged in the editor), `AtelierTokens`, and the route modules in `/next`. `atelierPage(config)` serves pages; the sitemap and robots modules stay minimal until M7.
 
-Spec change, with Safi's go-ahead: route files import the host config and pass it in, because Next doesn't resolve `@payload-config` inside node_modules. Recorded in 03, 04 and 05, carried into 06 and the README.
+Spec change, with Safi's go-ahead: route files import the host config and pass it in, because Next doesn't resolve `@payload-config` inside node_modules. Recorded in stages 03 to 05, then carried into 06 and the README.
 
 Decisions: `lang` and `dir` go on the page's root element, since the host's root layout owns `<html>`. A block that throws is caught on the server (the component is called as a function), so public pages need no client error boundary. An error deeper in a block's own child components still reaches Next's error page. Translated defaults now fill the default locale only: written into Arabic on save, they hid the English fallback.
 
-Checked by curl on the dev server (English 200, Arabic `lang="ar" dir="rtl"`, tokens and section styles in the HTML, sitemap and robots respond) and by `test/int/render.int.spec.ts`. FR-BLOCK-06's `editing` and `children` parts and FR-RENDER-03's JSON-LD piece wait for M2 and M8.
+Checked by curl on the dev server (English page 200, Arabic page with `lang="ar" dir="rtl"`, token variables and section styles present; `/sitemap.xml` answers too) and by `test/int/render.int.spec.ts`. FR-BLOCK-06's `editing` and `children` parts and FR-RENDER-03's JSON-LD piece wait for M2 and M8.
