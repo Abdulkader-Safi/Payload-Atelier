@@ -8,6 +8,7 @@ import { fileURLToPath } from 'url'
 import { devDatabase } from './db.js'
 import { testEmailAdapter } from './helpers/testEmailAdapter.js'
 import { seed } from './seed.js'
+import { SpikePages } from './spike/collection.js'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -17,11 +18,21 @@ if (!process.env.ROOT_DIR) {
 
 export default buildConfig({
   admin: {
+    components: {
+      views: {
+        // M0 spike 1: throwaway full-screen view
+        spikeEditor: {
+          Component: '/spike/SpikeEditorView.js#SpikeEditorView',
+          path: '/spike-editor/:id',
+        },
+      },
+    },
     importMap: {
       baseDir: path.resolve(dirname),
     },
   },
   collections: [
+    SpikePages,
     {
       slug: 'media',
       fields: [],

@@ -1,4 +1,4 @@
-import type { DatabaseAdapterResult } from 'payload'
+import type { DatabaseAdapterObj } from 'payload'
 
 import { mongooseAdapter } from '@payloadcms/db-mongodb'
 import { postgresAdapter } from '@payloadcms/db-postgres'
@@ -11,7 +11,7 @@ import { sqliteAdapter } from '@payloadcms/db-sqlite'
  *   mongodb-memory        MongoDB in memory (tests)
  *   file:... or unset     SQLite (default: dev/payload.db)
  */
-export const devDatabase = async (): Promise<DatabaseAdapterResult> => {
+export const devDatabase = async (): Promise<DatabaseAdapterObj> => {
   let url = process.env.DATABASE_URL || 'file:./dev/payload.db'
 
   if (url === 'mongodb-memory') {
