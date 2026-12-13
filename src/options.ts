@@ -1,0 +1,161 @@
+import type { Access, Field, FieldAccess, Payload } from 'payload'
+import type { ComponentType, CSSProperties, ReactNode } from 'react'
+
+/** Shared section controls a block can opt into (FR-BLOCK-05). */
+export type SharedControl = 'background' | 'padding'
+
+/** A label in one string, or one string per admin language. */
+export type Label = Record<string, string> | string
+
+/** What every block component receives (FR-BLOCK-06). */
+export type BlockProps<TData = Record<string, unknown>> = {
+  children?: ReactNode
+  /** Fields collapsed to the current locale, fallback applied, token references resolved. */
+  data: TData
+  /** True inside the editor preview. */
+  editing: boolean
+  id: string
+  locale: string | undefined
+  /** Spread on the block's root element: the editor's block id plus shared-control styles. */
+  shared: {
+    className?: string
+    'data-atelier-block': string
+    style?: CSSProperties
+  }
+}
+
+export type BlockDefinition<TData = any> = {
+  /** Block keys allowed as children (FR-BLOCK-10). Children render through `children`. */
+  allowedChildren?: string[]
+  category?: string
+  component: ComponentType<BlockProps<TData>>
+  /** Values a new row starts with (FR-BLOCK-04). */
+  defaults?: Partial<TData>
+  /** Standard Payload fields (FR-BLOCK-02). */
+  fields: Field[]
+  icon?: string
+  label: Label
+  /** The field whose value labels the row in the editor's section list. */
+  labelField?: string
+  /** Registry key, also the Payload block slug. Namespace third-party blocks: `acme-pricing`. */
+  slug: string
+  /** JSON-LD nodes the block adds to the page graph (M8). */
+  structuredData?: (args: { data: TData; locale: string | undefined; url: string }) => Record<string, unknown>[]
+  supports?: SharedControl[]
+  /** Top-level field names stored per locale (FR-BLOCK-03). The rest are shared. */
+  translated?: string[]
+}
+
+export type PageTypeDefinition = {
+  /** Block keys this type may use; all registered blocks when unset (FR-TYPE-06). */
+  allowedBlocks?: string[]
+  /** Fields shown on listing cards (M6). */
+  card?: { image?: string; summary?: string }
+  fields?: Field[]
+  /** Replaces the default type index page (M6). */
+  indexComponent?: ComponentType<{ locale: string | undefined; pages: unknown[] }>
+  labels: { plural: Label; singular: Label }
+  /** Path segment before the slug, e.g. `services` gives `/services/{slug}`. */
+  prefix?: string
+  schemaType?: string
+  slug: string
+  /** Sections a new page of this type starts with. */
+  starterSections?: { [field: string]: unknown; blockType: string }[]
+  translated?: string[]
+}
+
+export type LayoutProps = {
+  children: ReactNode
+  locale: string | undefined
+  page: Record<string, unknown>
+  preview: boolean
+}
+
+export type LayoutDefinition = {
+  component: ComponentType<LayoutProps>
+  label: Label
+}
+
+/** Design tokens: group, then name, then CSS value (FR-TOKEN-01). */
+export type Tokens = Record<string, Record<string, string>>
+
+export type SitemapEntry = { lastModified?: Date | string; url: string }
+
+export type SitemapSource = (args: { locale: string | undefined; payload: Payload }) => Promise<SitemapEntry[]>
+
+export type AtelierOptions = {
+  access?: {
+    create?: Access
+    delete?: Access
+    /** Edit the menus global. */
+    menus?: Access
+    /** Publish and unpublish. Defaults to the `update` rule. */
+    publish?: Access
+    read?: Access
+    /** Edit the site details global. */
+    site?: Access
+    update?: Access
+  }
+  blocks?: BlockDefinition[]
+  /** Slug of the pages collection. */
+  collectionSlug?: string
+  /** Layout key used when a page has none or names one that no longer exists. */
+  defaultLayout?: string
+  /**
+   * Turn the plugin off without dropping its collections or fields, so the
+   * database schema and migrations stay stable (FR-INSTALL-05).
+   */
+  enabled?: boolean
+  layouts?: Record<string, LayoutDefinition>
+  /** Upload collection used by bundled blocks and SEO fields. */
+  mediaCollection?: string
+  /** Menu locations, e.g. `{ main: { label: 'Main', depth: 2 } }`. */
+  menus?: Record<string, { depth?: number; label: Label }>
+  /** Replace a bundled block's component by its key. */
+  overrides?: Record<string, ComponentType<BlockProps<any>>>
+  pageTypes?: PageTypeDefinition[]
+  preview?: {
+    /** Share link lifetime in seconds. */
+    linkExpiry?: number
+    /** Preview widths in pixels for the width switcher. */
+    widths?: number[]
+  }
+  rawHtml?: { access?: FieldAccess; enabled?: boolean }
+  revisions?: { keep?: number }
+  sitemap?: { sources?: SitemapSource[] }
+  /** Override single tokens; the rest keep their defaults. */
+  tokens?: Partial<Record<string, Record<string, string>>>
+}
+
+export type ResolvedOptions = {
+  blocks: BlockDefinition[]
+  collectionSlug: string
+  defaultLayout: string | undefined
+  enabled: boolean
+  layouts: Record<string, LayoutDefinition>
+  linkExpiry: number
+  mediaCollection: string
+  options: AtelierOptions
+  revisionsKeep: number
+  widths: number[]
+}
+
+export const resolveOptions = (options: AtelierOptions): ResolvedOptions => {
+  const layouts = options.layouts ?? {}
+  return {
+    blocks: options.blocks ?? [],
+    collectionSlug: options.collectionSlug ?? 'atelier-pages',
+    defaultLayout: options.defaultLayout ?? Object.keys(layouts)[0],
+    enabled: options.enabled !== false,
+    layouts,
+    linkExpiry: options.preview?.linkExpiry ?? 24 * 60 * 60,
+    mediaCollection: options.mediaCollection ?? 'media',
+    options,
+    revisionsKeep: options.revisions?.keep ?? 20,
+    widths: options.preview?.widths ?? [1280, 820, 390],
+  }
+}
+
+export const defineBlock = <TData = Record<string, unknown>>(block: BlockDefinition<TData>) => block
+export const definePageType = (pageType: PageTypeDefinition) => pageType
+export const defineLayout = (layout: LayoutDefinition) => layout
