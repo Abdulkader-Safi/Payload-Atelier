@@ -44,6 +44,15 @@ Hardware: measured on an M2 Pro with 16 GB, not the 2021 M1 the spec names. The 
 
 For M2: the bridge needs a same-origin iframe with `allow-scripts` and `allow-same-origin` (ESLint warns about that pair); the preview token from FR-EDIT replaces the spike's unauthenticated draft read.
 
+### Spike 3: adapters (passed, 2026-12-13)
+
+`dev/spike/int.spec.ts` passes on SQLite, Postgres 17 and in-memory MongoDB. No fallback needed: Payload's own `unique: true` on a localized field is enough.
+
+- A localized `slug` with `unique: true` is unique per locale. The same slug in the same locale is rejected (on create and on update) with an error naming `slug`. The same slug in another locale is allowed, on another document or the same one. Many documents with no Arabic slug don't collide on the empty value.
+- Localized fields inside a non-localized blocks field save per locale. Arabic writes keep the English rows' ids and order, English stays untouched, an untranslated Arabic field falls back to English, and with `fallbackLocale: false` it reads empty. Reordering in one locale reorders every locale.
+
+Test setup change: Vitest now uses its own `dev/test.db`, recreated each run, and runs test files one at a time. Sharing `dev/payload.db` with a running `pnpm dev` failed with "index already exists" and "database is locked". Postgres for the spike ran in a throwaway container (`atelier-spike-pg`, port 54399).
+
 ## Measurements
 
 | What | Result | Target | Where |

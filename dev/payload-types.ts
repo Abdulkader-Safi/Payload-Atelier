@@ -126,6 +126,7 @@ export interface UserAuthOperations {
 export interface SpikePage {
   id: number;
   title?: string | null;
+  slug?: string | null;
   sections?:
     | {
         heading?: string | null;
@@ -288,6 +289,7 @@ export interface PayloadMigration {
  */
 export interface SpikePagesSelect<T extends boolean = true> {
   title?: T;
+  slug?: T;
   sections?:
     | T
     | {

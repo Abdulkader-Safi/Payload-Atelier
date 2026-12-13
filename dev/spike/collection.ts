@@ -5,6 +5,8 @@ export const SpikePages: CollectionConfig = {
   slug: 'spike-pages',
   fields: [
     { name: 'title', type: 'text', localized: true },
+    // spike 3: unique per locale
+    { name: 'slug', type: 'text', index: true, localized: true, unique: true },
     {
       name: 'sections',
       type: 'blocks',
