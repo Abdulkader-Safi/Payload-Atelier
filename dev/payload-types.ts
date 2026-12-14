@@ -235,6 +235,97 @@ export interface AtelierPage {
      */
     excludeFromSitemap?: boolean | null;
   };
+  schema?: {
+    type?:
+      | ('about' | 'article' | 'contact' | 'event' | 'job' | 'listing' | 'person' | 'product' | 'service' | 'standard')
+      | null;
+    data?: {
+      /**
+       * Leave empty to credit the organization.
+       */
+      author?: string | null;
+      /**
+       * Leave empty to use the first publish date.
+       */
+      publishedAt?: string | null;
+      /**
+       * For example "Physiotherapy".
+       */
+      serviceType?: string | null;
+      /**
+       * Places, separated by commas. Empty uses the site setting.
+       */
+      areaServed?: string | null;
+      brand?: string | null;
+      sku?: string | null;
+      price?: number | null;
+      /**
+       * Three-letter code, for example KWD.
+       */
+      currency?: string | null;
+      availability?: ('InStock' | 'OutOfStock' | 'PreOrder') | null;
+      condition?: ('DamagedCondition' | 'NewCondition' | 'RefurbishedCondition' | 'UsedCondition') | null;
+      priceValidUntil?: string | null;
+      start?: string | null;
+      end?: string | null;
+      /**
+       * Venue name.
+       */
+      location?: string | null;
+      locationAddress?: string | null;
+      attendance?: ('MixedEventAttendanceMode' | 'OfflineEventAttendanceMode' | 'OnlineEventAttendanceMode') | null;
+      status?:
+        ('EventCancelled' | 'EventMovedOnline' | 'EventPostponed' | 'EventRescheduled' | 'EventScheduled') | null;
+      /**
+       * Leave empty to use the page title.
+       */
+      name?: string | null;
+      jobTitle?: string | null;
+      /**
+       * Profile links, separated by commas.
+       */
+      sameAs?: string | null;
+      /**
+       * Leave empty to use the first publish date.
+       */
+      postedAt?: string | null;
+      validThrough?: string | null;
+      employmentType?: ('CONTRACTOR' | 'FULL_TIME' | 'INTERN' | 'PART_TIME' | 'TEMPORARY') | null;
+      salary?: number | null;
+      salaryUnit?: ('DAY' | 'HOUR' | 'MONTH' | 'WEEK' | 'YEAR') | null;
+      /**
+       * Remote roles are filtered out of remote searches without this.
+       */
+      remote?: boolean | null;
+      /**
+       * Two-letter code. Empty uses the site address.
+       */
+      country?: string | null;
+    };
+    /**
+     * Questions typed here win over the same ones from FAQ blocks.
+     */
+    faq?:
+      | {
+          question: string;
+          answer: string;
+          id?: string | null;
+        }[]
+      | null;
+    breadcrumbs?: {
+      mode?: ('auto' | 'custom' | 'none') | null;
+      items?:
+        | {
+            label: string;
+            /**
+             * Empty means this page.
+             */
+            url?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+    };
+  };
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
@@ -545,6 +636,61 @@ export interface AtelierPagesSelect<T extends boolean = true> {
         aiSummary?: T;
         aiExclude?: T;
         excludeFromSitemap?: T;
+      };
+  schema?:
+    | T
+    | {
+        type?: T;
+        data?:
+          | T
+          | {
+              author?: T;
+              publishedAt?: T;
+              serviceType?: T;
+              areaServed?: T;
+              brand?: T;
+              sku?: T;
+              price?: T;
+              currency?: T;
+              availability?: T;
+              condition?: T;
+              priceValidUntil?: T;
+              start?: T;
+              end?: T;
+              location?: T;
+              locationAddress?: T;
+              attendance?: T;
+              status?: T;
+              name?: T;
+              jobTitle?: T;
+              sameAs?: T;
+              postedAt?: T;
+              validThrough?: T;
+              employmentType?: T;
+              salary?: T;
+              salaryUnit?: T;
+              remote?: T;
+              country?: T;
+            };
+        faq?:
+          | T
+          | {
+              question?: T;
+              answer?: T;
+              id?: T;
+            };
+        breadcrumbs?:
+          | T
+          | {
+              mode?: T;
+              items?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                    id?: T;
+                  };
+            };
       };
   generateSlug?: T;
   slug?: T;

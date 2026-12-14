@@ -8,6 +8,7 @@ import { publishAccess, publishDates } from '../hooks/publish.js'
 import { keyField } from '../lib/keyField.js'
 import { urlField } from '../lib/safe-url.js'
 import { toPayloadBlocks } from '../registry/blocks.js'
+import { schemaGroup } from './schemaFields.js'
 
 /** Keeps letters and digits in any script, so an Arabic title gives an Arabic slug. */
 export const slugify = (value: unknown): string | undefined =>
@@ -118,6 +119,7 @@ export const pagesCollection = (resolved: ResolvedOptions, hasMedia = true): Col
               label: 'SEO',
               localized: true,
             },
+            schemaGroup(),
             ],
             label: 'SEO & AIO',
           },
