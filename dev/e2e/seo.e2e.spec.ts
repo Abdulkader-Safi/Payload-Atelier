@@ -202,15 +202,15 @@ test('picking "Service" shows only service fields and adds a Service node throug
   const id = await publishBilingual(page.request, { slug: `svc-${run}`, title: `Sports physio ${run}` }, { slug: `svc-ar-${run}`, title: 'علاج' })
   await page.goto(`/admin/collections/atelier-pages/${id}?locale=en`)
   await page.getByRole('button', { name: 'SEO & AIO' }).click()
-  await expect(page.locator('#field-schema__data__serviceType')).toHaveCount(0)
-  await page.locator('#field-schema__type').click()
+  await expect(page.locator('#field-structuredData__data__serviceType')).toHaveCount(0)
+  await page.locator('#field-structuredData__type').click()
   await page.getByRole('option', { name: 'Service', exact: true }).click()
-  await expect(page.locator('#field-schema__data__serviceType')).toBeVisible()
-  await expect(page.locator('#field-schema__data__sku')).toHaveCount(0)
-  await expect(page.locator('#field-schema__data__author')).toHaveCount(0)
-  await page.locator('#field-schema__data__serviceType').fill('Physiotherapy')
-  const draft = async () => (await (await page.request.get(`/api/atelier-pages/${id}?locale=en&draft=true`)).json()) as { schema?: { data?: { serviceType?: string } } }
-  await expect.poll(async () => (await draft()).schema?.data?.serviceType, { timeout: 10_000 }).toBe('Physiotherapy')
+  await expect(page.locator('#field-structuredData__data__serviceType')).toBeVisible()
+  await expect(page.locator('#field-structuredData__data__sku')).toHaveCount(0)
+  await expect(page.locator('#field-structuredData__data__author')).toHaveCount(0)
+  await page.locator('#field-structuredData__data__serviceType').fill('Physiotherapy')
+  const draft = async () => (await (await page.request.get(`/api/atelier-pages/${id}?locale=en&draft=true`)).json()) as { structuredData?: { data?: { serviceType?: string } } }
+  await expect.poll(async () => (await draft()).structuredData?.data?.serviceType, { timeout: 10_000 }).toBe('Physiotherapy')
   expect((await page.request.post('/api/atelier/publish', { data: { pageId: id } })).ok()).toBe(true)
 
   const url = `${baseURL}/svc-${run}`
@@ -225,11 +225,11 @@ test('a typed FAQ wins over the FAQ blocks, and custom breadcrumbs are per local
     request,
     {
       slug: `tfaq-${run}`,
-      schema: { breadcrumbs: { items: [{ label: 'Home', url: '/' }, { label: 'Typed FAQ' }], mode: 'custom' }, faq: [{ answer: 'Typed answer', question: 'Same?' }] },
       sections: [{ blockType: 'faq', items: [{ answer: 'Block answer', question: 'Same?' }] }],
+      structuredData: { breadcrumbs: { items: [{ label: 'Home', url: '/' }, { label: 'Typed FAQ' }], mode: 'custom' }, faq: [{ answer: 'Typed answer', question: 'Same?' }] },
       title: 'Typed FAQ',
     },
-    { slug: `tfaq-ar-${run}`, schema: { breadcrumbs: { items: [{ label: 'الرئيسية', url: '/ar' }] } }, title: 'أسئلة' },
+    { slug: `tfaq-ar-${run}`, structuredData: { breadcrumbs: { items: [{ label: 'الرئيسية', url: '/ar' }] } }, title: 'أسئلة' },
   )
   const nodes = (await graphOf(request, `/tfaq-${run}`))['@graph']
   const faq = nodes.filter((n) => n['@type'] === 'FAQPage')

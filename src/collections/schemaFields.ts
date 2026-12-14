@@ -18,6 +18,16 @@ export const SCHEMA_TYPES = {
 
 type TypeKey = keyof typeof SCHEMA_TYPES
 
+/**
+ * Postgres caps enum names at 63 characters, and the default names in this group run past it.
+ * A function, so the versions table (`_atelier_pages_v`) gets its own enum.
+ */
+const shortEnum =
+  (name: string) =>
+  ({ tableName = '' }: { tableName?: string }) =>
+    // the table name arrives with this group's path appended; cut it back to the table
+    `enum_${tableName.replace(/_structured_data.*$/, '')}_sd_${name.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`)}`
+
 const opts = (o: Record<string, string>) => Object.entries(o).map(([value, label]) => ({ label, value }))
 
 // Ported from Filament Atelier's Schema/PageTypes.php, with the fields 05 lists.
@@ -51,20 +61,24 @@ const dataFields: [TypeKey[], Field][] = [
   [['job'], { name: 'country', type: 'text', admin: { description: 'Two-letter code. Empty uses the site address.' }, maxLength: 2 }],
 ]
 
-/** The `schema` group on page settings (FR-SCHEMA-03, FR-SCHEMA-05). */
+/**
+ * The `structuredData` group on page settings (FR-SCHEMA-03, FR-SCHEMA-05). Not named `schema`:
+ * on MongoDB that's Mongoose's own document property, and saving fails.
+ */
 export const schemaGroup = (): Field => ({
-  name: 'schema',
+  name: 'structuredData',
   type: 'group',
   fields: [
-    { name: 'type', type: 'select', defaultValue: 'standard', label: 'Structured data type', options: Object.entries(SCHEMA_TYPES).map(([value, [label]]) => ({ label, value })) },
+    { name: 'type', type: 'select', defaultValue: 'standard', enumName: shortEnum('type'), label: 'Structured data type', options: Object.entries(SCHEMA_TYPES).map(([value, [label]]) => ({ label, value })) },
     {
       name: 'data',
       type: 'group',
       admin: { condition: (_, sibling) => !['about', 'contact', 'listing', 'standard'].includes(sibling?.type ?? 'standard') },
       fields: dataFields.map(([types, field]) => ({
         ...field,
+        ...(field.type === 'select' ? { enumName: shortEnum(field.name) } : {}),
         // only the fields the picked type uses (FR-SCHEMA-03)
-        admin: { ...(field as { admin?: object }).admin, condition: (data: { schema?: { type?: string } }) => types.includes(data?.schema?.type as TypeKey) },
+        admin: { ...(field as { admin?: object }).admin, condition: (data: { structuredData?: { type?: string } }) => types.includes(data?.structuredData?.type as TypeKey) },
       })) as Field[],
       label: 'Details',
     },
@@ -83,7 +97,7 @@ export const schemaGroup = (): Field => ({
       name: 'breadcrumbs',
       type: 'group',
       fields: [
-        { name: 'mode', type: 'select', defaultValue: 'auto', options: opts({ auto: 'From the page address', custom: 'Typed below', none: 'None' }) },
+        { name: 'mode', type: 'select', defaultValue: 'auto', enumName: shortEnum('crumbs'), options: opts({ auto: 'From the page address', custom: 'Typed below', none: 'None' }) },
         {
           name: 'items',
           type: 'array',

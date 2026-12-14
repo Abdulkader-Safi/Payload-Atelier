@@ -6,6 +6,7 @@ Status: signed off 2026-12-13. Sources: 01 to 05 as of that date.
 
 > Changes: regenerated 2026-12-13 for the `examples/website/` change in 04 and 05, again for the route-file change in 03, 04 and 05, for config-driven keys stored as text (04, 05), and for the FR-INSTALL-01 check (03).
 > Changes: regenerated 2026-12-14 for SEO, structured data and AIO moving ahead of the remaining milestones as M2b, with FR-AIO-01 to FR-AIO-04 and the two-tab settings screen (03, 04, 05).
+> Changes: regenerated 2026-12-14 for the `structuredData` rename in 05 (no 06 text named the group).
 > Changes: regenerated 2026-12-14 for responsive style settings as M2c after M2b (FR-RESP-01 to FR-RESP-05 in 03, the decision in 04, field shapes in 05).
 > Changes: regenerated 2026-12-14 for the optional block thumbnail (FR-EDIT-09 in 03, `defineBlock` in 05), and for preview tokens bound to the minting user (05).
 

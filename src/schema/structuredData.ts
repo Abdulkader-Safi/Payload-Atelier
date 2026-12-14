@@ -73,12 +73,12 @@ export class StructuredData {
   }
 
   private schemaType(page: PageDoc): string {
-    const t = (page.schema as SchemaGroup | undefined)?.type as keyof typeof SCHEMA_TYPES | undefined
+    const t = (page.structuredData as SchemaGroup | undefined)?.type as keyof typeof SCHEMA_TYPES | undefined
     return (t && SCHEMA_TYPES[t]?.[1]) || 'WebPage'
   }
 
   private typeFields(type: string, page: PageDoc, url: string, name: unknown): JsonNode {
-    const d = ((page.schema as SchemaGroup | undefined)?.data ?? {}) as Record<string, any>
+    const d = ((page.structuredData as SchemaGroup | undefined)?.data ?? {}) as Record<string, any>
     const org = { '@id': this.siteId('organization') }
     const offer = node({
       '@type': 'Offer',
@@ -137,7 +137,7 @@ export class StructuredData {
 
   /** BreadcrumbList: typed items, or one crumb per path segment for nested paths. */
   breadcrumbs(page: PageDoc, url: string) {
-    const b = (page.schema as SchemaGroup | undefined)?.breadcrumbs
+    const b = (page.structuredData as SchemaGroup | undefined)?.breadcrumbs
     const mode = b?.mode ?? 'auto'
     if (mode === 'none') {
       return this
@@ -175,7 +175,7 @@ export class StructuredData {
 
   /** FAQ entries typed on the page; they win over block-derived ones (FR-SCHEMA-05). */
   faq(page: PageDoc, url: string) {
-    const questions = ((page.schema as SchemaGroup | undefined)?.faq ?? []).map((f) => question(f.question, f.answer)).filter(Boolean)
+    const questions = ((page.structuredData as SchemaGroup | undefined)?.faq ?? []).map((f) => question(f.question, f.answer)).filter(Boolean)
     if (questions.length) {
       const id = nodeId(url, 'faq')
       this.graph.add({ '@id': id, '@type': 'FAQPage', inLanguage: this.locale, mainEntity: questions })

@@ -2,6 +2,7 @@
 
 Status: signed off 2026-12-13
 
+> Changes: 2026-12-14, the page's `schema` group is renamed `structuredData`. CI on MongoDB failed to save pages: `schema` is a Mongoose document property. Breadcrumbs also offer a `none` mode, as in Filament.
 > Changes: 2026-12-14, responsive style settings: the `{ desktop, tablet, mobile }` shape for responsive controls, `hideOn` on every section, the `responsive.breakpoints` option and the `responsiveField` helper (FR-RESP in 03).
 > Changes: 2026-12-14, AIO fields (`seo.aiSummary`, `seo.aiExclude`, site `description` and `aiCrawlers`), the `atelierLlms` and `atelierMarkdown` route exports, and the two-tab settings screen (FR-AIO and FR-SEO-01 in 03).
 > Changes: 2026-12-14, preview tokens also carry the minting user, and the preview reads the page as that user instead of with access checks off. A security review found that the old read populated related documents with access checks off too.
@@ -67,7 +68,7 @@ Versions: `{ drafts: { autosave: { interval: 500 }, schedulePublish: true only w
 | sections | blocks | not localized; one block config per registered block; each row has `id`, `blockType`, `hidden` (checkbox), `hideOn` (select, many: `desktop`, `tablet`, `mobile`), shared controls (responsive: `padding` and `background` are `{ desktop, tablet, mobile }` groups), block fields |
 | typeFields | group | one group per page type, shown with `admin.condition` on `pageType`; fields from the type definition, each `localized` as declared |
 | seo | group, localized | `metaTitle` (text, 70 char soft limit), `metaDescription` (textarea, 160 soft limit), `shareImage` (upload to media collection), `canonical` (text, safe URL), `noindex` (checkbox), `excludeFromSitemap` (checkbox), `aiSummary` (textarea, 300 char soft limit, FR-AIO-03), `aiExclude` (checkbox, FR-AIO-02) |
-| schema | group | `type` (select of 10, default `standard`); `data` (fields per type, shown by condition, listed below); `faq` (array, localized: `question`, `answer`); `breadcrumbs` (group: `mode` select `auto` or `custom`, `items` array localized: `label`, `url`) |
+| structuredData | group | `type` (select of 10, default `standard`); `data` (fields per type, shown by condition, listed below); `faq` (array, localized: `question`, `answer`); `breadcrumbs` (group: `mode` select `auto` or `custom`, `items` array localized: `label`, `url`). Named `structuredData`, not `schema`: on MongoDB `schema` is a Mongoose document property and saving fails. Its selects carry short `enumName`s, since the default Postgres enum names pass 63 characters |
 | _status | Payload | `draft` or `published`, managed by Payload versions |
 | firstPublishedAt | date | set once in `afterChange` on first publish; used for JSON-LD `datePublished` |
 | lastPublishedAt | date | set on every publish; used for sitemap `lastmod` |
@@ -216,7 +217,7 @@ Enforced in Payload access functions on the collections and globals, and in the 
 ### Page settings (Payload native edit view)
 
 - **Purpose:** title, page type fields, layout, per-locale slug and SEO, structured data (FR-SEO-01, FR-SCHEMA-03, FR-SCHEMA-05).
-- **Components:** Payload's edit view with two tabs: Content (title, slug, layout, home page, page type fields) and SEO & AIO (the `seo` group and the `schema` group), plus an "Edit page" button and a "View live" link in the header. Sections are hidden here (`admin.hidden`), edited only in the editor.
+- **Components:** Payload's edit view with two tabs: Content (title, slug, layout, home page, page type fields) and SEO & AIO (the `seo` group and the `structuredData` group), plus an "Edit page" button and a "View live" link in the header. Sections are hidden here (`admin.hidden`), edited only in the editor.
 - **States:** Payload's own.
 
 ### Pages and page type lists (Payload native list view)

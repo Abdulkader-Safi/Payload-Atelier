@@ -235,7 +235,7 @@ export interface AtelierPage {
      */
     excludeFromSitemap?: boolean | null;
   };
-  schema?: {
+  structuredData?: {
     type?:
       | ('about' | 'article' | 'contact' | 'event' | 'job' | 'listing' | 'person' | 'product' | 'service' | 'standard')
       | null;
@@ -637,7 +637,7 @@ export interface AtelierPagesSelect<T extends boolean = true> {
         aiExclude?: T;
         excludeFromSitemap?: T;
       };
-  schema?:
+  structuredData?:
     | T
     | {
         type?: T;
