@@ -12,7 +12,7 @@ Build status against `docs/spec/06-build-spec.md`. Cards live in `docs/PayloadAt
 | M2b: SEO, structured data and AIO | done 2026-12-14, PR #6. CI green on all three adapters; example site builds and passes its e2e tests. Still open from its exit criteria: Google's Rich Results Test on a service page and an FAQ page, which needs a public URL |
 | M2c: responsive style settings | done 2026-12-14, PR #7 (FR-RESP-01 to FR-RESP-04; FR-RESP-05's bundled-block part moves to M5 with the block library) |
 | M3: editor safety and publishing | next |
-| M3 to M9 | not started |
+| M4 to M9 | not started |
 
 ## Deviations from the spec
 
