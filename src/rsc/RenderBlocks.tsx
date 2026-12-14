@@ -4,6 +4,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import type { BlockDefinition, BlockProps, Tokens } from '../options.js'
 
 import { getAtelier } from '../index.js'
+import { type Declarations, type Device, DEVICES, deviceValues, sectionCss } from '../lib/responsive.js'
 import { tokenVar } from '../lib/tokens.js'
 import { PADDING } from '../registry/blocks.js'
 
@@ -30,17 +31,40 @@ export const resolveTokens = (fields: Field[], data: Record<string, unknown>, to
 }
 
 /** Root-element props: the editor's block id plus shared-control styles (FR-BLOCK-05). */
-export const sharedProps = (block: BlockDefinition, row: Row, tokens: Tokens, id: string): BlockProps['shared'] => {
-  const style: CSSProperties = {}
-  const background = block.supports?.includes('background') ? tokenVar(tokens, row.background) : undefined
-  const padding = block.supports?.includes('padding') ? PADDING[String(row.padding)] : undefined
-  if (background) {
-    style.backgroundColor = background
+/**
+ * The block's shared props, plus the CSS for its per-device values (FR-RESP-02): shared controls
+ * as real properties, a block's own responsive fields as `--atelier-{name}` custom properties.
+ * Everything goes in the CSS (none inline), so the media queries can override desktop values.
+ */
+export const sharedProps = (
+  block: BlockDefinition,
+  row: Row,
+  tokens: Tokens,
+  id: string,
+  breakpoints: { mobile: number; tablet: number },
+): { css: string; shared: BlockProps['shared'] } => {
+  const declarations: Declarations = {}
+  const set = (device: Device, prop: string, value: string | undefined) => {
+    if (value) {
+      ;(declarations[device] ??= {})[prop] = value
+    }
   }
-  if (padding) {
-    style.paddingBlock = padding
+  const background = block.supports?.includes('background') ? deviceValues<string>(row.background) : {}
+  const padding = block.supports?.includes('padding') ? deviceValues<string>(row.padding) : {}
+  for (const device of DEVICES) {
+    set(device, 'background-color', tokenVar(tokens, background[device]))
+    set(device, 'padding-block', PADDING[String(padding[device])])
   }
-  return { 'data-atelier-block': id, ...(background || padding ? { style } : {}) }
+  for (const field of block.fields) {
+    if ('name' in field && field.custom?.atelierResponsive) {
+      const values = deviceValues<unknown>(row[field.name])
+      for (const device of DEVICES) {
+        const value = values[device]
+        set(device, `--atelier-${field.name}`, value == null || value === '' ? undefined : String(value))
+      }
+    }
+  }
+  return { css: sectionCss(id, declarations, breakpoints), shared: { 'data-atelier-block': id } }
 }
 
 const isClientReference = (c: unknown) =>
@@ -84,6 +108,10 @@ export const RenderBlocks = async ({ config, editing = false, locale, pageId, se
       }
       continue
     }
+    const { css, shared } = sharedProps(block, row, atelier.tokens, id, atelier.breakpoints)
+    // scoped media queries need no JavaScript; sectionCss strips anything that could close the element
+     
+    const style = css ? <style dangerouslySetInnerHTML={{ __html: css }} /> : null
     const props: BlockProps = {
       id,
       children: block.allowedChildren?.length ? (
@@ -92,7 +120,7 @@ export const RenderBlocks = async ({ config, editing = false, locale, pageId, se
       data: resolveTokens(block.fields, row, atelier.tokens),
       editing,
       locale,
-      shared: sharedProps(block, row, atelier.tokens, id),
+      shared,
     }
     if (editing && row.hidden) {
       // the preview keeps hidden sections, dimmed, so the editor can still click them (FR-EDIT-13)
@@ -100,12 +128,23 @@ export const RenderBlocks = async ({ config, editing = false, locale, pageId, se
     }
     const Component = block.component
     if (isClientReference(Component)) {
-      out.push(<Component key={id} {...props} />)
+      out.push(
+        <Section key={id}>
+          {style}
+          <Component {...props} />
+        </Section>,
+      )
       continue
     }
     try {
       // Called as a function so a throw lands in this catch instead of Next's error page.
-      out.push(<Section key={id}>{await (Component as (p: BlockProps) => Promise<ReactNode> | ReactNode)(props)}</Section>)
+      const rendered = await (Component as (p: BlockProps) => Promise<ReactNode> | ReactNode)(props)
+      out.push(
+        <Section key={id}>
+          {style}
+          {rendered}
+        </Section>,
+      )
     } catch (error) {
       console.error(`[atelier] block "${row.blockType}" on page ${String(pageId)} failed to render`, error)
       if (editing) {

@@ -6,6 +6,7 @@ import { siteGlobal } from './globals/site.js'
 import { type AtelierOptions, type ResolvedOptions, resolveOptions } from './options.js'
 
 export { defaultBlocks } from './blocks/index.js'
+export { type Responsive, responsiveField } from './lib/responsive.js'
 export { safeUrl } from './lib/safe-url.js'
 export type {
   AtelierOptions,

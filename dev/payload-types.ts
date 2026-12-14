@@ -347,10 +347,30 @@ export interface AtelierPage {
         | {
             hidden?: boolean | null;
             /**
-             * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+             * Desktop applies everywhere; Tablet and Mobile override it on smaller screens.
              */
-            background?: string | null;
-            padding?: ('loose' | 'none' | 'normal' | 'tight') | null;
+            background?: {
+              /**
+               * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+               */
+              desktop?: string | null;
+              /**
+               * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+               */
+              tablet?: string | null;
+              /**
+               * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+               */
+              mobile?: string | null;
+            };
+            /**
+             * Desktop applies everywhere; Tablet and Mobile override it on smaller screens.
+             */
+            padding?: {
+              desktop?: ('loose' | 'none' | 'normal' | 'tight') | null;
+              tablet?: ('loose' | 'none' | 'normal' | 'tight') | null;
+              mobile?: ('loose' | 'none' | 'normal' | 'tight') | null;
+            };
             eyebrow?: string | null;
             heading?: string | null;
             subheading?: string | null;
@@ -365,10 +385,30 @@ export interface AtelierPage {
         | {
             hidden?: boolean | null;
             /**
-             * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+             * Desktop applies everywhere; Tablet and Mobile override it on smaller screens.
              */
-            background?: string | null;
-            padding?: ('loose' | 'none' | 'normal' | 'tight') | null;
+            background?: {
+              /**
+               * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+               */
+              desktop?: string | null;
+              /**
+               * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+               */
+              tablet?: string | null;
+              /**
+               * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+               */
+              mobile?: string | null;
+            };
+            /**
+             * Desktop applies everywhere; Tablet and Mobile override it on smaller screens.
+             */
+            padding?: {
+              desktop?: ('loose' | 'none' | 'normal' | 'tight') | null;
+              tablet?: ('loose' | 'none' | 'normal' | 'tight') | null;
+              mobile?: ('loose' | 'none' | 'normal' | 'tight') | null;
+            };
             heading?: string | null;
             body?: {
               root: {
@@ -392,10 +432,30 @@ export interface AtelierPage {
         | {
             hidden?: boolean | null;
             /**
-             * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+             * Desktop applies everywhere; Tablet and Mobile override it on smaller screens.
              */
-            background?: string | null;
-            padding?: ('loose' | 'none' | 'normal' | 'tight') | null;
+            background?: {
+              /**
+               * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+               */
+              desktop?: string | null;
+              /**
+               * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+               */
+              tablet?: string | null;
+              /**
+               * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+               */
+              mobile?: string | null;
+            };
+            /**
+             * Desktop applies everywhere; Tablet and Mobile override it on smaller screens.
+             */
+            padding?: {
+              desktop?: ('loose' | 'none' | 'normal' | 'tight') | null;
+              tablet?: ('loose' | 'none' | 'normal' | 'tight') | null;
+              mobile?: ('loose' | 'none' | 'normal' | 'tight') | null;
+            };
             heading?: string | null;
             body?: string | null;
             tone?: ('plain' | 'loud') | null;
@@ -415,10 +475,30 @@ export interface AtelierPage {
               | {
                   hidden?: boolean | null;
                   /**
-                   * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+                   * Desktop applies everywhere; Tablet and Mobile override it on smaller screens.
                    */
-                  background?: string | null;
-                  padding?: ('loose' | 'none' | 'normal' | 'tight') | null;
+                  background?: {
+                    /**
+                     * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+                     */
+                    desktop?: string | null;
+                    /**
+                     * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+                     */
+                    tablet?: string | null;
+                    /**
+                     * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+                     */
+                    mobile?: string | null;
+                  };
+                  /**
+                   * Desktop applies everywhere; Tablet and Mobile override it on smaller screens.
+                   */
+                  padding?: {
+                    desktop?: ('loose' | 'none' | 'normal' | 'tight') | null;
+                    tablet?: ('loose' | 'none' | 'normal' | 'tight') | null;
+                    mobile?: ('loose' | 'none' | 'normal' | 'tight') | null;
+                  };
                   heading?: string | null;
                   body?: string | null;
                   tone?: ('plain' | 'loud') | null;
@@ -706,8 +786,20 @@ export interface AtelierPagesSelect<T extends boolean = true> {
           | T
           | {
               hidden?: T;
-              background?: T;
-              padding?: T;
+              background?:
+                | T
+                | {
+                    desktop?: T;
+                    tablet?: T;
+                    mobile?: T;
+                  };
+              padding?:
+                | T
+                | {
+                    desktop?: T;
+                    tablet?: T;
+                    mobile?: T;
+                  };
               eyebrow?: T;
               heading?: T;
               subheading?: T;
@@ -722,8 +814,20 @@ export interface AtelierPagesSelect<T extends boolean = true> {
           | T
           | {
               hidden?: T;
-              background?: T;
-              padding?: T;
+              background?:
+                | T
+                | {
+                    desktop?: T;
+                    tablet?: T;
+                    mobile?: T;
+                  };
+              padding?:
+                | T
+                | {
+                    desktop?: T;
+                    tablet?: T;
+                    mobile?: T;
+                  };
               heading?: T;
               body?: T;
               id?: T;
@@ -733,8 +837,20 @@ export interface AtelierPagesSelect<T extends boolean = true> {
           | T
           | {
               hidden?: T;
-              background?: T;
-              padding?: T;
+              background?:
+                | T
+                | {
+                    desktop?: T;
+                    tablet?: T;
+                    mobile?: T;
+                  };
+              padding?:
+                | T
+                | {
+                    desktop?: T;
+                    tablet?: T;
+                    mobile?: T;
+                  };
               heading?: T;
               body?: T;
               tone?: T;
@@ -758,8 +874,20 @@ export interface AtelierPagesSelect<T extends boolean = true> {
                       | T
                       | {
                           hidden?: T;
-                          background?: T;
-                          padding?: T;
+                          background?:
+                            | T
+                            | {
+                                desktop?: T;
+                                tablet?: T;
+                                mobile?: T;
+                              };
+                          padding?:
+                            | T
+                            | {
+                                desktop?: T;
+                                tablet?: T;
+                                mobile?: T;
+                              };
                           heading?: T;
                           body?: T;
                           tone?: T;

@@ -1,0 +1,60 @@
+import { expect, type Page, test } from '@playwright/test'
+
+import { devUser } from '../helpers/credentials.js'
+
+// Per-device style values (FR-RESP-01, FR-RESP-02).
+const run = Date.now().toString(36)
+
+const padding = async (page: Page, width: number) => {
+  await page.setViewportSize({ height: 900, width })
+  return page.locator('[data-atelier-block]').first().evaluate((el) => getComputedStyle(el).paddingTop)
+}
+
+test('spacing follows the device: desktop, tablet override, mobile override', async ({ page }) => {
+  expect((await page.request.post('/api/users/login', { data: devUser })).ok()).toBe(true)
+  const publish = async (slug: string, value: object) => {
+    const created = await page.request.post('/api/atelier-pages?locale=en&draft=true', {
+      data: { slug, sections: [{ blockType: 'hero', heading: 'Spacing', padding: value }], title: slug },
+    })
+    expect(created.status(), await created.text()).toBe(201)
+    const { id } = ((await created.json()) as { doc: { id: number | string } }).doc
+    expect((await page.request.post('/api/atelier/publish', { data: { pageId: id } })).ok()).toBe(true)
+  }
+
+  await publish(`resp-${run}`, { desktop: 'loose', mobile: 'none' })
+  await page.goto(`/resp-${run}`)
+  const loose = await padding(page, 1280)
+  expect(parseFloat(loose)).toBeGreaterThan(0)
+  expect(await padding(page, 820)).toBe(loose) // no tablet value: desktop cascades
+  expect(await padding(page, 390)).toBe('0px')
+
+  // a tablet value with no mobile value applies on tablets and phones
+  await publish(`resp-tab-${run}`, { desktop: 'loose', tablet: 'none' })
+  await page.goto(`/resp-tab-${run}`)
+  expect(await padding(page, 1280)).toBe(loose)
+  expect(await padding(page, 820)).toBe('0px')
+  expect(await padding(page, 390)).toBe('0px')
+
+  // still no plugin JavaScript on the public page
+  const html = await (await page.request.get(`/resp-tab-${run}`)).text()
+  expect(html).not.toContain('atelier-preview')
+})
+
+test('the preview shows each device value at its width (FR-RESP-02)', async ({ page }) => {
+  expect((await page.request.post('/api/users/login', { data: devUser })).ok()).toBe(true)
+  const res = await page.request.post('/api/atelier-pages', { data: { sections: [{ blockType: 'hero', heading: 'Preview spacing', padding: { desktop: 'loose', mobile: 'none' } }], title: `Resp preview ${run}` } })
+  const { id } = ((await res.json()) as { doc: { id: number | string } }).doc
+  await page.setViewportSize({ height: 900, width: 1600 })
+  await page.goto(`/admin/atelier/atelier-pages/${id}?locale=en`)
+  const block = page.frameLocator('iframe[title^="Preview of"]').locator('[data-atelier-block]').first()
+  const widths = page.getByRole('group', { name: 'Preview width' })
+  const pad = () => block.evaluate((el) => getComputedStyle(el).paddingTop)
+  await widths.getByRole('button', { name: 'Desktop' }).click()
+  await expect.poll(pad).not.toBe('0px')
+  const desktop = await pad()
+  await widths.getByRole('button', { name: 'Tablet' }).click()
+  await expect.poll(pad).toBe(desktop)
+  await widths.getByRole('button', { name: 'Mobile' }).click()
+  await expect.poll(pad).toBe('0px')
+  await widths.getByRole('button', { name: 'Desktop' }).click()
+})
