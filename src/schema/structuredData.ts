@@ -1,6 +1,7 @@
 // Ported from Filament Atelier's Schema/StructuredData.php and Schema/PageTypes.php.
 import type { Payload } from 'payload'
 
+import { SCHEMA_TYPES } from '../collections/schemaFields.js'
 import { SITE_SLUG } from '../globals/site.js'
 import { getAtelier } from '../index.js'
 import { safeUrl } from '../lib/safe-url.js'
@@ -8,9 +9,6 @@ import { resolveTokens } from '../rsc/RenderBlocks.js'
 import { localesOf, localizedPath } from '../rsc/resolvePage.js'
 import { Graph, type JsonNode, node, nodeId, question } from './graph.js'
 
-/** Structured data types a page can be (FR-SCHEMA-03). The first four refine the WebPage itself. */
-export const SCHEMA_TYPES = ['WebPage', 'AboutPage', 'ContactPage', 'CollectionPage', 'Article', 'Service', 'Product', 'Event', 'Person', 'JobPosting'] as const
-export type SchemaType = (typeof SCHEMA_TYPES)[number]
 const PAGE_SHAPED = new Set<string>(['AboutPage', 'CollectionPage', 'ContactPage', 'WebPage'])
 
 type Media = { url?: null | string } | null | number | string | undefined
@@ -75,8 +73,8 @@ export class StructuredData {
   }
 
   private schemaType(page: PageDoc): string {
-    const t = (page.schema as SchemaGroup | undefined)?.type
-    return t && (SCHEMA_TYPES as readonly string[]).includes(t) ? t : 'WebPage'
+    const t = (page.schema as SchemaGroup | undefined)?.type as keyof typeof SCHEMA_TYPES | undefined
+    return (t && SCHEMA_TYPES[t]?.[1]) || 'WebPage'
   }
 
   private typeFields(type: string, page: PageDoc, url: string, name: unknown): JsonNode {
