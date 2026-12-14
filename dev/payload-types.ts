@@ -201,22 +201,6 @@ export interface Media {
 export interface AtelierPage {
   id: number;
   title: string;
-  /**
-   * When enabled, the slug will auto-generate from the title field on save and autosave.
-   */
-  generateSlug?: boolean | null;
-  /**
-   * The last part of the page's web address: example.com/your-slug. Leave it empty to make one from the title. Each language has its own.
-   */
-  slug: string;
-  path?: string | null;
-  isHome?: boolean | null;
-  /**
-   * One of: bare, site
-   */
-  layout?: string | null;
-  firstPublishedAt?: string | null;
-  lastPublishedAt?: string | null;
   seo?: {
     /**
      * Around 60 characters. Falls back to the page title.
@@ -243,6 +227,22 @@ export interface AtelierPage {
      */
     excludeFromSitemap?: boolean | null;
   };
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  /**
+   * The last part of the page's web address: example.com/your-slug. Leave it empty to make one from the title. Each language has its own.
+   */
+  slug: string;
+  path?: string | null;
+  isHome?: boolean | null;
+  /**
+   * One of: bare, site
+   */
+  layout?: string | null;
+  firstPublishedAt?: string | null;
+  lastPublishedAt?: string | null;
   sections?:
     | (
         | {
@@ -513,13 +513,6 @@ export interface MediaSelect<T extends boolean = true> {
  */
 export interface AtelierPagesSelect<T extends boolean = true> {
   title?: T;
-  generateSlug?: T;
-  slug?: T;
-  path?: T;
-  isHome?: T;
-  layout?: T;
-  firstPublishedAt?: T;
-  lastPublishedAt?: T;
   seo?:
     | T
     | {
@@ -530,6 +523,13 @@ export interface AtelierPagesSelect<T extends boolean = true> {
         noindex?: T;
         excludeFromSitemap?: T;
       };
+  generateSlug?: T;
+  slug?: T;
+  path?: T;
+  isHome?: T;
+  layout?: T;
+  firstPublishedAt?: T;
+  lastPublishedAt?: T;
   sections?:
     | T
     | {

@@ -56,7 +56,57 @@ export const pagesCollection = (resolved: ResolvedOptions, hasMedia = true): Col
       useAsTitle: 'title',
     },
     fields: [
-      { name: 'title', type: 'text', localized: true, required: true },
+      // Two tabs, like Payload's website template (FR-SEO-01). Unnamed, so the data stays flat.
+      // Slug, path, home page and layout sit in the sidebar, beside both tabs.
+      {
+        type: 'tabs',
+        tabs: [
+          { fields: [{ name: 'title', type: 'text', localized: true, required: true }], label: 'Content' },
+          {
+            fields: [
+            {
+              name: 'seo',
+              type: 'group',
+              fields: [
+                {
+                  name: 'metaTitle',
+                  type: 'text',
+                  admin: { description: 'Around 60 characters. Falls back to the page title.' },
+                  maxLength: 70,
+                },
+                { name: 'metaDescription', type: 'textarea', admin: { description: 'Around 155 characters.' }, maxLength: 180 },
+                ...(hasMedia
+                  ? [
+                {
+                  name: 'shareImage',
+                  type: 'upload',
+                  admin: { description: '1200 by 630 is the safe size. Falls back to the site default.' },
+                  label: 'Social share image',
+                  relationTo: resolved.mediaCollection as never,
+                },
+                    ] as Field[]
+                  : []),
+                urlField({ name: 'canonical', admin: { description: "Leave empty to use this page's own address." }, label: 'Canonical URL' }),
+                {
+                  name: 'noindex',
+                  type: 'checkbox',
+                  admin: { description: 'Adds a noindex tag and drops the page from the sitemap. The page stays public.' },
+                  label: 'Hide from search engines',
+                },
+                {
+                  name: 'excludeFromSitemap',
+                  type: 'checkbox',
+                  admin: { description: 'Leaves the page out of sitemap.xml but still lets search engines index it.' },
+                },
+              ],
+              label: 'SEO',
+              localized: true,
+            },
+            ],
+            label: 'SEO & AIO',
+          },
+        ],
+      },
       slugField({
         localized: true,
         // FR-SEO-05: say what the slug is and where it shows, in plain words
@@ -113,46 +163,10 @@ export const pagesCollection = (resolved: ResolvedOptions, hasMedia = true): Col
         admin: { position: 'sidebar', readOnly: true },
       },
       {
-        name: 'seo',
-        type: 'group',
-        fields: [
-          {
-            name: 'metaTitle',
-            type: 'text',
-            admin: { description: 'Around 60 characters. Falls back to the page title.' },
-            maxLength: 70,
-          },
-          { name: 'metaDescription', type: 'textarea', admin: { description: 'Around 155 characters.' }, maxLength: 180 },
-          ...(hasMedia
-            ? [
-          {
-            name: 'shareImage',
-            type: 'upload',
-            admin: { description: '1200 by 630 is the safe size. Falls back to the site default.' },
-            label: 'Social share image',
-            relationTo: resolved.mediaCollection as never,
-          },
-              ] as Field[]
-            : []),
-          urlField({ name: 'canonical', admin: { description: "Leave empty to use this page's own address." }, label: 'Canonical URL' }),
-          {
-            name: 'noindex',
-            type: 'checkbox',
-            admin: { description: 'Adds a noindex tag and drops the page from the sitemap. The page stays public.' },
-            label: 'Hide from search engines',
-          },
-          {
-            name: 'excludeFromSitemap',
-            type: 'checkbox',
-            admin: { description: 'Leaves the page out of sitemap.xml but still lets search engines index it.' },
-          },
-        ],
-        label: 'SEO',
-        localized: true,
-      },
-      {
         name: 'sections',
         type: 'blocks',
+        // edited only in the visual editor
+        admin: { hidden: true },
         blocks: toPayloadBlocks(resolved.registry, resolved.tokens, resolved.mediaCollection),
       },
     ],

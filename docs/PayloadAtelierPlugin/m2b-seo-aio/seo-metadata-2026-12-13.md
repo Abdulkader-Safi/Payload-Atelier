@@ -1,11 +1,11 @@
 ---
 id: "seo-metadata-2026-12-13"
-status: "in-progress"
+status: "done"
 priority: "medium"
 assignee: "safi"
 dueDate: null
 created: "2026-12-13T10:00:00.000Z"
-modified: "2026-12-14T07:49:24.000Z"
+modified: "2026-12-14T07:54:12.000Z"
 labels: ["m7", "seo"]
 order: 40
 ---
@@ -40,3 +40,7 @@ FR-SEO-01 stays open until the settings-tabs card puts these fields in the SEO &
 Deviation: FR-SEO-05's "URL preview" is a help text showing the address pattern (`example.com/your-slug`) beside Payload's own slug field, not a live preview.
 
 Tests: `dev/e2e/seo.e2e.spec.ts` (3): the head of a bilingual page, title fallback, noindex on Arabic only (robots tag plus sitemap), canonical override. One case in `test/int/pages.int.spec.ts`: a duplicate slug names the owner, and the same slug in another locale is fine.
+
+## Done
+
+FR-SEO-01 closed by the settings-tabs card.

@@ -66,3 +66,21 @@ test('the canonical field overrides the page URL', async ({ request }) => {
   await publishBilingual(request, { slug: `canon-${run}`, seo: { canonical: 'https://example.com/elsewhere' }, title: 'Canonical' }, { slug: `canon-ar-${run}`, title: 'قانوني' })
   expect(await head(request, `/canon-${run}`)).toContain('<link rel="canonical" href="https://example.com/elsewhere"/>')
 })
+
+test('page settings have Content and SEO & AIO tabs, and no sections field (FR-SEO-01)', async ({ page }) => {
+  expect((await page.request.post('/api/users/login', { data: devUser })).ok()).toBe(true)
+  const res = await page.request.post('/api/atelier-pages?locale=en', { data: { sections: [{ blockType: 'hero', heading: 'Tabs' }], title: `Tabs ${run}` } })
+  const { id } = ((await res.json()) as { doc: { id: number | string } }).doc
+  await page.goto(`/admin/collections/atelier-pages/${id}?locale=en`)
+  await expect(page.getByRole('button', { name: 'Content' })).toBeVisible()
+  await expect(page.locator('#field-title')).toBeVisible()
+  // a hidden field keeps only a hidden input, so its rows can't be edited here
+  await expect(page.locator('#field-sections')).toBeHidden()
+  await expect(page.getByText('Add Section')).toHaveCount(0)
+  await page.getByRole('button', { name: 'SEO & AIO' }).click()
+  await page.locator('#field-seo__metaTitle').fill('Typed meta title')
+  // autosave writes the draft; the sections, absent from this screen, survive it
+  const draft = async () => (await (await page.request.get(`/api/atelier-pages/${id}?locale=en&draft=true`)).json()) as { sections: unknown[]; seo?: { metaTitle?: string } }
+  await expect.poll(async () => (await draft()).seo?.metaTitle, { timeout: 10_000 }).toBe('Typed meta title')
+  expect((await draft()).sections).toHaveLength(1)
+})
