@@ -47,6 +47,21 @@ test.describe('Admin Panel', () => {
     }
   })
 
+  test('a published Atelier page renders at its own address', async () => {
+    const slug = `atelier-live-${Date.now()}`
+    const res = await page.request.post('http://localhost:3001/api/atelier-pages', {
+      data: { slug, _status: 'published', sections: [{ blockType: 'hero', heading: 'Live from Atelier' }], title: 'Live check' },
+    })
+    expect(res.ok()).toBe(true)
+    const { doc } = (await res.json()) as { doc: { id: number | string } }
+    try {
+      await page.goto(`http://localhost:3001/${slug}`)
+      await expect(page.getByRole('heading', { name: 'Live from Atelier' })).toBeVisible()
+    } finally {
+      await page.request.delete(`http://localhost:3001/api/atelier-pages/${doc.id}`)
+    }
+  })
+
   test('can navigate to edit view', async () => {
     await page.goto('http://localhost:3001/admin/collections/pages/create')
     await expect(page).toHaveURL(/\/admin\/collections\/pages\/[a-zA-Z0-9-_]+/)
