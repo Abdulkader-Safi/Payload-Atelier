@@ -4,6 +4,7 @@ import { getPayload } from 'payload'
 
 import type { ResolvedOptions } from '../options.js'
 
+import { isAdminUser } from '../collections/pages.js'
 import { safeUrl, urlField } from '../lib/safe-url.js'
 import { localesOf, localizedPath } from '../rsc/resolvePage.js'
 
@@ -67,7 +68,7 @@ export const menusGlobal = (resolved: ResolvedOptions): GlobalConfig | null => {
     slug: MENUS_SLUG,
     // a menu save is live, so editing follows the publish rule unless access.menus says otherwise.
     // not public: stored items include hidden ones and links to unpublished pages; getMenu filters them
-    access: { read: ({ req }) => Boolean(req.user), update: resolved.options.access?.menus ?? resolved.options.access?.publish ?? (({ req }) => Boolean(req.user)) },
+    access: { read: isAdminUser, update: resolved.options.access?.menus ?? resolved.options.access?.publish ?? isAdminUser },
     admin: {
       components: { views: { edit: { root: { Component: '@binafold/payload-atelier/rsc#MenusView' } } } },
       group: 'Atelier',
