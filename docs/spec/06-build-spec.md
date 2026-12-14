@@ -6,6 +6,7 @@ Status: signed off 2026-12-13. Sources: 01 to 05 as of that date.
 
 > Changes: regenerated 2026-12-13 for the `examples/website/` change in 04 and 05, again for the route-file change in 03, 04 and 05, for config-driven keys stored as text (04, 05), and for the FR-INSTALL-01 check (03).
 > Changes: regenerated 2026-12-14 for SEO, structured data and AIO moving ahead of the remaining milestones as M2b, with FR-AIO-01 to FR-AIO-04 and the two-tab settings screen (03, 04, 05).
+> Changes: regenerated 2026-12-14 for responsive style settings as M2c after M2b (FR-RESP-01 to FR-RESP-05 in 03, the decision in 04, field shapes in 05).
 > Changes: regenerated 2026-12-14 for the optional block thumbnail (FR-EDIT-09 in 03, `defineBlock` in 05), and for preview tokens bound to the minting user (05).
 
 ## 1. What we're building
@@ -189,7 +190,7 @@ export const GET = atelierSitemap(config)
 
 ## 8. Build plan (milestones)
 
-Effort is large: 89 Must requirements. Build order: M0, M1, M2, M2b, then M3 to M9. Expect months, not weeks. Each milestone ends with passing tests and a commit.
+Effort is large: 94 Must requirements. Build order: M0, M1, M2, M2b, M2c, then M3 to M9. Expect months, not weeks. Each milestone ends with passing tests and a commit.
 
 ### M0: de-risk (do this first)
 
@@ -223,6 +224,14 @@ Pulled ahead of M3 at Safi's request on 2026-12-14.
 - Builds: FR-SEO-01, FR-SEO-02, FR-SEO-03, FR-SEO-04, FR-SEO-05, FR-SITE-01, FR-SITE-02, FR-SITE-03, FR-SCHEMA-01, FR-SCHEMA-02, FR-SCHEMA-03, FR-SCHEMA-04, FR-SCHEMA-05, FR-SCHEMA-06, FR-BLOCK-08, FR-AIO-01, FR-AIO-02, FR-AIO-03
 - Tasks: `atelier-site` global with tabs (moved from M4); two-tab page settings; SEO group with AI summary and opt-out; `generateMetadata` with hreflang and `x-default`; sitemap route with sources and dedupe, plus the XSL (FR-SITE-06, Should); robots route with AI crawler groups; port Filament's `Schema/Graph`, `StructuredData` and `PageTypes`; structured data fields per type; block `structuredData` with merge by `@id`; typed FAQ and breadcrumbs; `AtelierJsonLd` and `buildGraph`; `/llms.txt`; Markdown copies (FR-AIO-04, Should); the timed preview test against a production build in CI.
 - Exit criteria: head tags verified per locale; sitemap honours noindex per locale; Google Rich Results Test parses a service page and an FAQ page with no errors; llms.txt and robots.txt honour the AI settings.
+
+### M2c: responsive style settings
+
+Safi's request on 2026-12-14, built after SEO and AIO.
+
+- Builds: FR-RESP-01, FR-RESP-02, FR-RESP-03, FR-RESP-04, FR-RESP-05
+- Tasks: the `{ desktop, tablet, mobile }` shape for `padding` and `background`; `hideOn` on every section; the `responsive.breakpoints` option; a scoped `<style>` per section with media queries, on the public page and in the preview; `responsiveField` for block fields as `--atelier-{name}` custom properties; the device-aware field component that follows the width switcher, with the inherited value, an override mark and reset; the section list marks sections hidden on a device; bundled blocks' style fields move to `responsiveField` when the block library lands (M5).
+- Exit criteria: spacing differs at 1280, 820 and 390 px on the public page and in the preview; a mobile edit leaves desktop and tablet values alone; the public page still ships no plugin JavaScript.
 
 ### M3: editor complete and publishing
 
@@ -317,6 +326,12 @@ POC proves the core idea: install and render, then edit with a live preview (M1 
 
 ### MVP (M2b to M9)
 
+- [ ] **FR-RESP-01** Style settings hold a value per device, cascading desktop to tablet to mobile, from the same fixed scales; spacing and background are responsive. Check: large spacing on desktop and small on mobile renders large at 1280 px and small at 390 px; a tablet value with no mobile value applies at 820 and 390 px.
+- [ ] **FR-RESP-02** Breakpoints come from options (default 1024 and 767 px) and render as CSS media queries scoped to each section, with no plugin JavaScript; the preview matches at each width. Check: the public HTML has no plugin script, and resizing across 1024 and 767 px switches the spacing.
+- [ ] **FR-RESP-03** Responsive fields follow the editor's width switcher, show the inherited value, mark values set on this device and can reset them. Check: on Mobile, changing spacing changes only the mobile value; reset brings back the inherited value in the preview.
+- [ ] **FR-RESP-04** A section can be hidden per device, separately from Hide; the preview dims it at that width. Check: hidden on mobile, it shows at 1280 and 820 px and is absent at 390 px; the section list marks it.
+- [ ] **FR-RESP-05** Block authors mark their own select fields responsive with one helper and read them as CSS custom properties; bundled blocks use it for their style fields. Check: a hero centred on desktop and left on mobile renders that way at 1280 and 390 px.
+
 - [ ] **FR-BLOCK-08** A block can contribute JSON-LD nodes built from its own fields (see FR-SCHEMA-04). Check: the bundled FAQ block adds an `FAQPage` node with no extra setup.
 - [ ] **FR-LIB-01** The plugin ships 14 ready blocks, exported as `defaultBlocks`: hero, features, logo wall, testimonials, CTA, FAQ, rich text, image, gallery, collection, header, footer, contact form, raw HTML. Keys and field names match Filament Atelier where Payload allows. Check: each block can be added, edited in both locales and published. Each renders responsive markup. Each is correct in RTL.
 - [ ] **FR-LIB-02** Bundled block components are styled with Tailwind utility classes and design token variables, and Karim can override any bundled block's component without forking the plugin. Check: passing a replacement component for `hero` renders the replacement everywhere, and the stored data still loads.
@@ -405,7 +420,8 @@ POC proves the core idea: install and render, then edit with a live preview (M1 
 Don't build these. Even the easy-looking ones.
 
 - Creating block types from the admin (v2 at the earliest).
-- Free styling: colour pickers, arbitrary spacing, layout grids (never).
+- Free styling: colour pickers, arbitrary spacing, layout grids (never). Per-device values pick from the same fixed scales.
+- Different text or images per device (never; responsive settings change style only).
 - Editing text directly on the canvas (not planned).
 - Block patterns and synced blocks, plus copy and paste between pages (v2).
 - Block transforms (not planned).
