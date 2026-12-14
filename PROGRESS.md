@@ -9,7 +9,8 @@ Build status against `docs/spec/06-build-spec.md`. Cards live in `docs/PayloadAt
 | M0: de-risk | done, all five spikes passed with no fallback |
 | M1 | done 2026-12-13, PR #4. FR-LAYOUT-02, FR-TOKEN-02 and FR-BLOCK-06 closed in M2 once the preview existed (`dev/e2e/preview.e2e.spec.ts`) |
 | M2 | done 2026-12-14, PR #5 |
-| SEO and AIO | next, pulled ahead of M3 at Safi's request on 2026-12-14 (board folder `m2b-seo-aio/`); its spec change comes first |
+| M2b: SEO, structured data and AIO | done 2026-12-14, PR #6. CI green on all three adapters; example site builds and passes its e2e tests. Still open from its exit criteria: Google's Rich Results Test on a service page and an FAQ page, which needs a public URL |
+| M2c: responsive style settings | next; spec change done (FR-RESP-01 to FR-RESP-05) |
 | M3 to M9 | not started |
 
 ## Deviations from the spec
