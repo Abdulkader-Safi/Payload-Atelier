@@ -14,9 +14,9 @@ order: 26
 
 Covers: FR-AIO (new).
 
-Each published page is also served as Markdown at its path plus `.md` (`/about.md`, `/ar/about.md`), built from the same block data: each block can export a `toMarkdown`, with a fallback that uses its label field and text fields. Linked from the page with `<link rel="alternate" type="text/markdown">`.
+Each published page is also served as Markdown at `/md/{path}` (`/md/about`, `/md/ar/about`), built from the same block data: each block can export a `toMarkdown`, with a fallback that uses its label field and text fields. Linked from the page with `<link rel="alternate" type="text/markdown">`.
 
 ## Acceptance
 
-- [ ] /about.md returns the published page as Markdown with its headings and text, and drafts or opted-out pages give a 404.
+- [ ] /md/about returns the published page as Markdown with its headings and text, and drafts or opted-out pages give a 404.
 - [ ] Every bundled block has a Markdown form.

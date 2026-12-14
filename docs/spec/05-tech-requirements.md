@@ -2,6 +2,7 @@
 
 Status: signed off 2026-12-13
 
+> Changes: 2026-12-14, AIO fields (`seo.aiSummary`, `seo.aiExclude`, site `description` and `aiCrawlers`), the `atelierLlms` and `atelierMarkdown` route exports, and the two-tab settings screen (FR-AIO and FR-SEO-01 in 03).
 > Changes: 2026-12-14, preview tokens also carry the minting user, and the preview reads the page as that user instead of with access checks off. A security review found that the old read populated related documents with access checks off too.
 > Changes: 2026-12-14, `defineBlock` takes an optional `thumbnail` (image URL) that the picker shows (FR-EDIT-09 in 03).
 > Changes: 2026-12-13, added `examples/website/`: Payload's website template (3.96.0, SQLite) with the plugin installed from the `pnpm pack` tarball, on port 3001. `dev/` reads `src/` through tsconfig paths, so only a separate host app tests the compiled `dist/`, the package exports and the peer dependencies, and a production `next build`. It complements the CI install smoke test on a fresh blank-template project (FR-INSTALL-01); it doesn't replace it. Safi asked for an example project to build and test the plugin.
@@ -64,7 +65,7 @@ Versions: `{ drafts: { autosave: { interval: 500 }, schedulePublish: true only w
 | isHome | checkbox | at most one per site, enforced in `beforeValidate`; renders at `/` and `/{locale}` |
 | sections | blocks | not localized; one block config per registered block; each row has `id`, `blockType`, `hidden` (checkbox), shared controls, block fields |
 | typeFields | group | one group per page type, shown with `admin.condition` on `pageType`; fields from the type definition, each `localized` as declared |
-| seo | group, localized | `metaTitle` (text, 70 char soft limit), `metaDescription` (textarea, 160 soft limit), `shareImage` (upload to media collection), `canonical` (text, safe URL), `noindex` (checkbox), `excludeFromSitemap` (checkbox) |
+| seo | group, localized | `metaTitle` (text, 70 char soft limit), `metaDescription` (textarea, 160 soft limit), `shareImage` (upload to media collection), `canonical` (text, safe URL), `noindex` (checkbox), `excludeFromSitemap` (checkbox), `aiSummary` (textarea, 300 char soft limit, FR-AIO-03), `aiExclude` (checkbox, FR-AIO-02) |
 | schema | group | `type` (select of 10, default `standard`); `data` (fields per type, shown by condition, listed below); `faq` (array, localized: `question`, `answer`); `breadcrumbs` (group: `mode` select `auto` or `custom`, `items` array localized: `label`, `url`) |
 | _status | Payload | `draft` or `published`, managed by Payload versions |
 | firstPublishedAt | date | set once in `afterChange` on first publish; used for JSON-LD `datePublished` |
@@ -104,6 +105,8 @@ Unique on `(fromPath, locale)`, enforced in `beforeValidate` (same reason as slu
 | timeZone | text | IANA zone, default `UTC` |
 | contactPoints | array | `type`, `telephone`, `email`, `languages` |
 | areaServed, priceRange, foundingDate, employees, taxId, vatId | text or number | optional organisation details, as Filament |
+| description | textarea | localized; WebSite description and the `/llms.txt` summary line (FR-AIO-01) |
+| aiCrawlers | group | `mode` (select `allow` or `block`, default `allow`); `blocked` (select, many, options from `src/lib/aiCrawlers.ts` plus `options.aiCrawlers`) (FR-AIO-02) |
 
 ### atelier-menus (global)
 
@@ -152,7 +155,7 @@ Style: a typed TypeScript API (plugin options, definitions, exported functions a
 
 ### Definition helpers (FR-BLOCK-01, FR-TYPE-01)
 
-- **`defineBlock({ slug, label, icon, category, fields, translated, supports, defaults, labelField, component, thumbnail?, structuredData?, allowedChildren? })`** : returns a typed block definition. `fields` are Payload `Field[]`. `component` is a server component receiving `BlockProps` (FR-BLOCK-06). `thumbnail` is an image URL (a public path or a data URI) for the picker (FR-EDIT-09).
+- **`defineBlock({ slug, label, icon, category, fields, translated, supports, defaults, labelField, component, thumbnail?, structuredData?, toMarkdown?, allowedChildren? })`** : returns a typed block definition. `fields` are Payload `Field[]`. `component` is a server component receiving `BlockProps` (FR-BLOCK-06). `thumbnail` is an image URL (a public path or a data URI) for the picker (FR-EDIT-09). `toMarkdown(props) -> string` gives the block's Markdown for `/md` copies (FR-AIO-04).
 - **`definePageType({ slug, labels, fields, translated, prefix, starterSections, allowedBlocks, card, schemaType, indexComponent? })`** : returns a typed page type.
 - **`defineLayout({ label, component })`** : a server component receiving `{ children, page, locale, preview }`.
 - **`defaultBlocks`** : the 14 bundled definitions (contact form and raw HTML gated as above).
@@ -163,7 +166,9 @@ Style: a typed TypeScript API (plugin options, definitions, exported functions a
 
 - **`AtelierPage`** and **`generateMetadata`** : the catch-all page and metadata (FR-INSTALL-03, FR-SEO-02). Auth: public; draft only with a valid preview token.
 - **`atelierSitemap(config)`** (`GET`) : XML sitemap with XSL line (FR-SITE-01, FR-SITE-02, FR-SITE-06). Public.
-- **`atelierRobots(config)`** (`GET`) : robots.txt (FR-SITE-03). Public.
+- **`atelierRobots(config)`** (`GET`) : robots.txt, plus one `Disallow: /` group per blocked AI crawler (FR-SITE-03, FR-AIO-02). Public.
+- **`atelierLlms(config)`** (`GET`) : `/llms.txt` from published, indexable, not opted-out pages, grouped by locale (FR-AIO-01). Public.
+- **`atelierMarkdown(config)`** (`GET`) : the published page at `/md/{path}` as `text/markdown`, 404 for drafts and opted-out pages (FR-AIO-04). Public.
 - **`resolvePage({ path, locale, draft }) -> ResolvedPage | Redirect | TypeIndex | null`** : the lookup the page uses, exported for host code (FR-RENDER-04).
 - **`RenderBlocks({ sections, locale, editing })`**, **`AtelierTokens()`**, **`AtelierJsonLd({ page?, nodes? })`**, **`buildGraph()`** : building blocks for custom routes (FR-RENDER-03, FR-SCHEMA-06).
 - **`getMenu(location, locale) -> MenuItem[]`** : resolved tree, hidden items removed (FR-MENU-04).
@@ -208,7 +213,7 @@ Enforced in Payload access functions on the collections and globals, and in the 
 ### Page settings (Payload native edit view)
 
 - **Purpose:** title, page type fields, layout, per-locale slug and SEO, structured data (FR-SEO-01, FR-SCHEMA-03, FR-SCHEMA-05).
-- **Components:** Payload's edit view with tabs (General, SEO, Structured data, and one tab per page type field group), plus an "Edit page" button and a "View live" link in the header. Sections are hidden here (`admin.hidden`), edited only in the editor.
+- **Components:** Payload's edit view with two tabs: Content (title, slug, layout, home page, page type fields) and SEO & AIO (the `seo` group and the `schema` group), plus an "Edit page" button and a "View live" link in the header. Sections are hidden here (`admin.hidden`), edited only in the editor.
 - **States:** Payload's own.
 
 ### Pages and page type lists (Payload native list view)
