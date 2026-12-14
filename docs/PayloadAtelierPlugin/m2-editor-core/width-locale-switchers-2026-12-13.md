@@ -1,11 +1,11 @@
 ---
 id: "width-locale-switchers-2026-12-13"
-status: "backlog"
+status: "in-progress"
 priority: "high"
 assignee: "safi"
 dueDate: null
 created: "2026-12-13T10:00:00.000Z"
-modified: "2026-12-13T10:00:00.000Z"
+modified: "2026-12-14T06:33:52.000Z"
 labels: ["m2", "editor", "i18n"]
 order: 18
 ---
