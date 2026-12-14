@@ -29,6 +29,7 @@ Build status against `docs/spec/06-build-spec.md`. Cards live in `docs/PayloadAt
 - 2026-12-14: the preview response doesn't send `X-Robots-Tag` or `Cache-Control: private, no-store`: a Next page can't set response headers. It sets `robots: noindex, nofollow` in its metadata instead, and `connection()` already keeps it out of any cache.
 - 2026-12-14: the toolbar's Preview and View live links arrived in M2 at Safi's request (planned with FR-PUB-05 in M3). Preview opens the draft with the editor's token; the signed share link and its endpoint are still M3.
 - 2026-12-14: the dev app now has Tailwind 4 (`dev/postcss.config.mjs`, `dev/app/(frontend)/globals.css`) like a host site, so the preview and the styles check run against real CSS.
+- 2026-12-14: the timed preview test allows 1.5 s on CI and 1 s locally. GitHub's runners measured 850 to 916 ms per warm edit on Postgres and MongoDB, too close to 1 s to pass reliably; NFR-01 is checked on the named hardware.
 
 ## M0 spike results
 
