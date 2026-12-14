@@ -1,6 +1,6 @@
 import type { Payload, Where } from 'payload'
 
-import { devUser } from './helpers/credentials.js'
+import { devUser, editorUser } from './helpers/credentials.js'
 
 /** A Lexical document with one paragraph per string. */
 const lexical = (...paragraphs: string[]) => ({
@@ -52,6 +52,9 @@ export const seed = async (payload: Payload) => {
   const { totalDocs } = await payload.count({ collection: 'users', where: { email: { equals: devUser.email } } })
   if (!totalDocs) {
     await payload.create({ collection: 'users', data: devUser })
+  }
+  if (!(await payload.count({ collection: 'users', where: { email: { equals: editorUser.email } } })).totalDocs) {
+    await payload.create({ collection: 'users', data: { ...editorUser, role: 'editor' } })
   }
 
   // Each seed page only when missing, so restarts and test runs don't duplicate them.

@@ -41,6 +41,13 @@ export default buildConfig({
   collections: [
     SpikePages,
     {
+      slug: 'users',
+      admin: { useAsTitle: 'email' },
+      auth: true,
+      // editors change pages; only admins publish them (FR-PUB-06)
+      fields: [{ name: 'role', type: 'select', defaultValue: 'admin', options: ['admin', 'editor'] }],
+    },
+    {
       slug: 'media',
       fields: [],
       upload: {
@@ -62,7 +69,7 @@ export default buildConfig({
   onInit: async (payload) => {
     await seed(payload)
   },
-  plugins: [atelier({ blocks: [...defaultBlocks, note, columns, faq], defaultLayout: 'site',
+  plugins: [atelier({ access: { publish: ({ req }) => (req.user as { role?: string } | null)?.role !== 'editor' }, blocks: [...defaultBlocks, note, columns, faq], defaultLayout: 'site',
       layouts: { bare, site },
       // a host route the plugin doesn't own; listed twice to check the sitemap dedupes (FR-SITE-02)
       sitemap: { sources: [({ locale }) => Promise.resolve(locale === 'en' ? [{ lastModified: '2026-01-02', url: '/blog/hello' }, { url: '/blog/hello' }] : [])] },

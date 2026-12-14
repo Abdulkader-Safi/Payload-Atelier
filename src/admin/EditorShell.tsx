@@ -66,6 +66,9 @@ const css = `
 .atelier-shortcuts{margin:0;padding:.5rem .75rem;gap:.4rem;min-width:16rem}
 .atelier-shortcuts div{display:flex;justify-content:space-between;gap:1rem}
 .atelier-shortcuts dd{margin:0}
+.atelier-share{padding:.75rem;gap:.5rem;width:22rem;font-size:.85em}
+.atelier-share input{width:100%;font:inherit;padding:.3rem}
+.btn[aria-disabled=true]{opacity:.5;cursor:not-allowed}
 .atelier-small{display:none;padding:2rem;max-width:32rem;margin:auto}
 @media (width < 1024px){.atelier-editor{display:none}.atelier-small{display:block}}
 `

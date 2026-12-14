@@ -4,8 +4,10 @@ import { notFound, redirect } from 'next/navigation.js'
 
 import type { BlockMeta, Row } from './editorState.js'
 
+import { isAdminUser } from '../collections/pages.js'
+import { previewPath } from '../endpoints/previewLink.js'
+import { canPublish } from '../hooks/publish.js'
 import { getAtelier } from '../index.js'
-import { PREVIEW_PARAM, signPreviewToken } from '../lib/previewToken.js'
 import { localesOf, localizedPath } from '../rsc/resolvePage.js'
 import { EditorClient } from './EditorClient.js'
 
@@ -54,12 +56,7 @@ export async function AtelierEditorView({ initPageResult, params }: AdminViewSer
   // The iframe loads the real route with a token for this page only (FR-EDIT-03).
   const { defaultLocale } = localesOf(config)
   const locale = req.locale ?? undefined
-  const token = signPreviewToken(
-    req.payload.secret,
-    { pageId: id, user: { id: String(req.user.id), collection: req.user.collection } },
-    Math.floor(Date.now() / 1000) + atelier.linkExpiry,
-  )
-  const previewUrl = `${localizedPath(doc.isHome ? '/' : doc.path || '/', locale, defaultLocale)}?${PREVIEW_PARAM}=${encodeURIComponent(token)}`
+  const previewUrl = previewPath(req, atelier, id, doc)
   const livePath = live.isHome ? '/' : live.path
   const liveUrl = status !== 'draft' && livePath ? localizedPath(livePath, locale, defaultLocale) : undefined
 
@@ -81,6 +78,7 @@ export async function AtelierEditorView({ initPageResult, params }: AdminViewSer
       backHref={`${config.routes.admin}/collections/${collection}/${id}`}
       blocks={blocks}
       breakpoints={atelier.breakpoints}
+      canPublish={await canPublish(atelier.options.access?.publish ?? atelier.options.access?.update ?? isAdminUser, req, atelier.collectionSlug, id)}
       collectionSlug={collection}
       docId={id}
       docPermissions={permissions.collections?.[collection]}
@@ -88,6 +86,7 @@ export async function AtelierEditorView({ initPageResult, params }: AdminViewSer
       locale={locale}
       locales={(config.localization ? config.localization.locales : []).map((l) => ({ code: l.code, label: text(l.label ?? l.code) }))}
       previewUrl={previewUrl}
+      revisionsHref={`${config.routes.admin}/collections/${collection}/${id}/versions`}
       sections={doc.sections ?? []}
       status={status}
       title={doc.title || 'Untitled'}

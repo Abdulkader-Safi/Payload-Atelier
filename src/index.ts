@@ -1,6 +1,7 @@
 import type { Config, SanitizedConfig } from 'payload'
 
 import { pagesCollection } from './collections/pages.js'
+import { previewLinkEndpoint } from './endpoints/previewLink.js'
 import { publishEndpoints } from './endpoints/publish.js'
 import { siteGlobal } from './globals/site.js'
 import { type AtelierOptions, type ResolvedOptions, resolveOptions } from './options.js'
@@ -31,6 +32,8 @@ export const atelier =
     const resolved = resolveOptions(options)
     // Upload fields (share image, logo) need the media collection; a site without one still works.
     const hasMedia = (config.collections ?? []).some((c) => c.slug === resolved.mediaCollection)
+    // A site that runs Payload jobs (on autoRun or its own cron) can schedule publishing (FR-PUB-07).
+    const hasJobs = Boolean(config.jobs?.autoRun || config.jobs?.tasks?.length || config.jobs?.workflows?.length)
 
     // Collections and fields are added whether or not the plugin is enabled,
     // so turning it off generates no migration (FR-INSTALL-05). Views,
@@ -49,9 +52,9 @@ export const atelier =
           },
         },
       },
-      collections: [...(config.collections ?? []), pagesCollection(resolved, hasMedia)],
+      collections: [...(config.collections ?? []), pagesCollection(resolved, hasMedia, hasJobs)],
       custom: { ...config.custom, atelier: resolved },
-      endpoints: [...(config.endpoints ?? []), ...(resolved.enabled ? publishEndpoints(resolved) : [])],
+      endpoints: [...(config.endpoints ?? []), ...(resolved.enabled ? [...publishEndpoints(resolved), previewLinkEndpoint(resolved)] : [])],
       globals: [...(config.globals ?? []), siteGlobal(resolved, hasMedia)],
     }
   }

@@ -4,7 +4,7 @@ import { slugField, ValidationError } from 'payload'
 
 import type { ResolvedOptions } from '../options.js'
 
-import { publishAccess, publishDates } from '../hooks/publish.js'
+import { pruneRevisions, publishAccess, publishDates } from '../hooks/publish.js'
 import { keyField } from '../lib/keyField.js'
 import { urlField } from '../lib/safe-url.js'
 import { toPayloadBlocks } from '../registry/blocks.js'
@@ -39,7 +39,7 @@ export const isAdminUser: Access = ({ req }) => req.user?.collection === req.pay
 
 const publishedOrAdmin: Access = (args) => (isAdminUser(args) ? true : { _status: { equals: 'published' } })
 
-export const pagesCollection = (resolved: ResolvedOptions, hasMedia = true): CollectionConfig => {
+export const pagesCollection = (resolved: ResolvedOptions, hasMedia = true, hasJobs = false): CollectionConfig => {
   const { access = {} } = resolved.options
   const layoutKeys = Object.keys(resolved.layouts)
 
@@ -189,6 +189,7 @@ export const pagesCollection = (resolved: ResolvedOptions, hasMedia = true): Col
       },
     ],
     hooks: {
+      afterChange: [pruneRevisions(resolved.collectionSlug, resolved.revisionsKeep)],
       beforeChange: [
         publishDates,
         // FR-SEO-05: a slug is unique per locale. Payload's index refuses duplicates too, but
@@ -244,8 +245,11 @@ export const pagesCollection = (resolved: ResolvedOptions, hasMedia = true): Col
       ],
     },
     versions: {
-      drafts: { autosave: { interval: 500 } },
-      maxPerDoc: resolved.revisionsKeep,
+      // Scheduling needs a jobs runner, so it's offered only where the site already runs jobs (FR-PUB-07).
+      // The job publishes as the person who scheduled it, so access.publish still applies.
+      drafts: { autosave: { interval: 500 }, ...(hasJobs ? { schedulePublish: true } : {}) },
+      // pruneRevisions keeps `revisions.keep` published versions; this limit would count drafts too
+      maxPerDoc: 0,
     },
   }
 }

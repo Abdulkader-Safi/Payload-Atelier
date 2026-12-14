@@ -21,6 +21,8 @@ export type EditorClientProps = {
   blocks: BlockMeta[]
   /** Responsive breakpoints, so responsive fields edit the device the preview shows (FR-RESP-03). */
   breakpoints: { mobile: number; tablet: number }
+  /** Whether this user may publish this page; the server checks again (FR-PUB-06). */
+  canPublish: boolean
   collectionSlug: string
   docId: string
   docPermissions?: SanitizedDocumentPermissions
@@ -31,6 +33,8 @@ export type EditorClientProps = {
   locales: { code: string; label: string }[]
   /** The draft page with a preview token: what the iframe shows. */
   previewUrl: string
+  /** Payload's revisions screen for this page (FR-PUB-04). */
+  revisionsHref: string
   sections: Row[]
   status: PageStatus
   title: string
@@ -38,7 +42,7 @@ export type EditorClientProps = {
   widths: number[]
 }
 
-export const EditorClient = ({ backHref, blocks, breakpoints, collectionSlug, docId, docPermissions, liveUrl, locale, locales, previewUrl, sections, status: initialStatus, title, widths }: EditorClientProps) => {
+export const EditorClient = ({ backHref, blocks, breakpoints, canPublish, collectionSlug, docId, docPermissions, liveUrl, locale, locales, previewUrl, revisionsHref, sections, status: initialStatus, title, widths }: EditorClientProps) => {
   const [state, dispatch] = useReducer(editorReducer, sections, initialState)
   const bySlug = new Map(blocks.map((b) => [b.slug, b]))
   const list = useRef<HTMLOListElement>(null)
@@ -158,6 +162,21 @@ export const EditorClient = ({ backHref, blocks, breakpoints, collectionSlug, do
     return () => window.removeEventListener('beforeunload', warn)
   }, [saveState])
 
+  // A fresh signed link for the draft, to send to someone without a login (FR-PUB-05).
+  const shareLink = async () => {
+    const res = await fetch(`${api}/atelier/preview-link`, {
+      body: JSON.stringify({ pageId: docId }),
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      method: 'POST',
+    })
+    if (!res.ok) {
+      throw new Error(`preview link failed: ${res.status}`)
+    }
+    const { expiresIn, url } = (await res.json()) as { expiresIn: number; url: string }
+    return { expiresIn, url: new URL(url, window.location.origin).href }
+  }
+
   const publish = async () => {
     setPublishing(true)
     try {
@@ -190,6 +209,7 @@ export const EditorClient = ({ backHref, blocks, breakpoints, collectionSlug, do
       toolbar={
         <Toolbar
           breakpoints={breakpoints}
+          canPublish={canPublish}
           canRedo={state.future.length > 0}
           canUndo={state.past.length > 0}
           liveUrl={liveUrl}
@@ -199,10 +219,12 @@ export const EditorClient = ({ backHref, blocks, breakpoints, collectionSlug, do
           onPublish={publish}
           onRedo={() => dispatch({ type: 'redo' })}
           onRetry={() => void saver.retry()}
+          onShare={shareLink}
           onUndo={() => dispatch({ type: 'undo' })}
           onWidth={chooseWidth}
           previewUrl={previewUrl}
           publishing={publishing}
+          revisionsHref={revisionsHref}
           saveState={saveState}
           status={status}
           width={width}

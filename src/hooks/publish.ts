@@ -1,5 +1,6 @@
 import type {
   Access,
+  CollectionAfterChangeHook,
   CollectionBeforeChangeHook,
   CollectionBeforeOperationHook,
   CollectionSlug,
@@ -84,6 +85,45 @@ export const publishAccess =
     }
     req.context.atelierPublishing = status !== 'draft'
     return args
+  }
+
+/**
+ * Whether this user may publish this page, for the editor's Publish button (FR-PUB-06).
+ * The same rule and matching as `publishAccess`, which still decides on the server.
+ */
+export const canPublish = async (rule: Access, req: PayloadRequest, collection: CollectionSlug, id: Id): Promise<boolean> => {
+  const result = await rule({ id, req } as Parameters<Access>[0])
+  return typeof result === 'boolean' ? result : matches(req, collection, id, result)
+}
+
+/**
+ * Keeps the newest `keep` published revisions of a page and anything newer than the oldest of
+ * them (FR-PUB-04). Payload's `maxPerDoc` counts autosaved drafts too, so it's left unlimited.
+ */
+export const pruneRevisions =
+  (collection: CollectionSlug, keep: number): CollectionAfterChangeHook =>
+  async ({ doc, req }) => {
+    if ((doc as { _status?: string })._status !== 'published' || keep < 1) {
+      return doc
+    }
+    const parent = { parent: { equals: (doc as { id: Id }).id } }
+    const { docs, totalDocs } = await req.payload.findVersions({
+      collection,
+      depth: 0,
+      limit: keep,
+      overrideAccess: true,
+      pagination: true,
+      req,
+      select: { updatedAt: true },
+      sort: '-updatedAt',
+      where: { and: [parent, { 'version._status': { equals: 'published' } }] },
+    })
+    if (totalDocs > keep) {
+      const cutoff = docs[docs.length - 1].updatedAt
+      // Payload's own version cap uses this same adapter method, on every database
+      await req.payload.db.deleteVersions({ collection, req, where: { and: [parent, { updatedAt: { less_than: cutoff } }] } })
+    }
+    return doc
   }
 
 /** Stamp publish dates; `firstPublishedAt` feeds JSON-LD, `lastPublishedAt` the sitemap. */
