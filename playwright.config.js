@@ -39,9 +39,13 @@ export default defineConfig({
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
   },
+  // E2E_PROD=1 runs against `next build` + `next start` (no on-demand compiling), for the timed
+  // preview test (NFR-01). A production server never pushes the schema, so that runs first.
   webServer: {
-    command: 'pnpm dev',
-    reuseExistingServer: true,
+    command: process.env.E2E_PROD ? 'pnpm dev:push-schema && pnpm dev:build && pnpm dev:start' : 'pnpm dev',
+    env: process.env.E2E_PROD ? { NEXT_DIST_DIR: '.next-prod' } : {},
+    reuseExistingServer: !process.env.E2E_PROD,
+    timeout: process.env.E2E_PROD ? 600_000 : 60_000,
     url: 'http://localhost:3000/admin',
   },
 })

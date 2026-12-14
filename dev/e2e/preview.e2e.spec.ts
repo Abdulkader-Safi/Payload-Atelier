@@ -33,9 +33,11 @@ test('the preview shows the draft and follows typing within 1 s (FR-EDIT-04, NFR
     timings.push(Date.now() - typed)
   }
   console.log(`[atelier] preview latency ms: ${timings.join(', ')}`)
-  // NFR-01's 1 s is set on named hardware and recorded in PROGRESS; shared CI runners get
-  // headroom so this still catches a regression without failing on a slow machine
-  expect(Math.max(...timings)).toBeLessThan(process.env.CI ? 1500 : 1000)
+  // On CI the dev-mode jobs leave the 1 s check to the production-build job: `next dev`
+  // compiles on first use, which measured up to 1.5 s there.
+  if (!process.env.CI || process.env.E2E_PROD) {
+    expect(Math.max(...timings)).toBeLessThan(1000)
+  }
 })
 
 test('clicking a section in the preview selects it (FR-EDIT-08)', async ({ page }) => {

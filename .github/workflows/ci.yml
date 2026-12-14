@@ -71,6 +71,29 @@ jobs:
           path: test-results/
           retention-days: 7
 
+  timing:
+    # NFR-01: the preview follows typing within 1 s. Timed against `next build` + `next start`,
+    # since `next dev` compiles on first use; ten runs in a row.
+    name: Preview timing (production build)
+    runs-on: ubuntu-latest
+    env:
+      E2E_PROD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: 12 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 26, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright test dev/e2e/preview.e2e.spec.ts -g "within 1 s" --repeat-each=10 --retries=0 --reporter=line
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-timing
+          path: test-results/
+          retention-days: 7
+
   smoke:
     # FR-INSTALL-01: a fresh blank-template project with only the documented install steps.
     name: Install smoke test
