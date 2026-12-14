@@ -20,22 +20,6 @@ test('the preview shows the draft and follows typing within 1 s (FR-EDIT-04, NFR
   await expect(frame.getByRole('heading', { name: 'Draft heading' })).toBeVisible()
   await expect(page.locator('.atelier-frame__warning')).toHaveCount(0)
 
-  // temporary: on CI, log each request around the timed edits to find a slow first edit
-  if (process.env.CI) {
-    const t0 = Date.now()
-    const log = (m: string) => console.log(`[timeline] ${Date.now() - t0} ${m}`)
-    page.on('request', (r) => {
-      if (r.method() !== 'GET' || r.url().includes('atelier-preview')) {
-        log(`start ${r.method()} ${new URL(r.url()).pathname}`)
-      }
-    })
-    page.on('requestfinished', (r) => {
-      if (r.method() !== 'GET' || r.url().includes('atelier-preview')) {
-        log(`end ${r.method()} ${new URL(r.url()).pathname}`)
-      }
-    })
-    page.on('console', (m) => log(`console ${m.type()} ${m.text().slice(0, 120)}`))
-  }
   await page.locator('.atelier-row').first().click()
   const field = page.locator('#field-sections__0__heading')
   // one untimed edit first: next dev compiles the save route and the refresh on first use
@@ -43,9 +27,6 @@ test('the preview shows the draft and follows typing within 1 s (FR-EDIT-04, NFR
   await expect(frame.getByRole('heading', { name: 'Warm-up edit' })).toBeVisible({ timeout: 10_000 })
   const timings: number[] = []
   for (const text of ['First edit', 'Second edit', 'Third edit']) {
-    if (process.env.CI) {
-      console.log(`[timeline] fill ${text}`)
-    }
     await field.fill(text)
     const typed = Date.now()
     await expect(frame.getByRole('heading', { name: text })).toBeVisible({ timeout: 5000 })
