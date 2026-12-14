@@ -65,7 +65,9 @@ export const menusGlobal = (resolved: ResolvedOptions): GlobalConfig | null => {
   }
   return {
     slug: MENUS_SLUG,
-    access: { read: () => true, update: resolved.options.access?.menus ?? (({ req }) => Boolean(req.user)) },
+    // a menu save is live, so editing follows the publish rule unless access.menus says otherwise.
+    // not public: stored items include hidden ones and links to unpublished pages; getMenu filters them
+    access: { read: ({ req }) => Boolean(req.user), update: resolved.options.access?.menus ?? resolved.options.access?.publish ?? (({ req }) => Boolean(req.user)) },
     admin: {
       components: { views: { edit: { root: { Component: '@binafold/payload-atelier/rsc#MenusView' } } } },
       group: 'Atelier',
@@ -110,7 +112,8 @@ export const getMenu = async (source: Payload | Promise<SanitizedConfig> | Sanit
     slug: MENUS_SLUG as never,
     depth: 1,
     locale: locale as never,
-    overrideAccess: false,
+    // getMenu is the public view: it reads everything, then drops hidden items and unpublished pages
+    overrideAccess: true,
     // only what a link needs, not every page's sections
     populate: { [collection]: { _status: true, isHome: true, path: true } } as never,
   })) as {

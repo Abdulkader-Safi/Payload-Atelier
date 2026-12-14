@@ -62,3 +62,11 @@ describe(`menus (${process.env.DATABASE_URL || 'sqlite'})`, () => {
     ).rejects.toThrow()
   })
 })
+
+describe('menus over REST', () => {
+  test('visitors cannot read the stored menus, hidden items included (getMenu is the public view)', async () => {
+    const { REST_GET } = await import('@payloadcms/next/routes')
+    const res = await REST_GET(config)(new Request('http://localhost/api/globals/atelier-menus'), { params: Promise.resolve({ slug: ['globals', 'atelier-menus'] }) })
+    expect(res.status).toBe(403)
+  })
+})

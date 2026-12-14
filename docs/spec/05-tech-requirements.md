@@ -2,6 +2,7 @@
 
 Status: signed off 2026-12-13
 
+> Changes: 2026-12-14, menus: editing defaults to the publish rule when `access.menus` isn't set, because a menu save is live with no publish step; and the stored menus are no longer public over REST, since they hold hidden items and links to unpublished pages. Both came from a security review of M4.
 > Changes: 2026-12-14, the page's `schema` group is renamed `structuredData`. CI on MongoDB failed to save pages: `schema` is a Mongoose document property. Breadcrumbs also offer a `none` mode, as in Filament.
 > Changes: 2026-12-14, responsive style settings: the `{ desktop, tablet, mobile }` shape for responsive controls, `hideOn` on every section, the `responsive.breakpoints` option and the `responsiveField` helper (FR-RESP in 03).
 > Changes: 2026-12-14, AIO fields (`seo.aiSummary`, `seo.aiExclude`, site `description` and `aiCrawlers`), the `atelierLlms` and `atelierMarkdown` route exports, and the two-tab settings screen (FR-AIO and FR-SEO-01 in 03).
@@ -198,7 +199,7 @@ Enforced in Payload access functions on the collections and globals, and in the 
 | Publish, unpublish | `access.publish`, default the `update` rule | `beforeChange` hook rejects `_status: 'published'` and the publish endpoints check it |
 | Edit raw HTML field | `options.rawHtml.access`, default admins only via `update` | field-level access |
 | Edit site details | `access.site`, default logged-in user | global access |
-| Edit menus | `access.menus`, default logged-in user | global access |
+| Edit menus | `access.menus`, default `access.publish`, then logged-in user | global access; reading the stored menus also needs a login, and `getMenu` is the public view |
 | Delete redirect | `update` on pages | collection access |
 
 ## Screens and key components

@@ -94,7 +94,7 @@ export type AtelierOptions = {
   access?: {
     create?: Access
     delete?: Access
-    /** Edit the menus global. */
+    /** Edit the menus global. Defaults to `publish`, since a menu save is live; then any logged-in user. */
     menus?: Access
     /** Publish and unpublish. Defaults to the `update` rule. */
     publish?: Access
