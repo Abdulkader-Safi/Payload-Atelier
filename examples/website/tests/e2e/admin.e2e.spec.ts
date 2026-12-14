@@ -32,6 +32,21 @@ test.describe('Admin Panel', () => {
     await expect(listViewArtifact).toBeVisible()
   })
 
+  // The plugin's admin components must be in the import map, or the button never renders
+  test('an Atelier page opens the page builder from Edit page', async () => {
+    const res = await page.request.post('http://localhost:3001/api/atelier-pages', { data: { title: `Builder check ${Date.now()}` } })
+    expect(res.ok()).toBe(true)
+    const { doc } = (await res.json()) as { doc: { id: number | string } }
+    try {
+      await page.goto(`http://localhost:3001/admin/collections/atelier-pages/${doc.id}`)
+      await page.getByRole('link', { name: 'Edit page' }).click()
+      await expect(page).toHaveURL(new RegExp(`/admin/atelier/atelier-pages/${doc.id}`))
+      await expect(page.getByRole('button', { name: 'Publish' })).toBeVisible()
+    } finally {
+      await page.request.delete(`http://localhost:3001/api/atelier-pages/${doc.id}`)
+    }
+  })
+
   test('can navigate to edit view', async () => {
     await page.goto('http://localhost:3001/admin/collections/pages/create')
     await expect(page).toHaveURL(/\/admin\/collections\/pages\/[a-zA-Z0-9-_]+/)
