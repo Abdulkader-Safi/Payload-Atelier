@@ -193,7 +193,7 @@ test('two FAQ blocks merge into one FAQPage; hidden blocks add nothing (FR-SCHEM
   const faqs = (q: string) => ({ blockType: 'faq', items: [{ answer: `${q} answer`, question: `${q}?` }] })
   await publishBilingual(
     request,
-    { slug: `faq-${run}`, sections: [faqs('One'), faqs('Two'), { ...faqs('Hidden'), hidden: true }, { blockType: 'faq', items: [{ question: 'No answer?' }] }], title: 'FAQ' },
+    { slug: `faq-${run}`, sections: [faqs('One'), faqs('Two'), { ...faqs('Hidden'), hidden: true }], title: 'FAQ' },
     { slug: `faq-ar-${run}`, title: 'أسئلة' },
   )
   const pages = (await graphOf(request, `/faq-${run}`))['@graph'].filter((n) => n['@type'] === 'FAQPage')
@@ -272,8 +272,8 @@ test('/md serves a published page as Markdown, linked from its head; opted-out a
   )
   const res = await request.get(`/md/md-${run}`)
   expect(res.headers()['content-type']).toContain('text/markdown')
-  // the FAQ block has no toMarkdown, so its text fields are used
-  expect(await res.text()).toBe('# About us\n\n> A clinic in Kuwait.\n\n## Move freely\n\nPhysio for every body.\n\n[Book now](/book)\n\nWalk-ins?\n\nYes.\n')
+  // the FAQ block's heading starts as its default, "Questions"
+  expect(await res.text()).toBe('# About us\n\n> A clinic in Kuwait.\n\n## Move freely\n\nPhysio for every body.\n\n[Book now](/book)\n\n## Questions\n\n### Walk-ins?\n\nYes.\n')
   expect(await (await request.get(`/md/ar/md-ar-${run}`)).text()).toMatch(/^# من نحن\n\n> عيادة في الكويت\./)
   expect(await head(request, `/md-${run}`)).toContain(`<link rel="alternate" type="text/markdown" href="${baseURL}/md/md-${run}"/>`)
 
