@@ -4,7 +4,9 @@ import type { SanitizedConfig } from 'payload'
 import { connection } from 'next/server.js'
 import { getPayload } from 'payload'
 
+import { SITE_SLUG } from '../globals/site.js'
 import { getAtelier } from '../index.js'
+import { aiCrawlers, aiRobotsGroups } from '../lib/aiCrawlers.js'
 import { PREVIEW_PARAM, verifyPreviewToken } from '../lib/previewToken.js'
 import { layoutFor } from '../options.js'
 import { PreviewBridge } from '../preview/PreviewBridge.js'
@@ -134,9 +136,14 @@ export const atelierRobots = (config: Config) => async (request: Request) => {
   await connection()
   const payload = await getPayload({ config })
   const origin = await siteOrigin(payload, request)
+  // AI crawlers the site blocks, one group each (FR-AIO-02)
+  const site = (await payload.findGlobal({ slug: SITE_SLUG as never, depth: 0 }).catch(() => null)) as {
+    aiCrawlers?: { blocked?: null | string[]; mode?: string }
+  } | null
+  const ai = site?.aiCrawlers?.mode === 'block' ? aiRobotsGroups(site.aiCrawlers.blocked ?? [], aiCrawlers(getAtelier(payload.config)?.options.aiCrawlers)) : ''
   return new Response(
     // robots.txt only takes an absolute sitemap URL; with no known origin the line is left out
-    `User-agent: *\nAllow: /\n${origin ? `\nSitemap: ${origin}/sitemap.xml\n` : ''}`,
+    `User-agent: *\nAllow: /\n${ai ? `\n${ai}` : ''}${origin ? `\nSitemap: ${origin}/sitemap.xml\n` : ''}`,
     {
       headers: { 'Content-Type': 'text/plain; charset=utf-8' },
     },

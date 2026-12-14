@@ -95,3 +95,20 @@ test('the AI summary stands in for an empty meta description (FR-AIO-03)', async
   // a meta description of its own wins
   expect(await head(request, `/ar/sum-ar-${run}`)).toContain('<meta name="description" content="وصف"/>')
 })
+
+test('blocking AI crawlers in Site details adds robots.txt groups (FR-AIO-02)', async ({ request }) => {
+  expect((await request.post('/api/users/login', { data: devUser })).ok()).toBe(true)
+  const set = (aiCrawlers: object) => request.post('/api/globals/atelier-site?locale=en', { data: { name: 'Dev site', aiCrawlers } })
+  try {
+    expect((await set({ blocked: ['GPTBot', 'ClaudeBot'], mode: 'block' })).ok()).toBe(true)
+    const robots = await (await request.get('/robots.txt')).text()
+    expect(robots).toContain('User-agent: *\nAllow: /')
+    expect(robots).toContain('User-agent: GPTBot\nDisallow: /')
+    expect(robots).toContain('User-agent: ClaudeBot\nDisallow: /')
+    expect(robots).not.toContain('PerplexityBot')
+    expect(robots).toMatch(/Sitemap: http:\/\/localhost:3000\/sitemap\.xml/)
+  } finally {
+    await set({ blocked: [], mode: 'allow' })
+  }
+  expect(await (await request.get('/robots.txt')).text()).not.toContain('GPTBot')
+})

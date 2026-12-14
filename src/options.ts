@@ -101,6 +101,8 @@ export type AtelierOptions = {
     site?: Access
     update?: Access
   }
+  /** More AI crawlers for the Site details block list, e.g. `{ label: 'Example AI', token: 'ExampleBot' }`. */
+  aiCrawlers?: { label: string; token: string }[]
   blocks?: BlockDefinition[]
   /** Slug of the pages collection. */
   collectionSlug?: string

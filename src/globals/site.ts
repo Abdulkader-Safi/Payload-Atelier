@@ -3,6 +3,7 @@ import type { Field, GlobalConfig } from 'payload'
 import type { ResolvedOptions } from '../options.js'
 
 import { isAdminUser } from '../collections/pages.js'
+import { aiCrawlers } from '../lib/aiCrawlers.js'
 import { urlField } from '../lib/safe-url.js'
 
 export const SITE_SLUG = 'atelier-site'
@@ -154,6 +155,35 @@ export const siteGlobal = (resolved: ResolvedOptions, hasMedia = true): GlobalCo
             { name: 'taxId', type: 'text', label: 'Tax ID' },
           ],
           label: 'Legal',
+        },
+        {
+          fields: [
+            {
+              name: 'aiCrawlers',
+              type: 'group',
+              admin: { description: 'Whether AI companies may read the site to train models or answer questions. Blocking adds rules to robots.txt; well-behaved crawlers follow them.' },
+              fields: [
+                {
+                  name: 'mode',
+                  type: 'radio',
+                  defaultValue: 'allow',
+                  options: [
+                    { label: 'Allow all AI crawlers', value: 'allow' },
+                    { label: 'Block the ones I choose', value: 'block' },
+                  ],
+                },
+                {
+                  name: 'blocked',
+                  type: 'select',
+                  admin: { condition: (_, sibling) => sibling?.mode === 'block' },
+                  hasMany: true,
+                  options: aiCrawlers(resolved.options.aiCrawlers).map((c) => ({ label: c.label, value: c.token })),
+                },
+              ],
+              label: 'AI crawlers',
+            },
+          ],
+          label: 'AI search',
         },
       ],
     },

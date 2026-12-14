@@ -104,6 +104,12 @@ export const pagesCollection = (resolved: ResolvedOptions, hasMedia = true): Col
                   maxLength: 300,
                 },
                 {
+                  name: 'aiExclude',
+                  type: 'checkbox',
+                  admin: { description: 'Leaves this page out of llms.txt and its Markdown copy.' },
+                  label: 'Keep out of AI tools',
+                },
+                {
                   name: 'excludeFromSitemap',
                   type: 'checkbox',
                   admin: { description: 'Leaves the page out of sitemap.xml but still lets search engines index it.' },

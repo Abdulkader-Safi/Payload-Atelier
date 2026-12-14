@@ -227,6 +227,10 @@ export interface AtelierPage {
      */
     aiSummary?: string | null;
     /**
+     * Leaves this page out of llms.txt and its Markdown copy.
+     */
+    aiExclude?: boolean | null;
+    /**
      * Leaves the page out of sitemap.xml but still lets search engines index it.
      */
     excludeFromSitemap?: boolean | null;
@@ -526,6 +530,7 @@ export interface AtelierPagesSelect<T extends boolean = true> {
         canonical?: T;
         noindex?: T;
         aiSummary?: T;
+        aiExclude?: T;
         excludeFromSitemap?: T;
       };
   generateSlug?: T;
@@ -785,6 +790,30 @@ export interface AtelierSite {
   employees?: number | null;
   vatId?: string | null;
   taxId?: string | null;
+  /**
+   * Whether AI companies may read the site to train models or answer questions. Blocking adds rules to robots.txt; well-behaved crawlers follow them.
+   */
+  aiCrawlers?: {
+    mode?: ('allow' | 'block') | null;
+    blocked?:
+      | (
+          | 'GPTBot'
+          | 'OAI-SearchBot'
+          | 'ChatGPT-User'
+          | 'ClaudeBot'
+          | 'Claude-SearchBot'
+          | 'Claude-User'
+          | 'PerplexityBot'
+          | 'Perplexity-User'
+          | 'Google-Extended'
+          | 'Applebot-Extended'
+          | 'CCBot'
+          | 'meta-externalagent'
+          | 'Bytespider'
+          | 'Amazonbot'
+        )[]
+      | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -847,6 +876,12 @@ export interface AtelierSiteSelect<T extends boolean = true> {
   employees?: T;
   vatId?: T;
   taxId?: T;
+  aiCrawlers?:
+    | T
+    | {
+        mode?: T;
+        blocked?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
