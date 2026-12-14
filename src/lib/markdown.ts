@@ -8,6 +8,12 @@ type LexNode = { children?: LexNode[]; fields?: { url?: string }; format?: numbe
 
 const escape = (value: unknown) => String(value ?? '').replace(/([\\`*_[\]#<>|])/g, '\\$1')
 
+/**
+ * A URL as a Markdown link destination. Whitespace, brackets and backslashes are percent-encoded,
+ * so a value like `/a) [x](https://evil.test` can't close the link and start another.
+ */
+export const mdUrl = (url: string) => url.replace(/[\s()<>\\]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')}`)
+
 /** One line of Markdown text: Markdown syntax characters escaped, ends trimmed. */
 export const mdText = (value: unknown) => escape(value).trim()
 
@@ -28,7 +34,7 @@ const inline = (nodes: LexNode[] = []): string =>
       if (n.type === 'link' || n.type === 'autolink') {
         const href = safeUrl(n.fields?.url ?? n.url)
         const label = inline(n.children)
-        return href ? `[${label}](${href})` : label
+        return href ? `[${label}](${mdUrl(href)})` : label
       }
       return inline(n.children)
     })

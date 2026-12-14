@@ -20,7 +20,7 @@
     "test": "pnpm run test:int && pnpm run test:e2e",
     "test:e2e": "cross-env NODE_OPTIONS=\"--no-deprecation --import=tsx/esm\" playwright test --config=playwright.config.ts",
     "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts",
-    "atelier": "cd ../.. && pnpm build && pnpm pack --out examples/website/.atelier/payload-atelier.tgz && cd examples/website && pnpm add file:./.atelier/payload-atelier.tgz"
+    "atelier": "cd ../.. && pnpm build && pnpm pack --out examples/website/.atelier/payload-atelier.tgz && cd examples/website && pnpm add file:./.atelier/payload-atelier.tgz && pnpm generate:importmap"
   },
   "dependencies": {
     "@binafold/payload-atelier": "file:.atelier/payload-atelier.tgz",

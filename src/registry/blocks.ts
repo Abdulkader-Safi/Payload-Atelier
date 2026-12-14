@@ -53,6 +53,14 @@ const sharedFields = (supports: BlockDefinition['supports'], tokens: Tokens): Fi
   return fields.length ? [{ type: 'collapsible', admin: { initCollapsed: true }, fields, label: 'Section style' }] : []
 }
 
+/** Points every `atelierMedia` upload, however deeply nested in arrays and groups, at the media collection. */
+const withMedia = (field: Field, media: string): Field => {
+  if (field.type === 'upload' && field.custom?.atelierMedia) {
+    return { ...field, relationTo: media } as Field
+  }
+  return 'fields' in field && Array.isArray(field.fields) ? ({ ...field, fields: field.fields.map((f) => withMedia(f, media)) } as Field) : field
+}
+
 /** One block definition as a Payload block config: the form, the stored shape and the GraphQL type. */
 export const toPayloadBlock = (block: BlockDefinition, tokens: Tokens, mediaCollection = 'media'): Block => {
   const translated = new Set(block.translated ?? [])
@@ -68,10 +76,6 @@ export const toPayloadBlock = (block: BlockDefinition, tokens: Tokens, mediaColl
     }
     seen.add(field.name)
     const next = { ...field } as { defaultValue?: unknown; localized?: boolean } & Field
-    // ponytail: top-level upload fields only; bundled blocks with images inside arrays (M5) need a deep walk
-    if (next.type === 'upload' && next.custom?.atelierMedia) {
-      ;(next as { relationTo: string }).relationTo = mediaCollection
-    }
     if (translated.has(field.name)) {
       next.localized = true
     }
@@ -86,7 +90,7 @@ export const toPayloadBlock = (block: BlockDefinition, tokens: Tokens, mediaColl
           }
         : value
     }
-    return next as Field
+    return withMedia(next as Field, mediaCollection)
   })
 
   for (const name of translated) {

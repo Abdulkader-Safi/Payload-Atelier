@@ -4,6 +4,7 @@ import { useState } from 'react'
 import type { SaveState } from './saver.js'
 
 import { DEVICE_LABELS, deviceFor } from '../lib/responsive.js'
+import { Icon } from './icons.js'
 
 export type PageStatus = 'changed' | 'draft' | 'published'
 
@@ -43,7 +44,10 @@ const ShareLink = ({ onShare }: { onShare: () => Promise<{ expiresIn: number; ur
   }
   return (
     <details className="atelier-menu" onToggle={(e) => void open(e)}>
-      <summary className="atelier-link">Share</summary>
+      <summary className="atelier-tool" title="A link to the draft for people without a login">
+        <Icon name="share" />
+        <span className="atelier-tool__text">Share</span>
+      </summary>
       <div className="atelier-menu__list atelier-share">
         {state === 'loading' ? <p aria-busy="true">Making a link</p> : null}
         {state === 'failed' && !url ? <p role="alert">Couldn't make a link. Try again.</p> : null}
@@ -103,78 +107,93 @@ export const Toolbar = ({ breakpoints, canPublish, canRedo, canUndo, liveUrl, lo
   const busy = saveState === 'unsaved' || saveState === 'saving' || saveState === 'failed'
   return (
     <>
-      <div aria-label="History" className="atelier-widths" role="group">
-        <button aria-keyshortcuts="Control+Z Meta+Z" disabled={!canUndo} onClick={onUndo} type="button">
-          Undo
-        </button>
-        <button aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z" disabled={!canRedo} onClick={onRedo} type="button">
-          Redo
-        </button>
-      </div>
-      <details className="atelier-menu">
-        <summary className="atelier-link">Shortcuts</summary>
-        <dl aria-label="Keyboard shortcuts" className="atelier-menu__list atelier-shortcuts">
-          {SHORTCUTS.map(([keys, what]) => (
-            <div key={what}>
-              <dt>
-                <kbd>{keys}</kbd>
-              </dt>
-              <dd>{what}</dd>
-            </div>
-          ))}
-        </dl>
-      </details>
-      <div aria-label="Preview width" className="atelier-widths" role="group">
-        {widths.map((w) => (
-          <button aria-pressed={w === width} key={w} onClick={() => onWidth(w)} title={`${w} px`} type="button">
-            {widths.filter((x) => deviceFor(x, breakpoints) === deviceFor(w, breakpoints)).length > 1 ? `${w} px` : DEVICE_LABELS[deviceFor(w, breakpoints)]}
-          </button>
-        ))}
-      </div>
-      {locales.length > 1 ? (
-        <select aria-label="Editing language" className="atelier-locale" onChange={(e) => onLocale(e.target.value)} value={locale}>
-          {locales.map((l) => (
-            <option key={l.code} value={l.code}>
-              {l.label}
-            </option>
-          ))}
-        </select>
-      ) : null}
-      <span aria-live="polite" className="atelier-save" data-state={saveState}>
-        {saveText[saveState]}
-        {saveState === 'failed' ? (
-          <button className="atelier-link" onClick={onRetry} type="button">
-            Retry
-          </button>
-        ) : null}
-      </span>
-      <a className="atelier-link" href={previewUrl} rel="noopener" target="_blank">
-        Preview
-      </a>
-      <ShareLink onShare={onShare} />
-      <a className="atelier-link" href={revisionsHref}>
-        Revisions
-      </a>
-      {liveUrl && status !== 'draft' ? (
-        <a className="atelier-link" href={liveUrl} rel="noopener" target="_blank">
-          View live
-        </a>
-      ) : null}
       <span className="atelier-badge" data-status={status}>
         {statusText[status]}
       </span>
-      <button
-        // aria-disabled, not disabled, so the reason stays reachable by hover and keyboard
-        aria-disabled={!canPublish || undefined}
-        className="btn btn--style-primary btn--size-small"
-        disabled={canPublish && (busy || publishing || status === 'published')}
-        onClick={canPublish ? onPublish : undefined}
-        style={{ margin: 0 }}
-        title={canPublish ? undefined : NO_PUBLISH}
-        type="button"
-      >
-        {publishing ? 'Publishing' : 'Publish'}
-      </button>
+      <div className="atelier-bar__center">
+        <div aria-label="History" className="atelier-seg" role="group">
+          <button aria-keyshortcuts="Control+Z Meta+Z" aria-label="Undo" disabled={!canUndo} onClick={onUndo} title="Undo (Ctrl or ⌘ + Z)" type="button">
+            <Icon name="undo" />
+          </button>
+          <button aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z" aria-label="Redo" disabled={!canRedo} onClick={onRedo} title="Redo (Shift + Ctrl or ⌘ + Z)" type="button">
+            <Icon name="redo" />
+          </button>
+        </div>
+        <div aria-label="Preview width" className="atelier-seg atelier-widths" role="group">
+          {widths.map((w) => {
+            const device = deviceFor(w, breakpoints)
+            const label = widths.filter((x) => deviceFor(x, breakpoints) === device).length > 1 ? `${w} px` : DEVICE_LABELS[device]
+            return (
+              <button aria-pressed={w === width} key={w} onClick={() => onWidth(w)} title={`${label}, ${w} px`} type="button">
+                <Icon name={device} />
+                <span className="atelier-tool__text">{label}</span>
+              </button>
+            )
+          })}
+        </div>
+        {locales.length > 1 ? (
+          <select aria-label="Editing language" className="atelier-locale" onChange={(e) => onLocale(e.target.value)} value={locale}>
+            {locales.map((l) => (
+              <option key={l.code} value={l.code}>
+                {l.label}
+              </option>
+            ))}
+          </select>
+        ) : null}
+      </div>
+      <div className="atelier-bar__end">
+        <span aria-live="polite" className="atelier-save" data-state={saveState}>
+          {saveText[saveState]}
+          {saveState === 'failed' ? (
+            <button className="atelier-link" onClick={onRetry} type="button">
+              Retry
+            </button>
+          ) : null}
+        </span>
+        <a className="atelier-tool" href={previewUrl} rel="noopener" target="_blank" title="Open the draft in a new tab">
+          <Icon name="eye" />
+          <span className="atelier-tool__text">Preview</span>
+        </a>
+        <ShareLink onShare={onShare} />
+        <a className="atelier-tool" href={revisionsHref} title="Earlier versions of this page">
+          <Icon name="history" />
+          <span className="atelier-tool__text">Revisions</span>
+        </a>
+        {liveUrl && status !== 'draft' ? (
+          <a className="atelier-tool" href={liveUrl} rel="noopener" target="_blank" title="The published page, in a new tab">
+            <Icon name="external" />
+            <span className="atelier-tool__text">View live</span>
+          </a>
+        ) : null}
+        <details className="atelier-menu">
+          <summary className="atelier-tool" title="Keyboard shortcuts">
+            <Icon name="keyboard" />
+            <span className="atelier-sr">Shortcuts</span>
+          </summary>
+          <dl aria-label="Keyboard shortcuts" className="atelier-menu__list atelier-shortcuts">
+            {SHORTCUTS.map(([keys, what]) => (
+              <div key={what}>
+                <dt>
+                  <kbd>{keys}</kbd>
+                </dt>
+                <dd>{what}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
+        <button
+          // aria-disabled, not disabled, so the reason stays reachable by hover and keyboard
+          aria-disabled={!canPublish || undefined}
+          className="btn btn--style-primary btn--size-small"
+          disabled={canPublish && (busy || publishing || status === 'published')}
+          onClick={canPublish ? onPublish : undefined}
+          style={{ margin: 0 }}
+          title={canPublish ? undefined : NO_PUBLISH}
+          type="button"
+        >
+          {publishing ? 'Publishing' : 'Publish'}
+        </button>
+      </div>
     </>
   )
 }

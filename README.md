@@ -77,6 +77,8 @@ import { atelierRobots } from "@binafold/payload-atelier/next";
 export const GET = atelierRobots(config);
 ```
 
+A site that already has its own `[slug]` route, such as Payload's website template, can't add `[[...path]]` beside it. Keep the route and hand over to Atelier when its own pages have no match, passing the slug as `path` and the search params along (the preview token travels in them). `examples/website/src/app/(frontend)/[slug]/page.tsx` does exactly this.
+
 If the site uses Tailwind 4, add one line after its Tailwind import so the bundled blocks get styled. Payload's blank template has no Tailwind, and there the blocks render unstyled until you add it.
 
 ```css

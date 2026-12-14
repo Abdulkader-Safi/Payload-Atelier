@@ -429,6 +429,170 @@ export interface AtelierPage {
               mobile?: ('loose' | 'none' | 'normal' | 'tight') | null;
             };
             heading?: string | null;
+            subheading?: string | null;
+            columns?: ('2' | '3' | '4') | null;
+            items?:
+              | {
+                  /**
+                   * An emoji or symbol, shown above the title.
+                   */
+                  icon?: string | null;
+                  title: string;
+                  body?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'features';
+          }
+        | {
+            hidden?: boolean | null;
+            hideOn?: ('desktop' | 'tablet' | 'mobile')[] | null;
+            background?: {
+              /**
+               * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+               */
+              desktop?: string | null;
+              /**
+               * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+               */
+              tablet?: string | null;
+              /**
+               * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+               */
+              mobile?: string | null;
+            };
+            padding?: {
+              desktop?: ('loose' | 'none' | 'normal' | 'tight') | null;
+              tablet?: ('loose' | 'none' | 'normal' | 'tight') | null;
+              mobile?: ('loose' | 'none' | 'normal' | 'tight') | null;
+            };
+            heading?: string | null;
+            logos?:
+              | {
+                  image?: (number | null) | Media;
+                  /**
+                   * The company name, read out instead of the logo.
+                   */
+                  name: string;
+                  url?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'logoWall';
+          }
+        | {
+            hidden?: boolean | null;
+            hideOn?: ('desktop' | 'tablet' | 'mobile')[] | null;
+            background?: {
+              /**
+               * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+               */
+              desktop?: string | null;
+              /**
+               * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+               */
+              tablet?: string | null;
+              /**
+               * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+               */
+              mobile?: string | null;
+            };
+            padding?: {
+              desktop?: ('loose' | 'none' | 'normal' | 'tight') | null;
+              tablet?: ('loose' | 'none' | 'normal' | 'tight') | null;
+              mobile?: ('loose' | 'none' | 'normal' | 'tight') | null;
+            };
+            heading?: string | null;
+            items?:
+              | {
+                  quote: string;
+                  name: string;
+                  role?: string | null;
+                  avatar?: (number | null) | Media;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'testimonials';
+          }
+        | {
+            hidden?: boolean | null;
+            hideOn?: ('desktop' | 'tablet' | 'mobile')[] | null;
+            padding?: {
+              desktop?: ('loose' | 'none' | 'normal' | 'tight') | null;
+              tablet?: ('loose' | 'none' | 'normal' | 'tight') | null;
+              mobile?: ('loose' | 'none' | 'normal' | 'tight') | null;
+            };
+            heading?: string | null;
+            body?: string | null;
+            ctaLabel?: string | null;
+            ctaUrl?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'cta';
+          }
+        | {
+            hidden?: boolean | null;
+            hideOn?: ('desktop' | 'tablet' | 'mobile')[] | null;
+            background?: {
+              /**
+               * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+               */
+              desktop?: string | null;
+              /**
+               * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+               */
+              tablet?: string | null;
+              /**
+               * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+               */
+              mobile?: string | null;
+            };
+            padding?: {
+              desktop?: ('loose' | 'none' | 'normal' | 'tight') | null;
+              tablet?: ('loose' | 'none' | 'normal' | 'tight') | null;
+              mobile?: ('loose' | 'none' | 'normal' | 'tight') | null;
+            };
+            heading?: string | null;
+            items?:
+              | {
+                  question: string;
+                  answer: string;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'faq';
+          }
+        | {
+            hidden?: boolean | null;
+            hideOn?: ('desktop' | 'tablet' | 'mobile')[] | null;
+            background?: {
+              /**
+               * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+               */
+              desktop?: string | null;
+              /**
+               * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+               */
+              tablet?: string | null;
+              /**
+               * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+               */
+              mobile?: string | null;
+            };
+            padding?: {
+              desktop?: ('loose' | 'none' | 'normal' | 'tight') | null;
+              tablet?: ('loose' | 'none' | 'normal' | 'tight') | null;
+              mobile?: ('loose' | 'none' | 'normal' | 'tight') | null;
+            };
+            heading?: string | null;
             body?: {
               root: {
                 type: string;
@@ -447,6 +611,77 @@ export interface AtelierPage {
             id?: string | null;
             blockName?: string | null;
             blockType: 'richText';
+          }
+        | {
+            hidden?: boolean | null;
+            hideOn?: ('desktop' | 'tablet' | 'mobile')[] | null;
+            background?: {
+              /**
+               * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+               */
+              desktop?: string | null;
+              /**
+               * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+               */
+              tablet?: string | null;
+              /**
+               * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+               */
+              mobile?: string | null;
+            };
+            padding?: {
+              desktop?: ('loose' | 'none' | 'normal' | 'tight') | null;
+              tablet?: ('loose' | 'none' | 'normal' | 'tight') | null;
+              mobile?: ('loose' | 'none' | 'normal' | 'tight') | null;
+            };
+            image?: (number | null) | Media;
+            /**
+             * What the image shows, for people who cannot see it.
+             */
+            alt?: string | null;
+            caption?: string | null;
+            width?: ('container' | 'wide' | 'full') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'image';
+          }
+        | {
+            hidden?: boolean | null;
+            hideOn?: ('desktop' | 'tablet' | 'mobile')[] | null;
+            background?: {
+              /**
+               * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+               */
+              desktop?: string | null;
+              /**
+               * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+               */
+              tablet?: string | null;
+              /**
+               * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
+               */
+              mobile?: string | null;
+            };
+            padding?: {
+              desktop?: ('loose' | 'none' | 'normal' | 'tight') | null;
+              tablet?: ('loose' | 'none' | 'normal' | 'tight') | null;
+              mobile?: ('loose' | 'none' | 'normal' | 'tight') | null;
+            };
+            heading?: string | null;
+            columns?: ('2' | '3' | '4') | null;
+            images?:
+              | {
+                  image?: (number | null) | Media;
+                  /**
+                   * What the image shows, for people who cannot see it.
+                   */
+                  alt?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'gallery';
           }
         | {
             hidden?: boolean | null;
@@ -526,20 +761,6 @@ export interface AtelierPage {
             id?: string | null;
             blockName?: string | null;
             blockType: 'columns';
-          }
-        | {
-            hidden?: boolean | null;
-            hideOn?: ('desktop' | 'tablet' | 'mobile')[] | null;
-            items?:
-              | {
-                  question?: string | null;
-                  answer?: string | null;
-                  id?: string | null;
-                }[]
-              | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'faq';
           }
       )[]
     | null;
@@ -820,6 +1041,151 @@ export interface AtelierPagesSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
+        features?:
+          | T
+          | {
+              hidden?: T;
+              hideOn?: T;
+              background?:
+                | T
+                | {
+                    desktop?: T;
+                    tablet?: T;
+                    mobile?: T;
+                  };
+              padding?:
+                | T
+                | {
+                    desktop?: T;
+                    tablet?: T;
+                    mobile?: T;
+                  };
+              heading?: T;
+              subheading?: T;
+              columns?: T;
+              items?:
+                | T
+                | {
+                    icon?: T;
+                    title?: T;
+                    body?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        logoWall?:
+          | T
+          | {
+              hidden?: T;
+              hideOn?: T;
+              background?:
+                | T
+                | {
+                    desktop?: T;
+                    tablet?: T;
+                    mobile?: T;
+                  };
+              padding?:
+                | T
+                | {
+                    desktop?: T;
+                    tablet?: T;
+                    mobile?: T;
+                  };
+              heading?: T;
+              logos?:
+                | T
+                | {
+                    image?: T;
+                    name?: T;
+                    url?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        testimonials?:
+          | T
+          | {
+              hidden?: T;
+              hideOn?: T;
+              background?:
+                | T
+                | {
+                    desktop?: T;
+                    tablet?: T;
+                    mobile?: T;
+                  };
+              padding?:
+                | T
+                | {
+                    desktop?: T;
+                    tablet?: T;
+                    mobile?: T;
+                  };
+              heading?: T;
+              items?:
+                | T
+                | {
+                    quote?: T;
+                    name?: T;
+                    role?: T;
+                    avatar?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        cta?:
+          | T
+          | {
+              hidden?: T;
+              hideOn?: T;
+              padding?:
+                | T
+                | {
+                    desktop?: T;
+                    tablet?: T;
+                    mobile?: T;
+                  };
+              heading?: T;
+              body?: T;
+              ctaLabel?: T;
+              ctaUrl?: T;
+              id?: T;
+              blockName?: T;
+            };
+        faq?:
+          | T
+          | {
+              hidden?: T;
+              hideOn?: T;
+              background?:
+                | T
+                | {
+                    desktop?: T;
+                    tablet?: T;
+                    mobile?: T;
+                  };
+              padding?:
+                | T
+                | {
+                    desktop?: T;
+                    tablet?: T;
+                    mobile?: T;
+                  };
+              heading?: T;
+              items?:
+                | T
+                | {
+                    question?: T;
+                    answer?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
         richText?:
           | T
           | {
@@ -841,6 +1207,63 @@ export interface AtelierPagesSelect<T extends boolean = true> {
                   };
               heading?: T;
               body?: T;
+              id?: T;
+              blockName?: T;
+            };
+        image?:
+          | T
+          | {
+              hidden?: T;
+              hideOn?: T;
+              background?:
+                | T
+                | {
+                    desktop?: T;
+                    tablet?: T;
+                    mobile?: T;
+                  };
+              padding?:
+                | T
+                | {
+                    desktop?: T;
+                    tablet?: T;
+                    mobile?: T;
+                  };
+              image?: T;
+              alt?: T;
+              caption?: T;
+              width?: T;
+              id?: T;
+              blockName?: T;
+            };
+        gallery?:
+          | T
+          | {
+              hidden?: T;
+              hideOn?: T;
+              background?:
+                | T
+                | {
+                    desktop?: T;
+                    tablet?: T;
+                    mobile?: T;
+                  };
+              padding?:
+                | T
+                | {
+                    desktop?: T;
+                    tablet?: T;
+                    mobile?: T;
+                  };
+              heading?: T;
+              columns?: T;
+              images?:
+                | T
+                | {
+                    image?: T;
+                    alt?: T;
+                    id?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -914,21 +1337,6 @@ export interface AtelierPagesSelect<T extends boolean = true> {
                           id?: T;
                           blockName?: T;
                         };
-                  };
-              id?: T;
-              blockName?: T;
-            };
-        faq?:
-          | T
-          | {
-              hidden?: T;
-              hideOn?: T;
-              items?:
-                | T
-                | {
-                    question?: T;
-                    answer?: T;
-                    id?: T;
                   };
               id?: T;
               blockName?: T;
