@@ -112,3 +112,27 @@ test('blocking AI crawlers in Site details adds robots.txt groups (FR-AIO-02)', 
   }
   expect(await (await request.get('/robots.txt')).text()).not.toContain('GPTBot')
 })
+
+test('llms.txt lists published, indexable pages with their summaries, per locale (FR-AIO-01, FR-AIO-02)', async ({ baseURL, request }) => {
+  await publishBilingual(
+    request,
+    { slug: `llm-${run}`, seo: { aiSummary: 'What the clinic offers.' }, title: `Listed ${run}` },
+    { slug: `llm-ar-${run}`, seo: { aiSummary: 'ما تقدمه العيادة.' }, title: `مدرجة ${run}` },
+  )
+  await publishBilingual(request, { slug: `llm-out-${run}`, seo: { aiExclude: true }, title: `Opted out ${run}` }, { slug: `llm-out-ar-${run}`, title: 'خارج' })
+  await publishBilingual(request, { slug: `llm-noidx-${run}`, seo: { noindex: true }, title: `Noindex ${run}` }, { slug: `llm-noidx-ar-${run}`, title: 'غير' })
+  // a draft only
+  const draft = await request.post('/api/atelier-pages?locale=en&draft=true', { data: { slug: `llm-draft-${run}`, title: `Draft ${run}` } })
+  expect(draft.ok()).toBe(true)
+
+  const res = await request.get('/llms.txt')
+  expect(res.headers()['content-type']).toContain('text/plain')
+  const txt = await res.text()
+  expect(txt).toMatch(/^# /)
+  expect(txt).toContain(`- [Listed ${run}](${baseURL}/llm-${run}): What the clinic offers.`)
+  expect(txt).toContain(`(${baseURL}/ar/llm-ar-${run}): ما تقدمه العيادة.`)
+  expect(txt).toMatch(/## English[\s\S]*## العربية/)
+  expect(txt).not.toContain(`Opted out ${run}`)
+  expect(txt).not.toContain(`Noindex ${run}`)
+  expect(txt).not.toContain(`Draft ${run}`)
+})
