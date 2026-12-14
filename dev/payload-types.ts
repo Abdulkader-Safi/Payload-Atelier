@@ -93,9 +93,11 @@ export interface Config {
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('en' | 'ar') | ('en' | 'ar')[];
   globals: {
     'atelier-site': AtelierSite;
+    'atelier-menus': AtelierMenu;
   };
   globalsSelect: {
     'atelier-site': AtelierSiteSelect<false> | AtelierSiteSelect<true>;
+    'atelier-menus': AtelierMenusSelect<false> | AtelierMenusSelect<true>;
   };
   locale: 'en' | 'ar';
   widgets: {
@@ -1110,6 +1112,50 @@ export interface AtelierSite {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "atelier-menus".
+ */
+export interface AtelierMenu {
+  id: number;
+  locations?: {
+    footer?:
+      | {
+          label: string;
+          linkType?: ('page' | 'url') | null;
+          page?: (number | null) | AtelierPage;
+          url?: string | null;
+          newTab?: boolean | null;
+          hidden?: boolean | null;
+          id?: string | null;
+        }[]
+      | null;
+    main?:
+      | {
+          label: string;
+          linkType?: ('page' | 'url') | null;
+          page?: (number | null) | AtelierPage;
+          url?: string | null;
+          newTab?: boolean | null;
+          hidden?: boolean | null;
+          children?:
+            | {
+                label: string;
+                linkType?: ('page' | 'url') | null;
+                page?: (number | null) | AtelierPage;
+                url?: string | null;
+                newTab?: boolean | null;
+                hidden?: boolean | null;
+                id?: string | null;
+              }[]
+            | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "atelier-site_select".
  */
 export interface AtelierSiteSelect<T extends boolean = true> {
@@ -1172,6 +1218,52 @@ export interface AtelierSiteSelect<T extends boolean = true> {
     | {
         mode?: T;
         blocked?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "atelier-menus_select".
+ */
+export interface AtelierMenusSelect<T extends boolean = true> {
+  locations?:
+    | T
+    | {
+        footer?:
+          | T
+          | {
+              label?: T;
+              linkType?: T;
+              page?: T;
+              url?: T;
+              newTab?: T;
+              hidden?: T;
+              id?: T;
+            };
+        main?:
+          | T
+          | {
+              label?: T;
+              linkType?: T;
+              page?: T;
+              url?: T;
+              newTab?: T;
+              hidden?: T;
+              children?:
+                | T
+                | {
+                    label?: T;
+                    linkType?: T;
+                    page?: T;
+                    url?: T;
+                    newTab?: T;
+                    hidden?: T;
+                    id?: T;
+                  };
+              id?: T;
+            };
       };
   updatedAt?: T;
   createdAt?: T;

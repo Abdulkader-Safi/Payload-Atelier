@@ -1,4 +1,5 @@
 export { AtelierEditorView } from '../admin/EditorView.js'
+export { MenusView } from '../admin/MenusView.js'
 export { AtelierTokens, tokensCss } from '../rsc/AtelierTokens.js'
 export { RenderBlocks } from '../rsc/RenderBlocks.js'
 export { type ResolvedPage, resolvePage } from '../rsc/resolvePage.js'
