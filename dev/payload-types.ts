@@ -68,10 +68,10 @@ export interface Config {
   blocks: {};
   collections: {
     'spike-pages': SpikePage;
+    users: User;
     media: Media;
     'atelier-pages': AtelierPage;
     'payload-kv': PayloadKv;
-    users: User;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
@@ -79,10 +79,10 @@ export interface Config {
   collectionsJoins: {};
   collectionsSelect: {
     'spike-pages': SpikePagesSelect<false> | SpikePagesSelect<true>;
+    users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'atelier-pages': AtelierPagesSelect<false> | AtelierPagesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
-    users: UsersSelect<false> | UsersSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
@@ -193,6 +193,33 @@ export interface Media {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: number;
+  role?: ('admin' | 'editor') | null;
+  updatedAt: string;
+  createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -347,9 +374,6 @@ export interface AtelierPage {
         | {
             hidden?: boolean | null;
             hideOn?: ('desktop' | 'tablet' | 'mobile')[] | null;
-            /**
-             * Desktop applies everywhere; Tablet and Mobile override it on smaller screens.
-             */
             background?: {
               /**
                * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
@@ -364,9 +388,6 @@ export interface AtelierPage {
                */
               mobile?: string | null;
             };
-            /**
-             * Desktop applies everywhere; Tablet and Mobile override it on smaller screens.
-             */
             padding?: {
               desktop?: ('loose' | 'none' | 'normal' | 'tight') | null;
               tablet?: ('loose' | 'none' | 'normal' | 'tight') | null;
@@ -386,9 +407,6 @@ export interface AtelierPage {
         | {
             hidden?: boolean | null;
             hideOn?: ('desktop' | 'tablet' | 'mobile')[] | null;
-            /**
-             * Desktop applies everywhere; Tablet and Mobile override it on smaller screens.
-             */
             background?: {
               /**
                * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
@@ -403,9 +421,6 @@ export interface AtelierPage {
                */
               mobile?: string | null;
             };
-            /**
-             * Desktop applies everywhere; Tablet and Mobile override it on smaller screens.
-             */
             padding?: {
               desktop?: ('loose' | 'none' | 'normal' | 'tight') | null;
               tablet?: ('loose' | 'none' | 'normal' | 'tight') | null;
@@ -434,9 +449,6 @@ export interface AtelierPage {
         | {
             hidden?: boolean | null;
             hideOn?: ('desktop' | 'tablet' | 'mobile')[] | null;
-            /**
-             * Desktop applies everywhere; Tablet and Mobile override it on smaller screens.
-             */
             background?: {
               /**
                * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
@@ -451,9 +463,6 @@ export interface AtelierPage {
                */
               mobile?: string | null;
             };
-            /**
-             * Desktop applies everywhere; Tablet and Mobile override it on smaller screens.
-             */
             padding?: {
               desktop?: ('loose' | 'none' | 'normal' | 'tight') | null;
               tablet?: ('loose' | 'none' | 'normal' | 'tight') | null;
@@ -479,9 +488,6 @@ export interface AtelierPage {
               | {
                   hidden?: boolean | null;
                   hideOn?: ('desktop' | 'tablet' | 'mobile')[] | null;
-                  /**
-                   * Desktop applies everywhere; Tablet and Mobile override it on smaller screens.
-                   */
                   background?: {
                     /**
                      * One of: color.border, color.muted, color.on-primary, color.primary, color.surface, color.text
@@ -496,9 +502,6 @@ export interface AtelierPage {
                      */
                     mobile?: string | null;
                   };
-                  /**
-                   * Desktop applies everywhere; Tablet and Mobile override it on smaller screens.
-                   */
                   padding?: {
                     desktop?: ('loose' | 'none' | 'normal' | 'tight') | null;
                     tablet?: ('loose' | 'none' | 'normal' | 'tight') | null;
@@ -561,32 +564,6 @@ export interface PayloadKv {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
- */
-export interface User {
-  id: number;
-  updatedAt: string;
-  createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
@@ -597,16 +574,16 @@ export interface PayloadLockedDocument {
         value: number | SpikePage;
       } | null)
     | ({
+        relationTo: 'users';
+        value: number | User;
+      } | null)
+    | ({
         relationTo: 'media';
         value: number | Media;
       } | null)
     | ({
         relationTo: 'atelier-pages';
         value: number | AtelierPage;
-      } | null)
-    | ({
-        relationTo: 'users';
-        value: number | User;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -687,6 +664,30 @@ export interface SpikePagesSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users_select".
+ */
+export interface UsersSelect<T extends boolean = true> {
+  role?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  email?: T;
+  resetPasswordToken?: T;
+  resetPasswordExpiration?: T;
+  salt?: T;
+  hash?: T;
+  resetPasswordRequestedAt?: T;
+  loginAttempts?: T;
+  lockUntil?: T;
+  sessions?:
+    | T
+    | {
+        id?: T;
+        createdAt?: T;
+        expiresAt?: T;
+      };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -942,29 +943,6 @@ export interface AtelierPagesSelect<T extends boolean = true> {
 export interface PayloadKvSelect<T extends boolean = true> {
   key?: T;
   data?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users_select".
- */
-export interface UsersSelect<T extends boolean = true> {
-  updatedAt?: T;
-  createdAt?: T;
-  email?: T;
-  resetPasswordToken?: T;
-  resetPasswordExpiration?: T;
-  salt?: T;
-  hash?: T;
-  resetPasswordRequestedAt?: T;
-  loginAttempts?: T;
-  lockUntil?: T;
-  sessions?:
-    | T
-    | {
-        id?: T;
-        createdAt?: T;
-        expiresAt?: T;
-      };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

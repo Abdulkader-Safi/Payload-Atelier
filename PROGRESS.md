@@ -11,7 +11,8 @@ Build status against `docs/spec/06-build-spec.md`. Cards live in `docs/PayloadAt
 | M2 | done 2026-12-14, PR #5 |
 | M2b: SEO, structured data and AIO | done 2026-12-14, PR #6. CI green on all three adapters; example site builds and passes its e2e tests. Still open from its exit criteria: Google's Rich Results Test on a service page and an FAQ page, which needs a public URL |
 | M2c: responsive style settings | done 2026-12-14, PR #7 (FR-RESP-01 to FR-RESP-04; FR-RESP-05's bundled-block part moves to M5 with the block library) |
-| M3: editor safety and publishing | next |
+| M3: editor complete and publishing | done 2026-12-14, PR #8. Ten-step undo and redo, share link in a fresh context and 404 when tampered, editor can't publish through UI or REST |
+| M4: site details and menus | next |
 | M4 to M9 | not started |
 
 ## Deviations from the spec
@@ -39,6 +40,12 @@ Build status against `docs/spec/06-build-spec.md`. Cards live in `docs/PayloadAt
 - 2026-12-14: breadcrumbs offer a "None" mode beside auto and custom, as in Filament.
 - 2026-12-14: the page's structured data group is `structuredData`, not `schema` as 05 first said. On MongoDB `schema` is a Mongoose document property and pages failed to save; the selects in it carry short Postgres enum names. An existing local SQLite database asks about the column rename on the next `pnpm dev`, so answer it in a terminal or start from a fresh database.
 - 2026-12-14: SEO tests read head tags as a crawler (Bingbot). Next 16 streams metadata into the body for browsers when `generateMetadata` is slow, and keeps it in `<head>` for crawlers that need it; CI on MongoDB hit the streamed case.
+- 2026-12-14: undo and redo, delete and keyboard shortcuts (M3) went in one commit: they share the reducer, the toolbar and the key handler. In a text field Ctrl/Cmd+Z stays the field's own undo; editor undo works everywhere else and from the toolbar.
+- 2026-12-14: restoring a revision follows Payload's version screen. "Restore as draft" leaves the live page alone; plain "Restore" also publishes and needs publish access. Payload reads the draft flag before hooks run, and its Local API drops it on restore.
+- 2026-12-14: revisions are pruned by an afterChange hook (newest `revisions.keep` published versions and everything after them); `maxPerDoc` is unlimited because it counted autosaved drafts.
+- 2026-12-14: preview responses have no `X-Robots-Tag` header (a Next page can't set one). They are `private, no-store`, carry a robots noindex meta tag, and robots.txt disallows preview URLs.
+- 2026-12-14: scheduled publishing is Payload's own `schedulePublish`, on only when the site runs jobs, and lives in Payload's document view. The job publishes as the person who scheduled it, so an editor can't publish by scheduling. Cancelling a scheduled job is a delete in `payload-jobs`, which the host's `jobs.access` governs: an editor allowed to delete jobs could cancel someone else's scheduled publish. It can delay a publish, never expose content; the README should say so.
+- 2026-12-14: Payload's website template seed typed its globals as every `GlobalSlug`, so any plugin global without `navItems` broke `next build`. The example narrows it to `header` and `footer`; the README's install notes should mention it.
 - 2026-12-14: responsive fields show a text badge (Desktop, Tablet, Mobile) for the device being edited, not an icon. Hiding per device uses exact width ranges and doesn't cascade the way style values do: hiding on tablet leaves the section visible on phones.
 - 2026-12-14: the "Bundled blocks use responsive settings" card waits for M5; today's bundled hero and rich text have no style fields beyond the shared padding and background, which are already responsive.
 - 2026-12-14: the sitemap stylesheet is served by the sitemap route at `/sitemap.xml?xsl`, not `/sitemap.xsl`, so the install stays at three route files.
@@ -88,7 +95,7 @@ Same numbers on SQLite, Postgres 17 and in-memory MongoDB (`dev/spike/int.spec.t
 - `maxPerDoc: 20` caps all versions together, drafts and published alike. After 30 publish-then-edit cycles the document holds exactly 20 rows: 10 published and 10 drafts. Payload deletes the oldest.
 - The live doc stays the last publish and the draft stays the last autosave throughout.
 
-Open point for M3 (revisions): with `revisions.keep: 20` passed straight to `maxPerDoc`, a page edited between every publish keeps only its last 10 publishes. Either document "keep counts drafts too" or set `maxPerDoc` to `keep * 2`. Not changed here; it belongs in stage 03 or 05 if Safi wants it.
+Resolved in M3: `revisions.keep` counts published versions only (see the pruning deviation).
 
 In-memory MongoDB failed once to connect at startup ("operation was interrupted") and passed on two reruns. CI should retry that job once.
 
