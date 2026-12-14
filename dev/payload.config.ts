@@ -61,7 +61,11 @@ export default buildConfig({
   onInit: async (payload) => {
     await seed(payload)
   },
-  plugins: [atelier({ blocks: [...defaultBlocks, note, columns], defaultLayout: 'site', layouts: { bare, site } })],
+  plugins: [atelier({ blocks: [...defaultBlocks, note, columns], defaultLayout: 'site',
+      layouts: { bare, site },
+      // a host route the plugin doesn't own; listed twice to check the sitemap dedupes (FR-SITE-02)
+      sitemap: { sources: [({ locale }) => Promise.resolve(locale === 'en' ? [{ lastModified: '2026-01-02', url: '/blog/hello' }, { url: '/blog/hello' }] : [])] },
+    })],
   secret: process.env.PAYLOAD_SECRET || 'test-secret_key',
   sharp,
   typescript: {

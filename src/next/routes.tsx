@@ -14,6 +14,7 @@ import { AtelierTokens } from '../rsc/AtelierTokens.js'
 import { RenderBlocks } from '../rsc/RenderBlocks.js'
 import { localesOf, localizedPath, resolvePage } from '../rsc/resolvePage.js'
 import { pageMetadata, siteOrigin } from './metadata.js'
+import { SITEMAP_XSL } from './sitemapXsl.js'
 
 type Config = Promise<SanitizedConfig> | SanitizedConfig
 type PageArgs = { params: Promise<{ path?: string[] }>; searchParams?: Promise<Record<string, string | string[] | undefined>> }
@@ -93,9 +94,21 @@ export const atelierPage = (config: Config) => {
 }
 
 
-/** Minimal sitemap: every published page in every locale. Hreflang, noindex and XSL arrive in M7. */
+const xml = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
+type SitemapUrl = { alternates: Record<string, string>; lastmod?: string; loc: string }
+
+/**
+ * `/sitemap.xml` per request (FR-SITE-01): every published, indexable page in every locale,
+ * each with its indexable alternates and `lastmod`, plus the host's sources (FR-SITE-02),
+ * deduplicated on `loc`. `?xsl` serves the stylesheet that makes it readable in a
+ * browser (FR-SITE-06), so the host needs no second route file.
+ */
 export const atelierSitemap = (config: Config) => async (request: Request) => {
   await connection() // without this, next build runs the handler once and serves a frozen sitemap
+  if (new URL(request.url).searchParams.has('xsl')) {
+    return new Response(SITEMAP_XSL, { headers: { 'Content-Type': 'text/xsl; charset=utf-8' } })
+  }
   const payload = await getPayload({ config })
   const atelier = getAtelier(payload.config)
   if (!atelier?.enabled) {
@@ -103,31 +116,70 @@ export const atelierSitemap = (config: Config) => async (request: Request) => {
   }
   const { defaultLocale, locales } = localesOf(payload.config)
   const base = await siteOrigin(payload, request)
-  const urls: string[] = []
-  for (const locale of locales.length ? locales.map((l) => l.code) : [undefined]) {
+  const codes = locales.length ? locales.map((l) => l.code) : [undefined]
+
+  // page id -> locale -> { url, lastmod }, indexable locales only
+  const byPage = new Map<number | string, Map<string | undefined, { lastmod?: string; url: string }>>()
+  for (const locale of codes) {
     const { docs } = await payload.find({
       collection: atelier.collectionSlug,
       depth: 0,
       locale: locale as 'all',
       overrideAccess: false, // the host's read access applies, as on the pages themselves
       pagination: false,
-      select: { path: true, seo: { excludeFromSitemap: true, noindex: true }, updatedAt: true },
+      select: { lastPublishedAt: true, path: true, seo: { excludeFromSitemap: true, noindex: true }, updatedAt: true },
+      sort: 'createdAt',
       where: { _status: { equals: 'published' } },
     })
-    for (const doc of docs as { path?: null | string; seo?: { excludeFromSitemap?: boolean | null; noindex?: boolean | null }; updatedAt?: string }[]) {
+    for (const doc of docs as ({ id: number | string; lastPublishedAt?: null | string; path?: null | string; seo?: { excludeFromSitemap?: boolean | null; noindex?: boolean | null }; updatedAt?: string })[]) {
       // noindex and exclude are per locale (FR-SEO-04); filtered here because a "not true"
       // query skips empty values on some adapters
       if (!doc.path || doc.seo?.noindex || doc.seo?.excludeFromSitemap) {
         continue
       }
-      const path = localizedPath(doc.path, locale, defaultLocale)
-      urls.push(
-        `<url><loc>${encodeURI(base + path)}</loc>${doc.updatedAt ? `<lastmod>${doc.updatedAt}</lastmod>` : ''}</url>`,
-      )
+      const entry = byPage.get(doc.id) ?? new Map()
+      entry.set(locale, { lastmod: doc.lastPublishedAt ?? doc.updatedAt, url: base + encodeURI(localizedPath(doc.path, locale, defaultLocale)) })
+      byPage.set(doc.id, entry)
     }
   }
+
+  const urls: SitemapUrl[] = []
+  for (const entry of byPage.values()) {
+    // an alternate pointing at a noindexed URL is the same mistake as listing it (Filament)
+    const alternates = entry.size > 1 ? Object.fromEntries([...entry].map(([code, e]) => [code!, e.url])) : {}
+    for (const e of entry.values()) {
+      urls.push({ alternates, lastmod: e.lastmod, loc: e.url })
+    }
+  }
+  for (const source of atelier.options.sitemap?.sources ?? []) {
+    for (const locale of codes) {
+      for (const e of await source({ locale, payload })) {
+        const lastmod = e.lastModified ? new Date(e.lastModified).toISOString() : undefined
+        urls.push({ alternates: {}, lastmod, loc: /^https?:/.test(e.url) ? e.url : base + e.url })
+      }
+    }
+  }
+  const seen = new Set<string>()
+  const body = urls
+    .filter((u) => !seen.has(u.loc) && seen.add(u.loc))
+    .map(
+      (u) =>
+        `  <url>\n    <loc>${xml(u.loc)}</loc>\n${u.lastmod ? `    <lastmod>${xml(u.lastmod)}</lastmod>\n` : ''}${Object.entries(u.alternates)
+          .map(([code, href]) => `    <xhtml:link rel="alternate" hreflang="${xml(code)}" href="${xml(href)}"/>\n`)
+          .join('')}  </url>`,
+    )
+    .join('\n')
   return new Response(
-    `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.join('')}</urlset>`,
+    [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<?xml-stylesheet type="text/xsl" href="/sitemap.xml?xsl"?>',
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+      body,
+      '</urlset>',
+      '',
+    ]
+      .filter((line, i) => line || i === 5)
+      .join('\n'),
     { headers: { 'Content-Type': 'application/xml; charset=utf-8' } },
   )
 }

@@ -136,3 +136,23 @@ test('llms.txt lists published, indexable pages with their summaries, per locale
   expect(txt).not.toContain(`Noindex ${run}`)
   expect(txt).not.toContain(`Draft ${run}`)
 })
+
+test('the sitemap has alternates, lastmod, host sources once, and a stylesheet (FR-SITE-01, FR-SITE-02, FR-SITE-06)', async ({ baseURL, request }) => {
+  await publishBilingual(request, { slug: `map-${run}`, title: 'Mapped' }, { slug: `map-ar-${run}`, title: 'خريطة' })
+  const res = await request.get('/sitemap.xml')
+  expect(res.headers()['content-type']).toContain('application/xml')
+  const xmlText = await res.text()
+  expect(xmlText).toContain('<?xml-stylesheet type="text/xsl" href="/sitemap.xml?xsl"?>')
+  const entry = xmlText.split('<url>').find((u) => u.includes(`<loc>${baseURL}/map-${run}</loc>`))!
+  expect(entry).toMatch(/<lastmod>\d{4}-\d{2}-\d{2}T/)
+  expect(entry).toContain(`<xhtml:link rel="alternate" hreflang="en" href="${baseURL}/map-${run}"/>`)
+  expect(entry).toContain(`<xhtml:link rel="alternate" hreflang="ar" href="${baseURL}/ar/map-ar-${run}"/>`)
+  expect(xmlText.split(`<loc>${baseURL}/blog/hello</loc>`)).toHaveLength(2)
+  expect((await request.get('/sitemap.xml?xsl')).headers()['content-type']).toContain('text/xsl')
+})
+
+test('the sitemap opens as a readable table in a browser (FR-SITE-06)', async ({ page }) => {
+  await page.goto('/sitemap.xml')
+  await expect(page.locator('table')).toBeVisible()
+  await expect(page.locator('table')).toContainText('/blog/hello')
+})
