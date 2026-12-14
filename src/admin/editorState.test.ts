@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 
 import { editorReducer, initialState, newRow, type Row, rowLabel } from './editorState.js'
 
+const ids = (rows: Row[]) => rows.map((r) => r.id)
+
 const hero = { slug: 'hero', label: 'Hero', labelField: 'heading' }
 const rows: Row[] = [
   { id: 'a', blockType: 'hero', heading: 'We build for the Gulf' },
@@ -47,5 +49,36 @@ describe('insert (FR-EDIT-10)', () => {
     expect(row.id).toMatch(/^[0-9a-f]{24}$/)
     expect(row).toMatchObject({ blockType: 'faq', hidden: false, items: [{ q: 'x' }] })
     expect(row.items).not.toBe(defaults.items)
+  })
+})
+
+describe('move, duplicate and hide (FR-EDIT-11 to FR-EDIT-13)', () => {
+  const three: Row[] = [...rows, { id: 'c', blockType: 'hero' }]
+  it('moves a row and keeps focus on it', () => {
+    const next = editorReducer(initialState(three), { id: 'a', type: 'move', to: 2 })
+    expect(ids(next.sections)).toEqual(['b', 'c', 'a'])
+    expect(next.focusId).toBe('a')
+    expect(ids(editorReducer(next, { id: 'a', type: 'move', to: 1 }).sections)).toEqual(['b', 'a', 'c'])
+  })
+  it('ignores a move past either end', () => {
+    expect(ids(editorReducer(initialState(three), { id: 'a', type: 'move', to: -1 }).sections)).toEqual(['a', 'b', 'c'])
+    expect(ids(editorReducer(initialState(three), { id: 'c', type: 'move', to: 9 }).sections)).toEqual(['a', 'b', 'c'])
+  })
+  it('duplicates directly below with new ids all the way down, leaving the original alone', () => {
+    const faq: Row = { id: 'f', blockType: 'faq', children: [{ id: 'n1', blockType: 'note' }], items: [{ id: 'i1', q: 'Why?' }] }
+    const next = editorReducer(initialState([faq, rows[0]]), { id: 'f', type: 'duplicate' })
+    const copy = next.sections[1]
+    expect(next.sections.map((r) => r.blockType)).toEqual(['faq', 'faq', 'hero'])
+    expect(copy.id).not.toBe('f')
+    expect((copy.items as { id: string; q: string }[])[0]).toMatchObject({ q: 'Why?' })
+    expect((copy.items as { id: string }[])[0].id).not.toBe('i1')
+    expect((copy.children as { id: string }[])[0].id).not.toBe('n1')
+    ;(copy.items as { q: string }[])[0].q = 'changed'
+    expect((faq.items as { q: string }[])[0].q).toBe('Why?')
+  })
+  it('toggles hidden', () => {
+    const once = editorReducer(initialState(rows), { id: 'a', type: 'toggleHidden' })
+    expect(once.sections[0].hidden).toBe(true)
+    expect(editorReducer(once, { id: 'a', type: 'toggleHidden' }).sections[0].hidden).toBe(false)
   })
 })

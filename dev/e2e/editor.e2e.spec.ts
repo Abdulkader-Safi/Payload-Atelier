@@ -165,3 +165,89 @@ test('an empty page invites the first section', async ({ page }) => {
   await page.getByRole('button', { name: '← Sections' }).click()
   await expect(page.locator('.atelier-row__label')).toHaveText(['A headline that earns the scroll'])
 })
+
+const three = [
+  { blockType: 'hero', heading: 'One' },
+  { blockType: 'hero', heading: 'Two' },
+  { blockType: 'hero', heading: 'Three' },
+]
+const labels = (page: Page) => page.locator('.atelier-row__label')
+
+test('sections reorder by drag and by keyboard (FR-EDIT-11)', async ({ page }) => {
+  await login(page)
+  const id = await newPage(page, three)
+  await page.goto(`/admin/atelier/atelier-pages/${id}?locale=en`)
+
+  // drag "One" below "Three"
+  const from = await page.getByLabel('Drag One').boundingBox()
+  const to = await page.getByLabel('Drag Three').boundingBox()
+  await page.mouse.move(from!.x + from!.width / 2, from!.y + from!.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(from!.x + from!.width / 2, from!.y + 20, { steps: 5 })
+  await page.mouse.move(to!.x + to!.width / 2, to!.y + to!.height / 2 + 10, { steps: 10 })
+  await page.mouse.up()
+  await expect(labels(page)).toHaveText(['Two', 'Three', 'One'])
+
+  // keyboard drag: Space picks up, arrows move, Space drops
+  await page.getByLabel('Drag One').focus()
+  // dnd-kit measures the list after each key, so press at a person's pace
+  for (const key of ['Space', 'ArrowUp', 'Space']) {
+    await page.keyboard.press(key)
+    await page.waitForTimeout(150)
+  }
+  await expect(labels(page)).toHaveText(['Two', 'One', 'Three'])
+
+  // the menu's move buttons from the keyboard, twice in a row
+  await page.getByLabel('Actions for One').press('Enter')
+  await page.getByRole('button', { name: 'Move up' }).press('Enter')
+  await expect(labels(page)).toHaveText(['One', 'Two', 'Three'])
+  await expect(page.locator('.atelier-row', { hasText: 'One' })).toBeFocused()
+  await page.getByLabel('Actions for Three').press('Enter')
+  await page.getByRole('button', { name: 'Move up' }).press('Enter')
+  await page.getByLabel('Actions for Three').press('Enter')
+  await page.getByRole('button', { name: 'Move up' }).press('Enter')
+  await expect(labels(page)).toHaveText(['Three', 'One', 'Two'])
+
+  await expect(page.locator('.atelier-save')).toHaveText('Saved')
+  await page.reload()
+  await expect(labels(page)).toHaveText(['Three', 'One', 'Two'])
+})
+
+test('a duplicate lands below with its own values (FR-EDIT-12)', async ({ page }) => {
+  await login(page)
+  const id = await newPage(page, three)
+  await page.goto(`/admin/atelier/atelier-pages/${id}?locale=en`)
+  await page.getByLabel('Actions for Two').click()
+  await page.getByRole('button', { name: 'Duplicate' }).click()
+  await expect(labels(page)).toHaveText(['One', 'Two', 'Two', 'Three'])
+
+  await page.locator('.atelier-row').nth(2).click()
+  await page.locator('#field-sections__0__heading').fill('Copy')
+  await page.getByRole('button', { name: '← Sections' }).click()
+  await expect(labels(page)).toHaveText(['One', 'Two', 'Copy', 'Three'])
+
+  await expect(page.locator('.atelier-save')).toHaveText('Saved')
+  await page.reload()
+  await expect(labels(page)).toHaveText(['One', 'Two', 'Copy', 'Three'])
+})
+
+test('a hidden section stays in the editor and is missing from the published page (FR-EDIT-13)', async ({ page }) => {
+  await login(page)
+  const id = await newPage(page, [
+    { blockType: 'hero', heading: `Shown ${Date.now()}` },
+    { blockType: 'hero', heading: `Secret ${Date.now()}` },
+  ])
+  await page.goto(`/admin/atelier/atelier-pages/${id}?locale=en`)
+  await page.getByLabel(/Actions for Secret/).click()
+  await page.getByRole('button', { name: 'Hide' }).click()
+  await expect(page.locator('.atelier-row').nth(1)).toHaveAttribute('data-hidden', '')
+  await expect(page.locator('.atelier-row').nth(1)).toContainText('Hidden')
+  await expect(page.locator('.atelier-save')).toHaveText('Saved')
+  await page.getByRole('button', { name: 'Publish' }).click()
+  await expect(page.locator('.atelier-badge')).toHaveText('Published')
+
+  const doc = (await (await page.request.get(`/api/atelier-pages/${id}?depth=0&locale=en`)).json()) as { path: string }
+  const html = await (await page.request.get(doc.path)).text()
+  expect(html).toContain('Shown ')
+  expect(html).not.toContain('Secret ')
+})

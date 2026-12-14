@@ -44,6 +44,10 @@ const css = `
 .atelier-picker ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:.25rem}
 .atelier-picker__block{display:flex;align-items:center;gap:.6rem;width:100%;padding:.6rem .75rem;border:1px solid var(--theme-elevation-100);border-radius:4px;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
 .atelier-picker__block:hover,.atelier-picker__block:focus-visible{background:var(--theme-elevation-50)}
+.atelier-handle{flex:none;border:0;background:none;color:var(--theme-elevation-400);cursor:grab;padding:.4rem .25rem;border-radius:3px;touch-action:none}
+.atelier-handle:focus-visible{background:var(--theme-elevation-50);color:inherit}
+.atelier-rows__item[data-dragging]{position:relative;z-index:2;background:var(--theme-bg);box-shadow:0 4px 12px rgb(0 0 0/.15);border-radius:4px}
+.atelier-menu__list button:disabled{opacity:.4;cursor:default}
 .atelier-small{display:none;padding:2rem;max-width:32rem;margin:auto}
 @media (width < 1024px){.atelier-editor{display:none}.atelier-small{display:block}}
 `
