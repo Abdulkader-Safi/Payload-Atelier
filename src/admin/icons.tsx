@@ -29,3 +29,24 @@ export const BlockIcon = ({ name }: { name?: string }) => {
     </svg>
   )
 }
+
+// 16 px stroke icons for the editor toolbar, drawn on a 24 px grid. Decorative: the button carries the name.
+const toolPaths = {
+  back: 'M19 12H5m6-6-6 6 6 6',
+  desktop: 'M3 5h18v11H3zM8 20h8m-4-4v4',
+  external: 'M14 4h6v6m0-6-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
+  eye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  history: 'M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5m4-1v5l3 2',
+  keyboard: 'M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M17 14H7',
+  mobile: 'M7 3h10v18H7zM11 18h2',
+  redo: 'M15 14l5-5-5-5m5 5H9a5 5 0 0 0 0 10h3',
+  share: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+  tablet: 'M5 3h14v18H5zM11 18h2',
+  undo: 'M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3',
+} as const
+
+export const Icon = ({ name }: { name: keyof typeof toolPaths }) => (
+  <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75" viewBox="0 0 24 24" width="16">
+    <path d={toolPaths[name]} />
+  </svg>
+)

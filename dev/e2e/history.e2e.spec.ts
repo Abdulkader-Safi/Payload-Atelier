@@ -102,7 +102,7 @@ test('shortcuts: save now, Escape back to the list, and all of them listed (FR-E
   await expect(page.getByRole('region', { name: 'Section settings' })).toBeHidden()
   await expect(page.locator('.atelier-row').first()).toBeFocused()
 
-  await page.getByText('Shortcuts', { exact: true }).click()
+  await page.locator('summary', { hasText: 'Shortcuts' }).click()
   const list = page.getByRole('list', { name: 'Keyboard shortcuts' }).or(page.locator('.atelier-shortcuts'))
   for (const what of ['Undo', 'Redo', 'Save now', 'Back to the section list']) {
     await expect(list).toContainText(what)
