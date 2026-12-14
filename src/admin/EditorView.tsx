@@ -85,10 +85,12 @@ export async function AtelierEditorView({ initPageResult, params }: AdminViewSer
       docPermissions={permissions.collections?.[collection]}
       liveUrl={liveUrl}
       locale={locale}
+      locales={(config.localization ? config.localization.locales : []).map((l) => ({ code: l.code, label: text(l.label ?? l.code) }))}
       previewUrl={previewUrl}
       sections={doc.sections ?? []}
       status={status}
       title={doc.title || 'Untitled'}
+      widths={atelier.widths}
     />
   )
 }

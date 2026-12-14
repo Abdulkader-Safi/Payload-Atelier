@@ -71,3 +71,31 @@ test('Preview opens the draft and a bad token is a 404', async ({ page }) => {
   // a draft-only page has nothing live yet
   await expect(page.getByRole('link', { name: 'View live' })).toHaveCount(0)
 })
+
+test('the width switcher sizes the preview and is remembered (FR-EDIT-06)', async ({ page }) => {
+  await open(page, [{ blockType: 'hero', heading: 'Widths' }])
+  const iframe = page.locator('iframe[title^="Preview of"]')
+  const widths = page.getByRole('group', { name: 'Preview width' })
+  await expect(widths.getByRole('button', { name: 'Desktop' })).toHaveAttribute('aria-pressed', 'true')
+  await widths.getByRole('button', { name: 'Mobile' }).click()
+  await expect(iframe).toHaveCSS('width', '390px')
+  await page.reload()
+  await expect(page.getByRole('group', { name: 'Preview width' }).getByRole('button', { name: 'Mobile' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(iframe).toHaveCSS('width', '390px')
+  await page.getByRole('group', { name: 'Preview width' }).getByRole('button', { name: 'Desktop' }).click()
+})
+
+test('the locale switcher reloads the editor in that language (FR-EDIT-07)', async ({ page }) => {
+  const { frame } = await open(page, [{ blockType: 'hero', heading: 'English heading' }])
+  await expect(frame.getByRole('heading', { name: 'English heading' })).toBeVisible()
+  await page.getByRole('combobox', { name: 'Editing language' }).selectOption('ar')
+  await expect(page).toHaveURL(/locale=ar/)
+  await expect(page.locator('iframe[title^="Preview of"]')).toHaveAttribute('src', /^\/ar[/?]/)
+  await expect(frame.locator('[data-atelier-page]')).toHaveAttribute('dir', 'rtl')
+  // back to English so later tests start there
+  // the reloaded editor may still be hydrating, so retry until the switch takes
+  await expect(async () => {
+    await page.getByRole('combobox', { name: 'Editing language' }).selectOption('en')
+    await expect(page).toHaveURL(/locale=en/, { timeout: 1000 })
+  }).toPass()
+})

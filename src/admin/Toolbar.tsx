@@ -6,23 +6,47 @@ export type PageStatus = 'changed' | 'draft' | 'published'
 const statusText: Record<PageStatus, string> = { changed: 'Unpublished changes', draft: 'Draft', published: 'Published' }
 const saveText: Partial<Record<SaveState, string>> = { failed: "Couldn't save", saved: 'Saved', saving: 'Saving', unsaved: 'Unsaved' }
 
+const widthName = (w: number) => (w >= 1024 ? 'Desktop' : w >= 600 ? 'Tablet' : 'Mobile')
+
 type Props = {
   /** The published page; absent until the page is first published. */
   liveUrl?: string
+  locale?: string
+  locales: { code: string; label: string }[]
+  onLocale: (code: string) => void
   onPublish: () => void
   onRetry: () => void
+  onWidth: (width: number) => void
   /** The draft, rendered with a preview token. */
   previewUrl: string
   publishing: boolean
   saveState: SaveState
   status: PageStatus
+  width: number
+  widths: number[]
 }
 
 /** Save state, page status and Publish (FR-EDIT-16, FR-EDIT-17). */
-export const Toolbar = ({ liveUrl, onPublish, onRetry, previewUrl, publishing, saveState, status }: Props) => {
+export const Toolbar = ({ liveUrl, locale, locales, onLocale, onPublish, onRetry, onWidth, previewUrl, publishing, saveState, status, width, widths }: Props) => {
   const busy = saveState === 'unsaved' || saveState === 'saving' || saveState === 'failed'
   return (
     <>
+      <div aria-label="Preview width" className="atelier-widths" role="group">
+        {widths.map((w) => (
+          <button aria-pressed={w === width} key={w} onClick={() => onWidth(w)} title={`${w} px`} type="button">
+            {widths.filter((x) => widthName(x) === widthName(w)).length > 1 ? `${w} px` : widthName(w)}
+          </button>
+        ))}
+      </div>
+      {locales.length > 1 ? (
+        <select aria-label="Editing language" className="atelier-locale" onChange={(e) => onLocale(e.target.value)} value={locale}>
+          {locales.map((l) => (
+            <option key={l.code} value={l.code}>
+              {l.label}
+            </option>
+          ))}
+        </select>
+      ) : null}
       <span aria-live="polite" className="atelier-save" data-state={saveState}>
         {saveText[saveState]}
         {saveState === 'failed' ? (

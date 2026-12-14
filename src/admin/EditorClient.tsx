@@ -7,6 +7,7 @@ import { BlockPicker } from './BlockPicker.js'
 import { EditorShell } from './EditorShell.js'
 import { type BlockMeta, editorReducer, initialState, newRow, type Row, rowLabel } from './editorState.js'
 import { useConfig } from './payload-ui.js'
+import { readPrefs, writePrefs } from './prefs.js'
 import { Preview } from './Preview.js'
 import { RowSettings } from './RowSettings.js'
 import { createSaver, type SaveState } from './saver.js'
@@ -22,14 +23,18 @@ export type EditorClientProps = {
   /** The published page's URL in this locale, when there is one. */
   liveUrl?: string
   locale?: string
+  /** Every configured locale; the switcher hides when there's one or none (FR-EDIT-07). */
+  locales: { code: string; label: string }[]
   /** The draft page with a preview token: what the iframe shows. */
   previewUrl: string
   sections: Row[]
   status: PageStatus
   title: string
+  /** Preview widths in pixels, widest first (FR-EDIT-06). */
+  widths: number[]
 }
 
-export const EditorClient = ({ backHref, blocks, collectionSlug, docId, docPermissions, liveUrl, locale, previewUrl, sections, status: initialStatus, title }: EditorClientProps) => {
+export const EditorClient = ({ backHref, blocks, collectionSlug, docId, docPermissions, liveUrl, locale, locales, previewUrl, sections, status: initialStatus, title, widths }: EditorClientProps) => {
   const [state, dispatch] = useReducer(editorReducer, sections, initialState)
   const bySlug = new Map(blocks.map((b) => [b.slug, b]))
   const list = useRef<HTMLOListElement>(null)
@@ -44,6 +49,25 @@ export const EditorClient = ({ backHref, blocks, collectionSlug, docId, docPermi
   /** Where the picker inserts, or null when it's closed. */
   const [pickAt, setPickAt] = useState<null | number>(null)
   const frame = useRef<HTMLIFrameElement>(null)
+  const [width, setWidth] = useState(widths[0])
+  // The last width is remembered per browser; read after mount so server and client render alike.
+  useEffect(() => {
+    const saved = readPrefs().width
+    if (typeof saved === 'number' && widths.includes(saved)) {
+      setWidth(saved)
+    }
+  }, [widths])
+  const chooseWidth = (w: number) => {
+    setWidth(w)
+    writePrefs({ width: w })
+  }
+  // Switching locale reloads the editor in that locale, after any pending save lands.
+  const chooseLocale = async (code: string) => {
+    await saver.flush()
+    const url = new URL(window.location.href)
+    url.searchParams.set('locale', code)
+    window.location.assign(url)
+  }
   const [refreshing, setRefreshing] = useState(false)
   const [stylesOk, setStylesOk] = useState(true)
   const saver = useMemo(() => {
@@ -133,17 +157,23 @@ export const EditorClient = ({ backHref, blocks, collectionSlug, docId, docPermi
   return (
     <EditorShell
       backHref={backHref}
-      preview={<Preview loading={refreshing} ref={frame} stylesOk={stylesOk} title={title} url={previewUrl} />}
+      preview={<Preview loading={refreshing} ref={frame} stylesOk={stylesOk} title={title} url={previewUrl} width={width} />}
       title={title}
       toolbar={
         <Toolbar
           liveUrl={liveUrl}
+          locale={locale}
+          locales={locales}
+          onLocale={(code) => void chooseLocale(code)}
           onPublish={publish}
           onRetry={() => void saver.retry()}
+          onWidth={chooseWidth}
           previewUrl={previewUrl}
           publishing={publishing}
           saveState={saveState}
           status={status}
+          width={width}
+          widths={widths}
         />
       }
     >
