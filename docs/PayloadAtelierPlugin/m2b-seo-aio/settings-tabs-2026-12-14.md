@@ -18,8 +18,8 @@ Payload's edit view for a page gets two tabs, like the website template: Content
 
 ## Acceptance
 
-- [ ] The page edit screen shows Content and SEO & AIO tabs, and the sections field isn't on it.
-- [ ] Every SEO & AIO field saves per locale where the spec says so.
+- [x] The page edit screen shows Content and SEO & AIO tabs, and the sections field isn't on it.
+- [x] Every SEO & AIO field saves per locale where the spec says so.
 
 ## Done
 

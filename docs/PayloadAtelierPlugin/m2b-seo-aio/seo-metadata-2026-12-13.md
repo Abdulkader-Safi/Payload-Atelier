@@ -18,7 +18,7 @@ Per-locale SEO group and settings tabs. Title, description, canonical, Open Grap
 
 ## Acceptance
 
-- [ ] FR-SEO-01 [Must]: Each page has a settings screen with a title and, per locale: slug, meta title, meta description, social share image, canonical URL, a noindex toggle and an exclude-from-sitemap toggle. Plus the layout and structured data fields. Check: each field saves per locale and shows on that locale's public page.
+- [x] FR-SEO-01 [Must]: Each page has a settings screen with a title and, per locale: slug, meta title, meta description, social share image, canonical URL, a noindex toggle and an exclude-from-sitemap toggle. Plus the layout and structured data fields. Check: each field saves per locale and shows on that locale's public page.
 - [x] FR-SEO-02 [Must]: Every public page renders title, meta description, canonical, Open Graph and Twitter tags, and `hreflang` links to every published locale plus `x-default`. Check: the head of a bilingual page contains all of these, with absolute URLs.
 - [x] FR-SEO-03 [Must]: Meta title falls back to the page title, and the share image to a site default from site details. Check: no meta title, so `<title>` uses the page title.
 - [x] FR-SEO-04 [Must]: Noindex adds `robots: noindex` and removes the page from the sitemap, per locale. Check: noindex on Arabic only leaves English in the sitemap.
