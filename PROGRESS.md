@@ -32,6 +32,7 @@ Build status against `docs/spec/06-build-spec.md`. Cards live in `docs/PayloadAt
 - 2026-12-14: the timed preview test allows 1.5 s on CI and 1 s locally. GitHub's runners measured 850 to 916 ms per warm edit on Postgres and MongoDB, too close to 1 s to pass reliably; NFR-01 is checked on the named hardware.
 - 2026-12-14: FR-SEO-05's URL preview is a help text with the address pattern beside Payload's slug field, not a live preview.
 - 2026-12-14: the plugin adds its upload fields (share image, site logo and default image) only when the media collection exists, so a site without one still starts.
+- 2026-12-14: absolute URLs (canonical, hreflang, Open Graph, sitemap, robots) come only from `serverURL` or `NEXT_PUBLIC_SERVER_URL` in production. A security review found the request-host fallback open to Host header injection and cache poisoning; the request host is now used in development only, and production without a configured origin leaves those tags out and logs a warning.
 
 ## M0 spike results
 

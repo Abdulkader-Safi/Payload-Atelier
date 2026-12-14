@@ -14,27 +14,38 @@ type Seo = {
   shareImage?: { url?: null | string } | null | number | string
 }
 
+let warned = false
+
 /**
- * The site's public origin, no trailing slash: serverURL, else NEXT_PUBLIC_SERVER_URL,
- * else the origin the request came in on (so absolute URLs work with no config).
+ * The site's public origin, no trailing slash: serverURL, else NEXT_PUBLIC_SERVER_URL.
+ * Request headers are never trusted in production: a forged Host would end up in
+ * canonical and hreflang URLs, and a CDN could cache that for everyone. In development
+ * only, the request's own host is used so absolute URLs work with no config.
+ * Empty means unknown; callers then leave absolute-URL tags out.
  */
 export const siteOrigin = async (payload: Payload, request?: Request) => {
   const configured = payload.config.serverURL || process.env.NEXT_PUBLIC_SERVER_URL
   if (configured) {
     return configured.replace(/\/$/, '')
   }
+  if (process.env.NODE_ENV === 'production') {
+    if (!warned) {
+      warned = true
+      payload.logger.warn('[atelier] Set serverURL in payload.config.ts: without it, canonical, hreflang, Open Graph URLs and sitemap locations are left out.')
+    }
+    return ''
+  }
   if (request) {
     return new URL(request.url).origin
   }
   const { headers } = await import('next/headers.js')
-  const h = await headers()
-  const host = h.get('x-forwarded-host') ?? h.get('host')
-  return host ? `${h.get('x-forwarded-proto') ?? (host.startsWith('localhost') ? 'http' : 'https')}://${host}` : ''
+  const host = (await headers()).get('host')
+  return host ? `http://${host}` : ''
 }
 
 const absolute = (origin: string, url: null | string | undefined) => {
   const safe = safeUrl(url)
-  if (!safe) {
+  if (!safe || (!origin && !/^[a-z]+:/i.test(safe))) {
     return undefined
   }
   return /^[a-z]+:/i.test(safe) ? safe : `${origin}${safe.startsWith('/') ? '' : '/'}${safe}`
@@ -75,6 +86,9 @@ export const pageMetadata = async ({
       })) as { isHome?: boolean; path?: null | Record<string, null | string> })
     : undefined
   const urlIn = (code: string | undefined) => {
+    if (!origin) {
+      return undefined
+    }
     const path = page.isHome ? '/' : code === locale ? (page.path as null | string) : all?.path?.[code ?? '']
     return path ? `${origin}${encodeURI(localizedPath(path, code, defaultLocale))}` : undefined
   }

@@ -100,7 +100,7 @@ export const atelierSitemap = (config: Config) => async (request: Request) => {
     return new Response('Not found', { status: 404 })
   }
   const { defaultLocale, locales } = localesOf(payload.config)
-  const base = (await siteOrigin(payload, request))
+  const base = await siteOrigin(payload, request)
   const urls: string[] = []
   for (const locale of locales.length ? locales.map((l) => l.code) : [undefined]) {
     const { docs } = await payload.find({
@@ -133,8 +133,10 @@ export const atelierSitemap = (config: Config) => async (request: Request) => {
 export const atelierRobots = (config: Config) => async (request: Request) => {
   await connection()
   const payload = await getPayload({ config })
+  const origin = await siteOrigin(payload, request)
   return new Response(
-    `User-agent: *\nAllow: /\n\nSitemap: ${(await siteOrigin(payload, request))}/sitemap.xml\n`,
+    // robots.txt only takes an absolute sitemap URL; with no known origin the line is left out
+    `User-agent: *\nAllow: /\n${origin ? `\nSitemap: ${origin}/sitemap.xml\n` : ''}`,
     {
       headers: { 'Content-Type': 'text/plain; charset=utf-8' },
     },
