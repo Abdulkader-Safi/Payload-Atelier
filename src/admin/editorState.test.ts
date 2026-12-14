@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { editorReducer, initialState, type Row, rowLabel } from './editorState.js'
+import { editorReducer, initialState, newRow, type Row, rowLabel } from './editorState.js'
 
 const hero = { slug: 'hero', label: 'Hero', labelField: 'heading' }
 const rows: Row[] = [
@@ -30,5 +30,22 @@ describe('editorReducer (FR-EDIT-02)', () => {
     const next = editorReducer(initialState(rows), { type: 'updateRow', row: { ...rows[1], heading: 'New' } })
     expect(next.sections[1].heading).toBe('New')
     expect(next.sections[0]).toBe(rows[0])
+  })
+})
+
+describe('insert (FR-EDIT-10)', () => {
+  it('"add below" on section 2 makes the new section third, and opens it', () => {
+    const three = [...rows, { id: 'c', blockType: 'hero' }]
+    const row = newRow({ slug: 'hero', defaults: { heading: 'Hi' }, label: 'Hero' })
+    const next = editorReducer(initialState(three), { type: 'insert', at: 2, row })
+    expect(next.sections.map((r) => r.id)).toEqual(['a', 'b', row.id, 'c'])
+    expect(next.selectedId).toBe(row.id)
+  })
+  it('a new row gets a Payload-shaped id and its own copy of the defaults', () => {
+    const defaults = { items: [{ q: 'x' }] }
+    const row = newRow({ slug: 'faq', defaults, label: 'FAQ' })
+    expect(row.id).toMatch(/^[0-9a-f]{24}$/)
+    expect(row).toMatchObject({ blockType: 'faq', hidden: false, items: [{ q: 'x' }] })
+    expect(row.items).not.toBe(defaults.items)
   })
 })

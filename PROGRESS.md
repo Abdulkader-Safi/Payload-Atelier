@@ -23,6 +23,7 @@ Build status against `docs/spec/06-build-spec.md`. Cards live in `docs/PayloadAt
 
 - 2026-12-13: added `examples/website/`, the website template with the packed plugin installed. Not in the signed-off spec; recorded as a dated change in 04 and 05 and regenerated into 06. Production build and the template's 4 Playwright tests pass with `atelier()` in its plugins.
 - 2026-12-13: token fields store the key as a string (`color.primary`) in a select marked `custom.atelierToken`, not `{ token: 'color.primary' }` as 04 describes. A Payload select can only hold a string. The renderer resolves marked fields to `var(--atelier-color-primary)`, so FR-TOKEN-03 behaves the same.
+- 2026-12-14: the editor gets the block list from its own server view, not from `GET /api/atelier/block-registry`. The endpoint's only job beyond that is filtering by page type, which arrives in M6, so it's built there with FR-TYPE-06. Block icons are Heroicons outline names (as in Filament); the editor draws the 12 the Filament blocks use from an inline map in `src/admin/icons.tsx`, with no icon library added.
 
 ## M0 spike results
 

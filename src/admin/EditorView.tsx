@@ -43,9 +43,12 @@ export async function AtelierEditorView({ initPageResult, params }: AdminViewSer
 
   const language = req.i18n.language
   const text = (label: Record<string, string> | string) => (typeof label === 'string' ? label : (label[language] ?? Object.values(label)[0] ?? ''))
+  // Translated defaults only seed the default locale, like the field defaults (FR-BLOCK-04).
+  const isDefaultLocale = !config.localization || req.locale === config.localization.defaultLocale
   const blocks: BlockMeta[] = [...atelier.registry.values()].map((b) => ({
     slug: b.slug,
     category: b.category,
+    defaults: Object.fromEntries(Object.entries(b.defaults ?? {}).filter(([key]) => isDefaultLocale || !b.translated?.includes(key))),
     icon: b.icon,
     label: text(b.label),
     labelField: b.labelField,

@@ -115,3 +115,53 @@ test('editing a published page shows unpublished changes until Publish', async (
   const res = await page.request.get(`/api/atelier-pages/${id}?depth=0`)
   expect(((await res.json()) as { sections: { heading: string }[] }).sections[0].heading).toBe('Edited heading')
 })
+
+test('the picker groups blocks by category and inserts where asked', async ({ page }) => {
+  await login(page)
+  const id = await newPage(page, [
+    { blockType: 'hero', heading: 'One' },
+    { blockType: 'hero', heading: 'Two' },
+    { blockType: 'hero', heading: 'Three' },
+  ])
+  await page.goto(`/admin/atelier/atelier-pages/${id}?locale=en`)
+
+  // FR-EDIT-10: "add below" on section 2 makes the new section third
+  await page.getByLabel('Actions for Two').click()
+  await page.getByRole('button', { name: 'Add below' }).click()
+  const picker = page.getByRole('dialog', { name: 'Add section' })
+  await expect(picker.getByRole('searchbox')).toBeFocused()
+
+  // FR-EDIT-09: each category once, its blocks under it
+  const headings = await picker.locator('h3').allTextContents()
+  expect(new Set(headings).size).toBe(headings.length)
+  await picker.getByRole('searchbox').fill('rich')
+  await expect(picker.locator('.atelier-picker__block')).toHaveText(['Rich text'])
+  await picker.getByRole('searchbox').fill('zzz')
+  await expect(picker).toContainText('No section matches "zzz".')
+  await picker.getByRole('searchbox').fill('')
+  await picker.getByRole('button', { name: 'Rich text' }).click()
+
+  // the new row opens into its settings; Back shows it third
+  await expect(page.locator('#field-sections__0__heading')).toBeVisible()
+  await page.locator('#field-sections__0__heading').fill('Inserted')
+  await page.getByRole('button', { name: '← Sections' }).click()
+  await expect(page.locator('.atelier-row__label')).toHaveText(['One', 'Two', 'Inserted', 'Three'])
+
+  // and it saved
+  await expect(page.locator('.atelier-save')).toHaveText('Saved')
+  await page.reload()
+  await expect(page.locator('.atelier-row__label')).toHaveText(['One', 'Two', 'Inserted', 'Three'])
+})
+
+test('an empty page invites the first section', async ({ page }) => {
+  await login(page)
+  const id = await newPage(page)
+  await page.goto(`/admin/atelier/atelier-pages/${id}?locale=en`)
+  await expect(page.getByText('Add your first section')).toBeVisible()
+  await page.getByRole('button', { name: 'Add section' }).click()
+  await page.getByRole('dialog', { name: 'Add section' }).getByRole('button', { name: 'Hero' }).click()
+  // a new row starts from the block's defaults (FR-BLOCK-04)
+  await expect(page.locator('#field-sections__0__heading')).toHaveValue('A headline that earns the scroll')
+  await page.getByRole('button', { name: '← Sections' }).click()
+  await expect(page.locator('.atelier-row__label')).toHaveText(['A headline that earns the scroll'])
+})
