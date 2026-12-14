@@ -10,6 +10,7 @@ export type BlockMeta = {
   label: string
   labelField?: string
   slug: string
+  thumbnail?: string
 }
 
 export type EditorState = {

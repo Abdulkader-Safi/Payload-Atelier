@@ -22,5 +22,8 @@ export const note = defineBlock<{ items?: { label?: string }[] } & Note>({
   label: 'Note',
   labelField: 'heading',
   supports: ['background', 'padding'],
+  // an optional picture for the picker (FR-EDIT-09); any image URL works
+  thumbnail:
+    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'%3E%3Crect width='160' height='90' fill='%23eef2ff'/%3E%3Crect x='20' y='22' width='80' height='10' rx='2' fill='%234f46e5'/%3E%3Crect x='20' y='42' width='120' height='6' rx='2' fill='%23a5b4fc'/%3E%3Crect x='20' y='54' width='100' height='6' rx='2' fill='%23a5b4fc'/%3E%3C/svg%3E",
   translated: ['heading', 'body', 'items'],
 })

@@ -45,6 +45,8 @@ export type BlockDefinition<TData = any> = {
   /** JSON-LD nodes the block adds to the page graph (M8). */
   structuredData?: (args: { data: TData; locale: string | undefined; url: string }) => Record<string, unknown>[]
   supports?: SharedControl[]
+  /** Picture of the block for the editor's picker: an image URL, a public path or a data URI (FR-EDIT-09). */
+  thumbnail?: string
   /** Top-level field names stored per locale (FR-BLOCK-03). The rest are shared. */
   translated?: string[]
 }

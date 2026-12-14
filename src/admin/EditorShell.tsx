@@ -42,7 +42,7 @@ const css = `
 .atelier-picker__head input{flex:1;padding:.5rem .75rem;border:1px solid var(--theme-elevation-150);border-radius:4px;background:var(--theme-input-bg,var(--theme-bg));color:inherit;font:inherit}
 .atelier-picker h3{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--theme-elevation-500);margin:.75rem 0 .25rem}
 .atelier-picker ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:.25rem}
-.atelier-picker__block{display:flex;align-items:center;gap:.6rem;width:100%;padding:.6rem .75rem;border:1px solid var(--theme-elevation-100);border-radius:4px;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.atelier-picker__block{display:flex;flex-direction:column;align-items:stretch;gap:.5rem;width:100%;padding:.6rem .75rem;border:1px solid var(--theme-elevation-100);border-radius:4px;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
 .atelier-picker__block:hover,.atelier-picker__block:focus-visible{background:var(--theme-elevation-50)}
 .atelier-handle{flex:none;border:0;background:none;color:var(--theme-elevation-400);cursor:grab;padding:.4rem .25rem;border-radius:3px;touch-action:none}
 .atelier-handle:focus-visible{background:var(--theme-elevation-50);color:inherit}
@@ -53,6 +53,8 @@ const css = `
 .atelier-frame__bar{position:absolute;inset-inline:0;top:0;height:2px;background:var(--theme-success-500);transform:scaleX(0);transform-origin:left;transition:transform .2s}
 .atelier-frame__bar[data-loading]{transform:scaleX(.7);transition:transform 2s}
 .atelier-frame__warning{margin:0;padding:.5rem 1rem;background:var(--theme-warning-100);color:var(--theme-warning-800);font-size:.85em}
+.atelier-picker__name{display:flex;align-items:center;gap:.6rem}
+.atelier-picker__thumb{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:3px;background:var(--theme-elevation-50)}
 .atelier-small{display:none;padding:2rem;max-width:32rem;margin:auto}
 @media (width < 1024px){.atelier-editor{display:none}.atelier-small{display:block}}
 `

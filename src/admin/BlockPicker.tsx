@@ -46,8 +46,11 @@ export const BlockPicker = ({ blocks, onClose, onPick }: Props) => {
                   }}
                   type="button"
                 >
-                  <BlockIcon name={block.icon} />
-                  {block.label}
+                  {block.thumbnail ? <img alt="" className="atelier-picker__thumb" loading="lazy" src={block.thumbnail} /> : null}
+                  <span className="atelier-picker__name">
+                    <BlockIcon name={block.icon} />
+                    {block.label}
+                  </span>
                 </button>
               </li>
             ))}

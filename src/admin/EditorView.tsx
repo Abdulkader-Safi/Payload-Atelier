@@ -70,6 +70,7 @@ export async function AtelierEditorView({ initPageResult, params }: AdminViewSer
     icon: b.icon,
     label: text(b.label),
     labelField: b.labelField,
+    thumbnail: b.thumbnail,
   }))
   return (
     <EditorClient

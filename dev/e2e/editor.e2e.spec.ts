@@ -136,6 +136,9 @@ test('the picker groups blocks by category and inserts where asked', async ({ pa
   // FR-EDIT-09: each category once, its blocks under it
   const headings = await picker.locator('h3').allTextContents()
   expect(new Set(headings).size).toBe(headings.length)
+  // a block with a thumbnail shows it; one without shows only its icon and label
+  await expect(picker.getByRole('button', { name: 'Note' }).locator('img')).toHaveAttribute('src', /^data:image\/svg\+xml/)
+  await expect(picker.getByRole('button', { name: 'Rich text' }).locator('img')).toHaveCount(0)
   await picker.getByRole('searchbox').fill('rich')
   await expect(picker.locator('.atelier-picker__block')).toHaveText(['Rich text'])
   await picker.getByRole('searchbox').fill('zzz')

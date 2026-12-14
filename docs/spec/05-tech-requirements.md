@@ -2,6 +2,7 @@
 
 Status: signed off 2026-12-13
 
+> Changes: 2026-12-14, `defineBlock` takes an optional `thumbnail` (image URL) that the picker shows (FR-EDIT-09 in 03).
 > Changes: 2026-12-13, added `examples/website/`: Payload's website template (3.96.0, SQLite) with the plugin installed from the `pnpm pack` tarball, on port 3001. `dev/` reads `src/` through tsconfig paths, so only a separate host app tests the compiled `dist/`, the package exports and the peer dependencies, and a production `next build`. It complements the CI install smoke test on a fresh blank-template project (FR-INSTALL-01); it doesn't replace it. Safi asked for an example project to build and test the plugin.
 
 The engineering blueprint. Tech context: a Payload 3.96+ plugin (`@binafold/payload-atelier`) in the host's Next.js 16 app. It stores everything in Payload collections and globals, edits in a custom admin view built from `@payloadcms/ui` and dnd-kit, and renders public pages with React Server Components styled by Tailwind 4 (Stage 4).
@@ -150,7 +151,7 @@ Style: a typed TypeScript API (plugin options, definitions, exported functions a
 
 ### Definition helpers (FR-BLOCK-01, FR-TYPE-01)
 
-- **`defineBlock({ slug, label, icon, category, fields, translated, supports, defaults, labelField, component, structuredData?, allowedChildren? })`** : returns a typed block definition. `fields` are Payload `Field[]`. `component` is a server component receiving `BlockProps` (FR-BLOCK-06).
+- **`defineBlock({ slug, label, icon, category, fields, translated, supports, defaults, labelField, component, thumbnail?, structuredData?, allowedChildren? })`** : returns a typed block definition. `fields` are Payload `Field[]`. `component` is a server component receiving `BlockProps` (FR-BLOCK-06). `thumbnail` is an image URL (a public path or a data URI) for the picker (FR-EDIT-09).
 - **`definePageType({ slug, labels, fields, translated, prefix, starterSections, allowedBlocks, card, schemaType, indexComponent? })`** : returns a typed page type.
 - **`defineLayout({ label, component })`** : a server component receiving `{ children, page, locale, preview }`.
 - **`defaultBlocks`** : the 14 bundled definitions (contact form and raw HTML gated as above).
@@ -171,7 +172,7 @@ Style: a typed TypeScript API (plugin options, definitions, exported functions a
 
 - **`POST /api/atelier/preview-link`** `{ pageId, locale } -> { url, expiresAt }` : signs a share link (FR-PUB-05). Auth: `update` on the page. Errors: 403, 404.
 - **`POST /api/atelier/publish`** `{ pageId } -> { status }` and **`POST /api/atelier/unpublish`** : thin wrappers that check `access.publish` and call Payload's update with `_status` (FR-PUB-02, FR-PUB-06). Auth: `access.publish`. Errors: 403, 404, 409 when the draft fails validation (field errors returned).
-- **`GET /api/atelier/block-registry`** `-> [{ slug, label, icon, category, labelField, supports }]` : what the editor picker shows, filtered by page type (FR-EDIT-09, FR-TYPE-06). Auth: logged in.
+- **`GET /api/atelier/block-registry`** `-> [{ slug, label, icon, thumbnail, category, labelField, supports }]` : what the editor picker shows, filtered by page type (FR-EDIT-09, FR-TYPE-06). Auth: logged in.
 
 Draft saves use Payload's own `PATCH /api/{collection}/{id}?draft=true&autosave=true`, so Payload's own validation and access checks run, hooks included (FR-EDIT-16).
 
