@@ -2,7 +2,7 @@ import type { Block, Field } from 'payload'
 
 import type { BlockDefinition, Tokens } from '../options.js'
 
-import { responsiveField } from '../lib/responsive.js'
+import { DEVICE_OPTIONS, responsiveField } from '../lib/responsive.js'
 import { tokenField } from '../lib/tokens.js'
 
 /** Row fields the plugin owns. A block declaring one of these is a config error. */
@@ -107,7 +107,13 @@ export const toPayloadBlock = (block: BlockDefinition, tokens: Tokens, mediaColl
         },
       },
     },
-    fields: [{ name: 'hidden', type: 'checkbox', defaultValue: false, label: 'Hidden' }, ...sharedFields(block.supports, tokens), ...fields],
+    fields: [
+      { name: 'hidden', type: 'checkbox', defaultValue: false, label: 'Hidden' },
+      // per device, beside Hide which removes the section everywhere (FR-RESP-04)
+      { name: 'hideOn', type: 'select', hasMany: true, label: 'Hide on', options: [...DEVICE_OPTIONS] },
+      ...sharedFields(block.supports, tokens),
+      ...fields,
+    ],
     labels: { plural: block.label, singular: block.label },
   }
 }

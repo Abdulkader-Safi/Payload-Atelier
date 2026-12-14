@@ -34,3 +34,16 @@ describe('responsive values', () => {
     ])
   })
 })
+
+describe('hide on device', () => {
+  it('hides in exact width ranges, without cascading to smaller devices', () => {
+    expect(sectionCss('h', {}, bp, { devices: ['desktop', 'mobile'] })).toBe(
+      '@media (min-width:1025px){[data-atelier-block="h"]{display:none}}@media (max-width:767px){[data-atelier-block="h"]{display:none}}',
+    )
+    expect(sectionCss('h', {}, bp, { devices: ['tablet'] })).toBe('@media (min-width:768px) and (max-width:1024px){[data-atelier-block="h"]{display:none}}')
+  })
+
+  it('lets the editor dim instead of hiding', () => {
+    expect(sectionCss('h', {}, bp, { css: 'opacity:.35', devices: ['mobile'] })).toBe('@media (max-width:767px){[data-atelier-block="h"]{opacity:.35}}')
+  })
+})

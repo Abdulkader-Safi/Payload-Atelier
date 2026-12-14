@@ -58,3 +58,32 @@ test('the preview shows each device value at its width (FR-RESP-02)', async ({ p
   await expect.poll(pad).toBe('0px')
   await widths.getByRole('button', { name: 'Desktop' }).click()
 })
+
+test('a section hidden on mobile shows on desktop and tablet only, and the list marks it (FR-RESP-04)', async ({ page }) => {
+  expect((await page.request.post('/api/users/login', { data: devUser })).ok()).toBe(true)
+  const sections = [
+    { blockType: 'hero', heading: 'Everywhere' },
+    { blockType: 'hero', heading: 'Not on phones', hideOn: ['mobile'] },
+  ]
+  const created = await page.request.post('/api/atelier-pages?locale=en&draft=true', { data: { slug: `hide-${run}`, sections, title: 'Hide' } })
+  const { id } = ((await created.json()) as { doc: { id: number | string } }).doc
+  expect((await page.request.post('/api/atelier/publish', { data: { pageId: id } })).ok()).toBe(true)
+
+  await page.goto(`/hide-${run}`)
+  const heading = page.getByRole('heading', { name: 'Not on phones' })
+  for (const [width, visible] of [[1280, true], [820, true], [390, false]] as const) {
+    await page.setViewportSize({ height: 900, width })
+    await (visible ? expect(heading).toBeVisible() : expect(heading).toBeHidden())
+  }
+
+  // the editor keeps it, dimmed at the mobile width, and says so in the list
+  await page.setViewportSize({ height: 900, width: 1600 })
+  await page.goto(`/admin/atelier/atelier-pages/${id}?locale=en`)
+  await expect(page.locator('.atelier-row', { hasText: 'Not on phones' })).toContainText('Hidden on mobile')
+  const block = page.frameLocator('iframe[title^="Preview of"]').locator('[data-atelier-block]').nth(1)
+  await page.getByRole('group', { name: 'Preview width' }).getByRole('button', { name: 'Mobile' }).click()
+  await expect(block).toBeVisible()
+  await expect.poll(() => block.evaluate((el) => Number(getComputedStyle(el).opacity))).toBeLessThan(1)
+  await page.getByRole('group', { name: 'Preview width' }).getByRole('button', { name: 'Desktop' }).click()
+  await expect.poll(() => block.evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(1)
+})

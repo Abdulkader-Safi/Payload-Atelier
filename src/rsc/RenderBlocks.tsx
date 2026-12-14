@@ -42,6 +42,7 @@ export const sharedProps = (
   tokens: Tokens,
   id: string,
   breakpoints: { mobile: number; tablet: number },
+  editing = false,
 ): { css: string; shared: BlockProps['shared'] } => {
   const declarations: Declarations = {}
   const set = (device: Device, prop: string, value: string | undefined) => {
@@ -64,7 +65,9 @@ export const sharedProps = (
       }
     }
   }
-  return { css: sectionCss(id, declarations, breakpoints), shared: { 'data-atelier-block': id } }
+    // the preview dims a section on the devices it's hidden on, like Hide, so it stays clickable
+  const hidden = { css: editing ? 'opacity:.35' : undefined, devices: Array.isArray(row.hideOn) ? (row.hideOn as Device[]) : [] }
+  return { css: sectionCss(id, declarations, breakpoints, hidden), shared: { 'data-atelier-block': id } }
 }
 
 const isClientReference = (c: unknown) =>
@@ -108,7 +111,7 @@ export const RenderBlocks = async ({ config, editing = false, locale, pageId, se
       }
       continue
     }
-    const { css, shared } = sharedProps(block, row, atelier.tokens, id, atelier.breakpoints)
+    const { css, shared } = sharedProps(block, row, atelier.tokens, id, atelier.breakpoints, editing)
     // scoped media queries need no JavaScript; sectionCss strips anything that could close the element
      
     const style = css ? <style dangerouslySetInnerHTML={{ __html: css }} /> : null

@@ -346,6 +346,7 @@ export interface AtelierPage {
     | (
         | {
             hidden?: boolean | null;
+            hideOn?: ('desktop' | 'tablet' | 'mobile')[] | null;
             /**
              * Desktop applies everywhere; Tablet and Mobile override it on smaller screens.
              */
@@ -384,6 +385,7 @@ export interface AtelierPage {
           }
         | {
             hidden?: boolean | null;
+            hideOn?: ('desktop' | 'tablet' | 'mobile')[] | null;
             /**
              * Desktop applies everywhere; Tablet and Mobile override it on smaller screens.
              */
@@ -431,6 +433,7 @@ export interface AtelierPage {
           }
         | {
             hidden?: boolean | null;
+            hideOn?: ('desktop' | 'tablet' | 'mobile')[] | null;
             /**
              * Desktop applies everywhere; Tablet and Mobile override it on smaller screens.
              */
@@ -471,9 +474,11 @@ export interface AtelierPage {
           }
         | {
             hidden?: boolean | null;
+            hideOn?: ('desktop' | 'tablet' | 'mobile')[] | null;
             children?:
               | {
                   hidden?: boolean | null;
+                  hideOn?: ('desktop' | 'tablet' | 'mobile')[] | null;
                   /**
                    * Desktop applies everywhere; Tablet and Mobile override it on smaller screens.
                    */
@@ -519,6 +524,7 @@ export interface AtelierPage {
           }
         | {
             hidden?: boolean | null;
+            hideOn?: ('desktop' | 'tablet' | 'mobile')[] | null;
             items?:
               | {
                   question?: string | null;
@@ -786,6 +792,7 @@ export interface AtelierPagesSelect<T extends boolean = true> {
           | T
           | {
               hidden?: T;
+              hideOn?: T;
               background?:
                 | T
                 | {
@@ -814,6 +821,7 @@ export interface AtelierPagesSelect<T extends boolean = true> {
           | T
           | {
               hidden?: T;
+              hideOn?: T;
               background?:
                 | T
                 | {
@@ -837,6 +845,7 @@ export interface AtelierPagesSelect<T extends boolean = true> {
           | T
           | {
               hidden?: T;
+              hideOn?: T;
               background?:
                 | T
                 | {
@@ -867,6 +876,7 @@ export interface AtelierPagesSelect<T extends boolean = true> {
           | T
           | {
               hidden?: T;
+              hideOn?: T;
               children?:
                 | T
                 | {
@@ -874,6 +884,7 @@ export interface AtelierPagesSelect<T extends boolean = true> {
                       | T
                       | {
                           hidden?: T;
+                          hideOn?: T;
                           background?:
                             | T
                             | {
@@ -908,6 +919,7 @@ export interface AtelierPagesSelect<T extends boolean = true> {
           | T
           | {
               hidden?: T;
+              hideOn?: T;
               items?:
                 | T
                 | {
