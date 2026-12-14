@@ -2,6 +2,9 @@
 
 Status: signed off 2026-12-13
 
+> Changes: 2026-12-14, the page's `schema` group is renamed `structuredData`. CI on MongoDB failed to save pages: `schema` is a Mongoose document property. Breadcrumbs also offer a `none` mode, as in Filament.
+> Changes: 2026-12-14, responsive style settings: the `{ desktop, tablet, mobile }` shape for responsive controls, `hideOn` on every section, the `responsive.breakpoints` option and the `responsiveField` helper (FR-RESP in 03).
+> Changes: 2026-12-14, AIO fields (`seo.aiSummary`, `seo.aiExclude`, site `description` and `aiCrawlers`), the `atelierLlms` and `atelierMarkdown` route exports, and the two-tab settings screen (FR-AIO and FR-SEO-01 in 03).
 > Changes: 2026-12-14, preview tokens also carry the minting user, and the preview reads the page as that user instead of with access checks off. A security review found that the old read populated related documents with access checks off too.
 > Changes: 2026-12-14, `defineBlock` takes an optional `thumbnail` (image URL) that the picker shows (FR-EDIT-09 in 03).
 > Changes: 2026-12-13, added `examples/website/`: Payload's website template (3.96.0, SQLite) with the plugin installed from the `pnpm pack` tarball, on port 3001. `dev/` reads `src/` through tsconfig paths, so only a separate host app tests the compiled `dist/`, the package exports and the peer dependencies, and a production `next build`. It complements the CI install smoke test on a fresh blank-template project (FR-INSTALL-01); it doesn't replace it. Safi asked for an example project to build and test the plugin.
@@ -62,10 +65,10 @@ Versions: `{ drafts: { autosave: { interval: 500 }, schedulePublish: true only w
 | slug | slug field | localized, unique per locale (verified in M0, fallback `beforeValidate` query check) |
 | path | text | localized, indexed, computed in `beforeChange`: `/` + type prefix + slug; `/` for the home page |
 | isHome | checkbox | at most one per site, enforced in `beforeValidate`; renders at `/` and `/{locale}` |
-| sections | blocks | not localized; one block config per registered block; each row has `id`, `blockType`, `hidden` (checkbox), shared controls, block fields |
+| sections | blocks | not localized; one block config per registered block; each row has `id`, `blockType`, `hidden` (checkbox), `hideOn` (select, many: `desktop`, `tablet`, `mobile`), shared controls (responsive: `padding` and `background` are `{ desktop, tablet, mobile }` groups), block fields |
 | typeFields | group | one group per page type, shown with `admin.condition` on `pageType`; fields from the type definition, each `localized` as declared |
-| seo | group, localized | `metaTitle` (text, 70 char soft limit), `metaDescription` (textarea, 160 soft limit), `shareImage` (upload to media collection), `canonical` (text, safe URL), `noindex` (checkbox), `excludeFromSitemap` (checkbox) |
-| schema | group | `type` (select of 10, default `standard`); `data` (fields per type, shown by condition, listed below); `faq` (array, localized: `question`, `answer`); `breadcrumbs` (group: `mode` select `auto` or `custom`, `items` array localized: `label`, `url`) |
+| seo | group, localized | `metaTitle` (text, 70 char soft limit), `metaDescription` (textarea, 160 soft limit), `shareImage` (upload to media collection), `canonical` (text, safe URL), `noindex` (checkbox), `excludeFromSitemap` (checkbox), `aiSummary` (textarea, 300 char soft limit, FR-AIO-03), `aiExclude` (checkbox, FR-AIO-02) |
+| structuredData | group | `type` (select of 10, default `standard`); `data` (fields per type, shown by condition, listed below); `faq` (array, localized: `question`, `answer`); `breadcrumbs` (group: `mode` select `auto` or `custom`, `items` array localized: `label`, `url`). Named `structuredData`, not `schema`: on MongoDB `schema` is a Mongoose document property and saving fails. Its selects carry short `enumName`s, since the default Postgres enum names pass 63 characters |
 | _status | Payload | `draft` or `published`, managed by Payload versions |
 | firstPublishedAt | date | set once in `afterChange` on first publish; used for JSON-LD `datePublished` |
 | lastPublishedAt | date | set on every publish; used for sitemap `lastmod` |
@@ -104,6 +107,8 @@ Unique on `(fromPath, locale)`, enforced in `beforeValidate` (same reason as slu
 | timeZone | text | IANA zone, default `UTC` |
 | contactPoints | array | `type`, `telephone`, `email`, `languages` |
 | areaServed, priceRange, foundingDate, employees, taxId, vatId | text or number | optional organisation details, as Filament |
+| description | textarea | localized; WebSite description and the `/llms.txt` summary line (FR-AIO-01) |
+| aiCrawlers | group | `mode` (select `allow` or `block`, default `allow`); `blocked` (select, many, options from `src/lib/aiCrawlers.ts` plus `options.aiCrawlers`) (FR-AIO-02) |
 
 ### atelier-menus (global)
 
@@ -148,22 +153,26 @@ Style: a typed TypeScript API (plugin options, definitions, exported functions a
 
 ### Plugin options (FR-INSTALL-04)
 
-- **`atelier(options): Plugin`** : `enabled`, `blocks` (definitions), `pageTypes`, `layouts`, `defaultLayout`, `tokens` (partial overrides), `menus` (`{ [key]: { label, depth } }`), `sitemap` (source functions), `mediaCollection` (default `media`), `collectionSlug` (default `atelier-pages`), `access` (`read`, `create`, `update`, `delete`, `publish`, `site`, `menus`), `preview` (`widths`, `linkExpiry`), `revisions.keep`, `rawHtml` (`enabled`, `access`), `overrides` (component replacement per bundled block key).
+- **`atelier(options): Plugin`** : `enabled`, `blocks` (definitions), `pageTypes`, `layouts`, `defaultLayout`, `tokens` (partial overrides), `menus` (`{ [key]: { label, depth } }`), `sitemap` (source functions), `mediaCollection` (default `media`), `collectionSlug` (default `atelier-pages`), `access` (`read`, `create`, `update`, `delete`, `publish`, `site`, `menus`), `preview` (`widths`, `linkExpiry`), `responsive` (`breakpoints: { tablet, mobile }`, default 1024 and 767), `revisions.keep`, `rawHtml` (`enabled`, `access`), `overrides` (component replacement per bundled block key).
 
 ### Definition helpers (FR-BLOCK-01, FR-TYPE-01)
 
-- **`defineBlock({ slug, label, icon, category, fields, translated, supports, defaults, labelField, component, thumbnail?, structuredData?, allowedChildren? })`** : returns a typed block definition. `fields` are Payload `Field[]`. `component` is a server component receiving `BlockProps` (FR-BLOCK-06). `thumbnail` is an image URL (a public path or a data URI) for the picker (FR-EDIT-09).
+- **`defineBlock({ slug, label, icon, category, fields, translated, supports, defaults, labelField, component, thumbnail?, structuredData?, toMarkdown?, allowedChildren? })`** : returns a typed block definition. `fields` are Payload `Field[]`. `component` is a server component receiving `BlockProps` (FR-BLOCK-06). `thumbnail` is an image URL (a public path or a data URI) for the picker (FR-EDIT-09). `toMarkdown(props) -> string` gives the block's Markdown for `/md` copies (FR-AIO-04).
 - **`definePageType({ slug, labels, fields, translated, prefix, starterSections, allowedBlocks, card, schemaType, indexComponent? })`** : returns a typed page type.
 - **`defineLayout({ label, component })`** : a server component receiving `{ children, page, locale, preview }`.
 - **`defaultBlocks`** : the 14 bundled definitions (contact form and raw HTML gated as above).
 
-`BlockProps<T>`: `{ data: T` (collapsed to locale, fallback applied, tokens resolved, uploads populated)`, id, locale, editing, children, shared: { className, style, 'data-atelier-block' } }`.
+- **`responsiveField(field)`** : wraps a block's select field so it stores `{ desktop, tablet?, mobile? }` and renders as the `--atelier-{name}` custom property on the section, per device (FR-RESP-05). Plain stored values read as the desktop value.
+
+`BlockProps<T>`: `{ data: T` (collapsed to locale, fallback applied, tokens resolved, uploads populated)`, id, locale, editing, children, shared: { className, style, 'data-atelier-block' } }`. Responsive shared controls and `hideOn` reach the page as a scoped `<style>` element rendered beside the section, not through `style` (FR-RESP-02).
 
 ### Render exports (`@binafold/payload-atelier/rsc` and `/next`)
 
 - **`AtelierPage`** and **`generateMetadata`** : the catch-all page and metadata (FR-INSTALL-03, FR-SEO-02). Auth: public; draft only with a valid preview token.
 - **`atelierSitemap(config)`** (`GET`) : XML sitemap with XSL line (FR-SITE-01, FR-SITE-02, FR-SITE-06). Public.
-- **`atelierRobots(config)`** (`GET`) : robots.txt (FR-SITE-03). Public.
+- **`atelierRobots(config)`** (`GET`) : robots.txt, plus one `Disallow: /` group per blocked AI crawler (FR-SITE-03, FR-AIO-02). Public.
+- **`atelierLlms(config)`** (`GET`) : `/llms.txt` from published, indexable, not opted-out pages, grouped by locale (FR-AIO-01). Public.
+- **`atelierMarkdown(config)`** (`GET`) : the published page at `/md/{path}` as `text/markdown`, 404 for drafts and opted-out pages (FR-AIO-04). Public.
 - **`resolvePage({ path, locale, draft }) -> ResolvedPage | Redirect | TypeIndex | null`** : the lookup the page uses, exported for host code (FR-RENDER-04).
 - **`RenderBlocks({ sections, locale, editing })`**, **`AtelierTokens()`**, **`AtelierJsonLd({ page?, nodes? })`**, **`buildGraph()`** : building blocks for custom routes (FR-RENDER-03, FR-SCHEMA-06).
 - **`getMenu(location, locale) -> MenuItem[]`** : resolved tree, hidden items removed (FR-MENU-04).
@@ -208,7 +217,7 @@ Enforced in Payload access functions on the collections and globals, and in the 
 ### Page settings (Payload native edit view)
 
 - **Purpose:** title, page type fields, layout, per-locale slug and SEO, structured data (FR-SEO-01, FR-SCHEMA-03, FR-SCHEMA-05).
-- **Components:** Payload's edit view with tabs (General, SEO, Structured data, and one tab per page type field group), plus an "Edit page" button and a "View live" link in the header. Sections are hidden here (`admin.hidden`), edited only in the editor.
+- **Components:** Payload's edit view with two tabs: Content (title, slug, layout, home page, page type fields) and SEO & AIO (the `seo` group and the `structuredData` group), plus an "Edit page" button and a "View live" link in the header. Sections are hidden here (`admin.hidden`), edited only in the editor.
 - **States:** Payload's own.
 
 ### Pages and page type lists (Payload native list view)

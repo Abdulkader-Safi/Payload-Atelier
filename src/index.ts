@@ -2,6 +2,7 @@ import type { Config, SanitizedConfig } from 'payload'
 
 import { pagesCollection } from './collections/pages.js'
 import { publishEndpoints } from './endpoints/publish.js'
+import { siteGlobal } from './globals/site.js'
 import { type AtelierOptions, type ResolvedOptions, resolveOptions } from './options.js'
 
 export { defaultBlocks } from './blocks/index.js'
@@ -17,6 +18,7 @@ export type {
   Tokens,
 } from './options.js'
 export { defineBlock, defineLayout, definePageType } from './options.js'
+export { type JsonNode, nodeId, plainText, question } from './schema/graph.js'
 
 /** The resolved options, from a built Payload config. Server only: `custom` never reaches the client. */
 export const getAtelier = (config: Config | SanitizedConfig): ResolvedOptions | undefined =>
@@ -26,6 +28,8 @@ export const atelier =
   (options: AtelierOptions = {}) =>
   (config: Config): Config => {
     const resolved = resolveOptions(options)
+    // Upload fields (share image, logo) need the media collection; a site without one still works.
+    const hasMedia = (config.collections ?? []).some((c) => c.slug === resolved.mediaCollection)
 
     // Collections and fields are added whether or not the plugin is enabled,
     // so turning it off generates no migration (FR-INSTALL-05). Views,
@@ -44,8 +48,9 @@ export const atelier =
           },
         },
       },
-      collections: [...(config.collections ?? []), pagesCollection(resolved)],
+      collections: [...(config.collections ?? []), pagesCollection(resolved, hasMedia)],
       custom: { ...config.custom, atelier: resolved },
       endpoints: [...(config.endpoints ?? []), ...(resolved.enabled ? publishEndpoints(resolved) : [])],
+      globals: [...(config.globals ?? []), siteGlobal(resolved, hasMedia)],
     }
   }

@@ -103,6 +103,16 @@ describe(`atelier-pages (${process.env.DATABASE_URL || 'sqlite'})`, () => {
     // the existing home page can still be saved
     await payload.update({ id: home.id, collection, data: { title: `Home ${run}!` }, locale: 'en' })
   })
+  test('a duplicate slug in the same locale names the page that has it (FR-SEO-05)', async () => {
+    const first = await payload.create({ collection: 'atelier-pages', data: { slug: `taken-${run}`, title: `Owner ${run}` }, locale: 'en' })
+    await expect(
+      payload.create({ collection: 'atelier-pages', data: { slug: `taken-${run}`, title: 'Second' }, locale: 'en' }),
+    ).rejects.toMatchObject({ data: { errors: [{ message: `"Owner ${run}" already uses the slug "taken-${run}"`, path: 'slug' }] } })
+    // the same slug in another locale is fine
+    await payload.update({ id: first.id, collection: 'atelier-pages', data: { slug: `taken-${run}`, title: 'مالك' }, locale: 'ar' })
+    const other = await payload.create({ collection: 'atelier-pages', data: { slug: `free-${run}`, title: 'Other' }, locale: 'en' })
+    await expect(payload.update({ id: other.id, collection: 'atelier-pages', data: { slug: `taken-${run}` }, locale: 'ar' })).rejects.toMatchObject({ data: { errors: [{ path: 'slug' }] } })
+  })
 })
 
 describe('plugin config', () => {

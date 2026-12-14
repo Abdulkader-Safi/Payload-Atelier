@@ -91,8 +91,12 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('en' | 'ar') | ('en' | 'ar')[];
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    'atelier-site': AtelierSite;
+  };
+  globalsSelect: {
+    'atelier-site': AtelierSiteSelect<false> | AtelierSiteSelect<true>;
+  };
   locale: 'en' | 'ar';
   widgets: {
     collections: CollectionsWidget;
@@ -197,10 +201,138 @@ export interface Media {
 export interface AtelierPage {
   id: number;
   title: string;
+  seo?: {
+    /**
+     * Around 60 characters. Falls back to the page title.
+     */
+    metaTitle?: string | null;
+    /**
+     * Around 155 characters.
+     */
+    metaDescription?: string | null;
+    /**
+     * 1200 by 630 is the safe size. Falls back to the site default.
+     */
+    shareImage?: (number | null) | Media;
+    /**
+     * Leave empty to use this page's own address.
+     */
+    canonical?: string | null;
+    /**
+     * Adds a noindex tag and drops the page from the sitemap. The page stays public.
+     */
+    noindex?: boolean | null;
+    /**
+     * Two or three plain sentences on what this page offers. AI tools read it in llms.txt and the structured data, and it stands in for the meta description when that is empty.
+     */
+    aiSummary?: string | null;
+    /**
+     * Leaves this page out of llms.txt and its Markdown copy.
+     */
+    aiExclude?: boolean | null;
+    /**
+     * Leaves the page out of sitemap.xml but still lets search engines index it.
+     */
+    excludeFromSitemap?: boolean | null;
+  };
+  structuredData?: {
+    type?:
+      | ('about' | 'article' | 'contact' | 'event' | 'job' | 'listing' | 'person' | 'product' | 'service' | 'standard')
+      | null;
+    data?: {
+      /**
+       * Leave empty to credit the organization.
+       */
+      author?: string | null;
+      /**
+       * Leave empty to use the first publish date.
+       */
+      publishedAt?: string | null;
+      /**
+       * For example "Physiotherapy".
+       */
+      serviceType?: string | null;
+      /**
+       * Places, separated by commas. Empty uses the site setting.
+       */
+      areaServed?: string | null;
+      brand?: string | null;
+      sku?: string | null;
+      price?: number | null;
+      /**
+       * Three-letter code, for example KWD.
+       */
+      currency?: string | null;
+      availability?: ('InStock' | 'OutOfStock' | 'PreOrder') | null;
+      condition?: ('DamagedCondition' | 'NewCondition' | 'RefurbishedCondition' | 'UsedCondition') | null;
+      priceValidUntil?: string | null;
+      start?: string | null;
+      end?: string | null;
+      /**
+       * Venue name.
+       */
+      location?: string | null;
+      locationAddress?: string | null;
+      attendance?: ('MixedEventAttendanceMode' | 'OfflineEventAttendanceMode' | 'OnlineEventAttendanceMode') | null;
+      status?:
+        ('EventCancelled' | 'EventMovedOnline' | 'EventPostponed' | 'EventRescheduled' | 'EventScheduled') | null;
+      /**
+       * Leave empty to use the page title.
+       */
+      name?: string | null;
+      jobTitle?: string | null;
+      /**
+       * Profile links, separated by commas.
+       */
+      sameAs?: string | null;
+      /**
+       * Leave empty to use the first publish date.
+       */
+      postedAt?: string | null;
+      validThrough?: string | null;
+      employmentType?: ('CONTRACTOR' | 'FULL_TIME' | 'INTERN' | 'PART_TIME' | 'TEMPORARY') | null;
+      salary?: number | null;
+      salaryUnit?: ('DAY' | 'HOUR' | 'MONTH' | 'WEEK' | 'YEAR') | null;
+      /**
+       * Remote roles are filtered out of remote searches without this.
+       */
+      remote?: boolean | null;
+      /**
+       * Two-letter code. Empty uses the site address.
+       */
+      country?: string | null;
+    };
+    /**
+     * Questions typed here win over the same ones from FAQ blocks.
+     */
+    faq?:
+      | {
+          question: string;
+          answer: string;
+          id?: string | null;
+        }[]
+      | null;
+    breadcrumbs?: {
+      mode?: ('auto' | 'custom' | 'none') | null;
+      items?:
+        | {
+            label: string;
+            /**
+             * Empty means this page.
+             */
+            url?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+    };
+  };
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
   generateSlug?: boolean | null;
+  /**
+   * The last part of the page's web address: example.com/your-slug. Leave it empty to make one from the title. Each language has its own.
+   */
   slug: string;
   path?: string | null;
   isHome?: boolean | null;
@@ -304,6 +436,19 @@ export interface AtelierPage {
             id?: string | null;
             blockName?: string | null;
             blockType: 'columns';
+          }
+        | {
+            hidden?: boolean | null;
+            items?:
+              | {
+                  question?: string | null;
+                  answer?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'faq';
           }
       )[]
     | null;
@@ -480,6 +625,73 @@ export interface MediaSelect<T extends boolean = true> {
  */
 export interface AtelierPagesSelect<T extends boolean = true> {
   title?: T;
+  seo?:
+    | T
+    | {
+        metaTitle?: T;
+        metaDescription?: T;
+        shareImage?: T;
+        canonical?: T;
+        noindex?: T;
+        aiSummary?: T;
+        aiExclude?: T;
+        excludeFromSitemap?: T;
+      };
+  structuredData?:
+    | T
+    | {
+        type?: T;
+        data?:
+          | T
+          | {
+              author?: T;
+              publishedAt?: T;
+              serviceType?: T;
+              areaServed?: T;
+              brand?: T;
+              sku?: T;
+              price?: T;
+              currency?: T;
+              availability?: T;
+              condition?: T;
+              priceValidUntil?: T;
+              start?: T;
+              end?: T;
+              location?: T;
+              locationAddress?: T;
+              attendance?: T;
+              status?: T;
+              name?: T;
+              jobTitle?: T;
+              sameAs?: T;
+              postedAt?: T;
+              validThrough?: T;
+              employmentType?: T;
+              salary?: T;
+              salaryUnit?: T;
+              remote?: T;
+              country?: T;
+            };
+        faq?:
+          | T
+          | {
+              question?: T;
+              answer?: T;
+              id?: T;
+            };
+        breadcrumbs?:
+          | T
+          | {
+              mode?: T;
+              items?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                    id?: T;
+                  };
+            };
+      };
   generateSlug?: T;
   slug?: T;
   path?: T;
@@ -564,6 +776,20 @@ export interface AtelierPagesSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
+        faq?:
+          | T
+          | {
+              hidden?: T;
+              items?:
+                | T
+                | {
+                    question?: T;
+                    answer?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
       };
   updatedAt?: T;
   createdAt?: T;
@@ -631,6 +857,207 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "atelier-site".
+ */
+export interface AtelierSite {
+  id: number;
+  name: string;
+  /**
+   * One or two sentences on what the organisation does. Used by search and AI tools.
+   */
+  description?: string | null;
+  /**
+   * Only if it differs from the trading name.
+   */
+  legalName?: string | null;
+  /**
+   * A local business type unlocks the address and hours, and is what puts a client on the map.
+   */
+  type?:
+    | (
+        | 'Organization'
+        | 'LocalBusiness'
+        | 'ProfessionalService'
+        | 'Store'
+        | 'Restaurant'
+        | 'MedicalBusiness'
+        | 'RealEstateAgent'
+        | 'AutoRepair'
+        | 'HomeAndConstructionBusiness'
+        | 'EducationalOrganization'
+      )
+    | null;
+  /**
+   * The site's home address. Empty means the server URL.
+   */
+  url?: string | null;
+  /**
+   * Square or wide, at least 112 px tall. Shown as the organisation logo in search results.
+   */
+  logo?: (number | null) | Media;
+  /**
+   * Used when a page has no share image of its own.
+   */
+  defaultShareImage?: (number | null) | Media;
+  /**
+   * Social profiles and other pages about the organisation.
+   */
+  sameAs?:
+    | {
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  telephone?: string | null;
+  email?: string | null;
+  contactPoints?:
+    | {
+        type: 'customer support' | 'sales' | 'billing support' | 'technical support' | 'reservations';
+        telephone?: string | null;
+        email?: string | null;
+        /**
+         * Comma separated, e.g. Arabic, English.
+         */
+        languages?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  address?: {
+    street?: string | null;
+    locality?: string | null;
+    region?: string | null;
+    postalCode?: string | null;
+    /**
+     * Two letters, e.g. AE, SA, LB.
+     */
+    country?: string | null;
+  };
+  geo?: {
+    latitude?: number | null;
+    longitude?: number | null;
+  };
+  /**
+   * Free text, e.g. $$ or 500 to 5000 AED.
+   */
+  priceRange?: string | null;
+  /**
+   * Comma separated, e.g. Dubai, Abu Dhabi.
+   */
+  areaServed?: string | null;
+  openingHours?:
+    | {
+        days: ('Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday' | 'Sunday')[];
+        opens: string;
+        closes: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * An IANA time zone, e.g. Asia/Dubai.
+   */
+  timeZone?: string | null;
+  foundingDate?: string | null;
+  employees?: number | null;
+  vatId?: string | null;
+  taxId?: string | null;
+  /**
+   * Whether AI companies may read the site to train models or answer questions. Blocking adds rules to robots.txt; well-behaved crawlers follow them.
+   */
+  aiCrawlers?: {
+    mode?: ('allow' | 'block') | null;
+    blocked?:
+      | (
+          | 'GPTBot'
+          | 'OAI-SearchBot'
+          | 'ChatGPT-User'
+          | 'ClaudeBot'
+          | 'Claude-SearchBot'
+          | 'Claude-User'
+          | 'PerplexityBot'
+          | 'Perplexity-User'
+          | 'Google-Extended'
+          | 'Applebot-Extended'
+          | 'CCBot'
+          | 'meta-externalagent'
+          | 'Bytespider'
+          | 'Amazonbot'
+        )[]
+      | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "atelier-site_select".
+ */
+export interface AtelierSiteSelect<T extends boolean = true> {
+  name?: T;
+  description?: T;
+  legalName?: T;
+  type?: T;
+  url?: T;
+  logo?: T;
+  defaultShareImage?: T;
+  sameAs?:
+    | T
+    | {
+        url?: T;
+        id?: T;
+      };
+  telephone?: T;
+  email?: T;
+  contactPoints?:
+    | T
+    | {
+        type?: T;
+        telephone?: T;
+        email?: T;
+        languages?: T;
+        id?: T;
+      };
+  address?:
+    | T
+    | {
+        street?: T;
+        locality?: T;
+        region?: T;
+        postalCode?: T;
+        country?: T;
+      };
+  geo?:
+    | T
+    | {
+        latitude?: T;
+        longitude?: T;
+      };
+  priceRange?: T;
+  areaServed?: T;
+  openingHours?:
+    | T
+    | {
+        days?: T;
+        opens?: T;
+        closes?: T;
+        id?: T;
+      };
+  timeZone?: T;
+  foundingDate?: T;
+  employees?: T;
+  vatId?: T;
+  taxId?: T;
+  aiCrawlers?:
+    | T
+    | {
+        mode?: T;
+        blocked?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

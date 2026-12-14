@@ -2,6 +2,8 @@
 
 Status: signed off 2026-12-13
 
+> Changes: 2026-12-14, Safi's request for per-device style settings, modelled on Elementor: new FR-RESP-01 to FR-RESP-05. Style settings cascade from desktop to tablet to mobile; text and images stay the same on every device. Filament Atelier has preview widths only, so this is designed fresh. Built after SEO and AIO.
+> Changes: 2026-12-14, Safi's AIO request: new FR-AIO-01 to FR-AIO-04 (llms.txt, AI crawler controls, AI summary, Markdown copy), and FR-SEO-01's settings screen becomes two tabs, Content and SEO & AIO. SEO, structured data and AIO move ahead of the remaining editor work in the build order.
 > Changes: 2026-12-14, FR-EDIT-09: a block may provide an optional thumbnail image, which the picker shows with its icon and label. Safi's request after seeing the picker.
 > Changes: 2026-12-13, FR-BLOCK-05 example key changed from `spacing` to `padding`, matching Filament's shared-control key (Stage 1, assumption 9).
 > Changes: 2026-12-13, FR-INSTALL-01's check adds one step and narrows the CSS import. The blank template ships `app/(frontend)/page.tsx`, which Next refuses beside the optional catch-all `[[...path]]` (both match `/`), so the install deletes it. The blank template also has no Tailwind, so the `tailwind.css` import applies only to sites on Tailwind 4. Found while writing the M1 smoke test; Safi chose documenting both steps over shipping precompiled CSS.
@@ -54,6 +56,19 @@ Areas are ordered by Karim's journey (install, define, render) and then Lina's (
   *Acceptance:* a hero with heading "We build for the Gulf" shows that text in the section list, not "Hero" or "Block 4".
 - **FR-BLOCK-10 [Should]** A block can render child blocks (nesting), with the allowed child types declared on the parent.
   *Acceptance:* a test "columns" block holds two child blocks, and both render and edit.
+
+### Responsive style settings
+
+- **FR-RESP-01 [Must]** Style settings can hold one value per device. A desktop value applies on every device, a tablet value overrides it on tablets and phones, and a mobile value overrides both on phones. Values come from the same fixed scales as today (no free sizes). The shared section controls (vertical spacing, background) are responsive.
+  *Acceptance:* a section with large spacing on desktop and small on mobile renders the large value at 1280 px and the small one at 390 px; a tablet value with no mobile value applies at 820 px and at 390 px.
+- **FR-RESP-02 [Must]** Breakpoints come from plugin options, defaulting to tablet up to 1024 px and mobile up to 767 px. Responsive values render as CSS media queries scoped to each section, so public pages still ship no plugin JavaScript, and the preview shows each device's values at the matching width.
+  *Acceptance:* the public page's HTML carries no plugin script, and resizing the browser across 1024 px and 767 px switches the spacing.
+- **FR-RESP-03 [Must]** In the editor, responsive fields follow the toolbar's width switcher: on Desktop they edit the desktop value, on Tablet the tablet value, on Mobile the mobile value. Each shows which device it is editing, shows the inherited value when there's no value of its own, marks values set on this device, and has a reset that removes this device's value.
+  *Acceptance:* switching to Mobile and changing spacing changes only the mobile value; Desktop and Tablet keep theirs. Reset on Mobile brings back the inherited value in the preview.
+- **FR-RESP-04 [Must]** Each section can be hidden per device (desktop, tablet, mobile), separately from the existing Hide action that hides it everywhere. The preview dims it at that width instead of removing it.
+  *Acceptance:* a section hidden on mobile shows at 1280 px and 820 px and is absent at 390 px on the public page; the section list marks it.
+- **FR-RESP-05 [Must]** A block author marks a block's own select fields responsive with one helper, and the component reads the per-device values through CSS custom properties without writing media queries. The bundled blocks use it for their style fields (alignment, text size, columns per row, image height).
+  *Acceptance:* a hero aligned centre on desktop and left on mobile renders centred at 1280 px and left-aligned at 390 px.
 
 ### Blocks: the bundled library
 
@@ -182,7 +197,7 @@ Areas are ordered by Karim's journey (install, define, render) and then Lina's (
 
 ### Page settings and SEO
 
-- **FR-SEO-01 [Must]** Each page has a settings screen with a title and, per locale: slug, meta title, meta description, social share image, canonical URL, a noindex toggle and an exclude-from-sitemap toggle. Plus the layout and structured data fields.
+- **FR-SEO-01 [Must]** Each page has a settings screen with two tabs. Content holds the title, slug, layout and page type fields. SEO & AIO holds, per locale: meta title, meta description, social share image, canonical URL, a noindex toggle, an exclude-from-sitemap toggle, the AI summary and the AI opt-out (FR-AIO), plus the structured data fields.
   *Acceptance:* each field saves per locale and shows on that locale's public page.
 - **FR-SEO-02 [Must]** Every public page renders title, meta description, canonical, Open Graph and Twitter tags, and `hreflang` links to every published locale plus `x-default`.
   *Acceptance:* the head of a bilingual page contains all of these, with absolute URLs.
@@ -222,6 +237,17 @@ Areas are ordered by Karim's journey (install, define, render) and then Lina's (
   *Acceptance:* a question typed and also block-derived is listed once.
 - **FR-SCHEMA-06 [Must]** Karim's own routes (a blog post page) can emit the same graph with their own nodes added, through an exported helper or component.
   *Acceptance:* a blog route using the helper emits Organization and WebSite plus its Article node, with the publisher pointing at the shared Organization `@id`.
+
+### AI search (AIO)
+
+- **FR-AIO-01 [Must]** `/llms.txt` lists the site's published, indexable pages for AI tools: the site name and description, then per locale each page's title, absolute URL and AI summary. Generated per request, like the sitemap.
+  *Acceptance:* publish a page with a summary and it appears in `/llms.txt` with its link and summary; a draft, a noindex page and an opted-out page don't.
+- **FR-AIO-02 [Must]** Site details hold an AI crawler setting: allow all, or block a chosen list of AI crawlers (training and AI-search bots by their published user agents). Blocking adds a `Disallow: /` group per chosen user agent to `/robots.txt`. A page can also opt out of AI use, which removes it from `/llms.txt` and its Markdown copy.
+  *Acceptance:* blocking GPTBot adds `User-agent: GPTBot` with `Disallow: /` to robots.txt; an opted-out page is missing from llms.txt.
+- **FR-AIO-03 [Must]** Each page has a short AI summary per locale. It's used in `/llms.txt`, as the WebPage `description` in the JSON-LD graph, and as the meta description when that's empty.
+  *Acceptance:* with no meta description, the page's `<meta name="description">` holds the summary, and the graph's WebPage node carries it.
+- **FR-AIO-04 [Should]** Each published page is also served as Markdown at `/md/{path}` (and `/md/{locale}/{path}`), built from the same block data, and linked from the page with `<link rel="alternate" type="text/markdown">`. Blocks can provide their own Markdown; others fall back to their text fields.
+  *Acceptance:* `/md/about` returns the published About page as Markdown with its headings and text; a draft or opted-out page gives 404.
 
 ### Menus
 
@@ -318,7 +344,8 @@ No external services, APIs or keys.
 ## Out of scope for MVP
 
 - Creating block types from the admin: v2 at the earliest. It is what keeps the client from breaking the design.
-- Free styling (colour pickers, arbitrary spacing, layout grids): never. Competitors cover it.
+- Free styling (colour pickers, arbitrary spacing, layout grids): never. Competitors cover it. Per-device values (FR-RESP) pick from the same fixed scales.
+- Different text or images per device: never. Responsive settings change style only.
 - Editing text directly on the canvas: not planned. The preview is for judging, the sidebar for editing.
 - Block patterns and synced blocks, plus copy and paste between pages: v2.
 - Block transforms (turn a hero into a CTA): not planned.

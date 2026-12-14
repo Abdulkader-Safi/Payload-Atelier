@@ -4,13 +4,19 @@ import type { SanitizedConfig } from 'payload'
 import { connection } from 'next/server.js'
 import { getPayload } from 'payload'
 
+import { SITE_SLUG } from '../globals/site.js'
 import { getAtelier } from '../index.js'
+import { aiCrawlers, aiRobotsGroups } from '../lib/aiCrawlers.js'
 import { PREVIEW_PARAM, verifyPreviewToken } from '../lib/previewToken.js'
+import { safeUrl } from '../lib/safe-url.js'
 import { layoutFor } from '../options.js'
 import { PreviewBridge } from '../preview/PreviewBridge.js'
 import { AtelierTokens } from '../rsc/AtelierTokens.js'
 import { RenderBlocks } from '../rsc/RenderBlocks.js'
 import { localesOf, localizedPath, resolvePage } from '../rsc/resolvePage.js'
+import { pageGraph } from '../schema/structuredData.js'
+import { pageMetadata, siteOrigin } from './metadata.js'
+import { SITEMAP_XSL } from './sitemapXsl.js'
 
 type Config = Promise<SanitizedConfig> | SanitizedConfig
 type PageArgs = { params: Promise<{ path?: string[] }>; searchParams?: Promise<Record<string, string | string[] | undefined>> }
@@ -55,10 +61,20 @@ export const atelierPage = (config: Config) => {
     const atelier = getAtelier(payload.config)!
     const { locale, page, rtl } = resolved
     const Layout = layoutFor(atelier, page.layout).component
+    // One JSON-LD graph per published page (FR-SCHEMA-02). Never in the preview: it's noindex.
+    const origin = preview ? '' : await siteOrigin(payload)
+    const canonical = safeUrl((page.seo as { canonical?: string } | undefined)?.canonical)
+    const url = origin ? (canonical && /^https?:/.test(canonical) ? canonical : `${origin}${encodeURI(localizedPath(page.isHome ? '/' : String(page.path ?? '/'), locale, localesOf(payload.config).defaultLocale))}`) : ''
+    const graph = url ? await pageGraph({ locale, origin, page, payload, url }) : null
     return (
       // The host's root layout owns <html>, so lang and dir go on the page root (FR-I18N-05).
       <div data-atelier-page="" dir={rtl ? 'rtl' : 'ltr'} lang={locale}>
         <AtelierTokens config={payload.config} />
+        {graph && !graph.isEmpty() ? (
+          // toJson escapes <, >, & and quotes, so typed text can't close the script element
+           
+          <script dangerouslySetInnerHTML={{ __html: graph.toJson() }} type="application/ld+json" />
+        ) : null}
         <Layout locale={locale} page={page} preview={preview}>
           <RenderBlocks
             config={payload.config}
@@ -75,59 +91,123 @@ export const atelierPage = (config: Config) => {
   }
 
   const generateMetadata = async (args: PageArgs): Promise<Metadata> => {
-    const { preview, resolved } = await lookup(config, args)
-    // Full SEO fields arrive in M7. A preview is never indexed.
-    return resolved?.kind === 'page' ? { title: String(resolved.page.title ?? ''), ...(preview ? { robots: { follow: false, index: false } } : {}) } : {}
+    const { payload, preview, resolved } = await lookup(config, args)
+    if (resolved?.kind !== 'page') {
+      return {}
+    }
+    // A preview is never indexed, and needs no more than its title.
+    if (preview) {
+      return { robots: { follow: false, index: false }, title: { absolute: String(resolved.page.title ?? '') } }
+    }
+    return pageMetadata({ locale: resolved.locale, page: resolved.page, payload })
   }
 
   return { default: Page, generateMetadata }
 }
 
-const origin = (config: SanitizedConfig) =>
-  (config.serverURL || process.env.NEXT_PUBLIC_SERVER_URL || '').replace(/\/$/, '')
 
-/** Minimal sitemap: every published page in every locale. Hreflang, noindex and XSL arrive in M7. */
-export const atelierSitemap = (config: Config) => async () => {
+const xml = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
+type SitemapUrl = { alternates: Record<string, string>; lastmod?: string; loc: string }
+
+/**
+ * `/sitemap.xml` per request (FR-SITE-01): every published, indexable page in every locale,
+ * each with its indexable alternates and `lastmod`, plus the host's sources (FR-SITE-02),
+ * deduplicated on `loc`. `?xsl` serves the stylesheet that makes it readable in a
+ * browser (FR-SITE-06), so the host needs no second route file.
+ */
+export const atelierSitemap = (config: Config) => async (request: Request) => {
   await connection() // without this, next build runs the handler once and serves a frozen sitemap
+  if (new URL(request.url).searchParams.has('xsl')) {
+    return new Response(SITEMAP_XSL, { headers: { 'Content-Type': 'text/xsl; charset=utf-8' } })
+  }
   const payload = await getPayload({ config })
   const atelier = getAtelier(payload.config)
   if (!atelier?.enabled) {
     return new Response('Not found', { status: 404 })
   }
   const { defaultLocale, locales } = localesOf(payload.config)
-  const base = origin(payload.config)
-  const urls: string[] = []
-  for (const locale of locales.length ? locales.map((l) => l.code) : [undefined]) {
+  const base = await siteOrigin(payload, request)
+  const codes = locales.length ? locales.map((l) => l.code) : [undefined]
+
+  // page id -> locale -> { url, lastmod }, indexable locales only
+  const byPage = new Map<number | string, Map<string | undefined, { lastmod?: string; url: string }>>()
+  for (const locale of codes) {
     const { docs } = await payload.find({
       collection: atelier.collectionSlug,
       depth: 0,
       locale: locale as 'all',
       overrideAccess: false, // the host's read access applies, as on the pages themselves
       pagination: false,
-      select: { path: true, updatedAt: true },
+      select: { lastPublishedAt: true, path: true, seo: { excludeFromSitemap: true, noindex: true }, updatedAt: true },
+      sort: 'createdAt',
       where: { _status: { equals: 'published' } },
     })
-    for (const doc of docs as { path?: null | string; updatedAt?: string }[]) {
-      if (!doc.path) {
+    for (const doc of docs as ({ id: number | string; lastPublishedAt?: null | string; path?: null | string; seo?: { excludeFromSitemap?: boolean | null; noindex?: boolean | null }; updatedAt?: string })[]) {
+      // noindex and exclude are per locale (FR-SEO-04); filtered here because a "not true"
+      // query skips empty values on some adapters
+      if (!doc.path || doc.seo?.noindex || doc.seo?.excludeFromSitemap) {
         continue
       }
-      const path = localizedPath(doc.path, locale, defaultLocale)
-      urls.push(
-        `<url><loc>${encodeURI(base + path)}</loc>${doc.updatedAt ? `<lastmod>${doc.updatedAt}</lastmod>` : ''}</url>`,
-      )
+      const entry = byPage.get(doc.id) ?? new Map()
+      entry.set(locale, { lastmod: doc.lastPublishedAt ?? doc.updatedAt, url: base + encodeURI(localizedPath(doc.path, locale, defaultLocale)) })
+      byPage.set(doc.id, entry)
     }
   }
+
+  const urls: SitemapUrl[] = []
+  for (const entry of byPage.values()) {
+    // an alternate pointing at a noindexed URL is the same mistake as listing it (Filament)
+    const alternates = entry.size > 1 ? Object.fromEntries([...entry].map(([code, e]) => [code!, e.url])) : {}
+    for (const e of entry.values()) {
+      urls.push({ alternates, lastmod: e.lastmod, loc: e.url })
+    }
+  }
+  for (const source of atelier.options.sitemap?.sources ?? []) {
+    for (const locale of codes) {
+      for (const e of await source({ locale, payload })) {
+        const lastmod = e.lastModified ? new Date(e.lastModified).toISOString() : undefined
+        urls.push({ alternates: {}, lastmod, loc: /^https?:/.test(e.url) ? e.url : base + e.url })
+      }
+    }
+  }
+  const seen = new Set<string>()
+  const body = urls
+    .filter((u) => !seen.has(u.loc) && seen.add(u.loc))
+    .map(
+      (u) =>
+        `  <url>\n    <loc>${xml(u.loc)}</loc>\n${u.lastmod ? `    <lastmod>${xml(u.lastmod)}</lastmod>\n` : ''}${Object.entries(u.alternates)
+          .map(([code, href]) => `    <xhtml:link rel="alternate" hreflang="${xml(code)}" href="${xml(href)}"/>\n`)
+          .join('')}  </url>`,
+    )
+    .join('\n')
   return new Response(
-    `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.join('')}</urlset>`,
+    [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<?xml-stylesheet type="text/xsl" href="/sitemap.xml?xsl"?>',
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+      body,
+      '</urlset>',
+      '',
+    ]
+      .filter((line, i) => line || i === 5)
+      .join('\n'),
     { headers: { 'Content-Type': 'application/xml; charset=utf-8' } },
   )
 }
 
-export const atelierRobots = (config: Config) => async () => {
+export const atelierRobots = (config: Config) => async (request: Request) => {
   await connection()
   const payload = await getPayload({ config })
+  const origin = await siteOrigin(payload, request)
+  // AI crawlers the site blocks, one group each (FR-AIO-02)
+  const site = (await payload.findGlobal({ slug: SITE_SLUG as never, depth: 0 }).catch(() => null)) as {
+    aiCrawlers?: { blocked?: null | string[]; mode?: string }
+  } | null
+  const ai = site?.aiCrawlers?.mode === 'block' ? aiRobotsGroups(site.aiCrawlers.blocked ?? [], aiCrawlers(getAtelier(payload.config)?.options.aiCrawlers)) : ''
   return new Response(
-    `User-agent: *\nAllow: /\n\nSitemap: ${origin(payload.config)}/sitemap.xml\n`,
+    // The admin and preview URLs stay out of search (FR-SITE-03). robots.txt only takes an absolute sitemap URL; with no known origin the line is left out
+    `User-agent: *\nAllow: /\nDisallow: ${payload.config.routes.admin}\nDisallow: /*${PREVIEW_PARAM}=\n${ai ? `\n${ai}` : ''}${origin ? `\nSitemap: ${origin}/sitemap.xml\n` : ''}`,
     {
       headers: { 'Content-Type': 'text/plain; charset=utf-8' },
     },

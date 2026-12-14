@@ -5,6 +5,9 @@
 Status: signed off 2026-12-13. Sources: 01 to 05 as of that date.
 
 > Changes: regenerated 2026-12-13 for the `examples/website/` change in 04 and 05, again for the route-file change in 03, 04 and 05, for config-driven keys stored as text (04, 05), and for the FR-INSTALL-01 check (03).
+> Changes: regenerated 2026-12-14 for SEO, structured data and AIO moving ahead of the remaining milestones as M2b, with FR-AIO-01 to FR-AIO-04 and the two-tab settings screen (03, 04, 05).
+> Changes: regenerated 2026-12-14 for the `structuredData` rename in 05 (no 06 text named the group).
+> Changes: regenerated 2026-12-14 for responsive style settings as M2c after M2b (FR-RESP-01 to FR-RESP-05 in 03, the decision in 04, field shapes in 05).
 > Changes: regenerated 2026-12-14 for the optional block thumbnail (FR-EDIT-09 in 03, `defineBlock` in 05), and for preview tokens bound to the minting user (05).
 
 ## 1. What we're building
@@ -126,9 +129,9 @@ payload-atelier/
 
 Full tables are in Stage 5. Conventions: adapter-default IDs treated as `string | number`, Payload timestamps, ISO 8601 UTC, hard delete unless the host enables Payload trash, no tenancy.
 
-- `atelier-pages` : `title` (localized), `pageType` (text key, indexed), `layout` (text key), `slug` (localized, unique per locale), `path` (localized, computed, indexed), `isHome` (one per site), `sections` (blocks, not localized; rows carry `id`, `blockType`, `hidden`, shared controls `background` and `padding`, block fields), `typeFields` (one group per page type), `seo` (localized group: `metaTitle`, `metaDescription`, `shareImage`, `canonical`, `noindex`, `excludeFromSitemap`), `schema` (`type` of 10, per-type `data`, localized `faq`, `breadcrumbs`), `_status`, `firstPublishedAt`, `lastPublishedAt`.
+- `atelier-pages` : `title` (localized), `pageType` (text key, indexed), `layout` (text key), `slug` (localized, unique per locale), `path` (localized, computed, indexed), `isHome` (one per site), `seo` (localized group: meta title and description, share image, canonical, noindex, sitemap exclusion, AI summary, AI opt-out), `sections` (blocks, not localized; rows carry `id`, `blockType`, `hidden`, shared controls `background` and `padding`, block fields), `typeFields` (one group per page type), `seo` (localized group: `metaTitle`, `metaDescription`, `shareImage`, `canonical`, `noindex`, `excludeFromSitemap`), `schema` (`type` of 10, per-type `data`, localized `faq`, `breadcrumbs`), `_status`, `firstPublishedAt`, `lastPublishedAt`.
 - `atelier-redirects` : `fromPath` (normalised, indexed), `locale`, `page` (relationship), unique on `(fromPath, locale)` by hook.
-- `atelier-site` : organisation name (localized), legal name, type (Organization or LocalBusiness subtype), url, logo, default share image, `sameAs`, email, telephone, address (localized), geo, opening hours, time zone, contact points, and optional legal identifiers.
+- `atelier-site` : organisation name (localized), legal name, type (Organization or LocalBusiness subtype), url, logo, default share image, `sameAs`, email, telephone, address (localized), geo, opening hours, time zone, contact points, optional legal identifiers, a localized description, and the AI crawler setting (`allow`, or `block` with a list of user agents).
 - `atelier-menus` : one array per declared location; items with localized `label`, `linkType` (`page` or `url`), `page`, localized `url`, `newTab`, `hidden`, nested `children` to the location's depth.
 - Bundled block fields (camelCase, keys matching Filament): hero, features, logoWall, testimonials, cta, faq, richText, image, gallery, collection, header, footer, contactForm, rawHtml. Field lists in Stage 5.
 
@@ -138,6 +141,7 @@ Full tables are in Stage 5. Conventions: adapter-default IDs treated as `string 
 - `defineBlock`, `definePageType`, `defineLayout` : typed definitions. `defaultBlocks` : the 14 bundled blocks.
 - `BlockProps<T>` : `{ data, id, locale, editing, children, shared }`.
 - `atelierPage(config)` (page and `generateMetadata`), `atelierSitemap(config)`, `atelierRobots(config)` : route modules from `/next`.
+- `atelierLlms(config)` (`/llms.txt`) and `atelierMarkdown(config)` (`/md/[[...path]]`) : optional AIO route modules from `/next`.
 - `resolvePage`, `RenderBlocks`, `AtelierTokens`, `AtelierJsonLd`, `buildGraph`, `getMenu`, `safeUrl` : from `/rsc`.
 - `POST /api/atelier/preview-link` : signed share link. Auth: `update`.
 - `POST /api/atelier/publish`, `POST /api/atelier/unpublish` : publish state. Auth: `access.publish`.
@@ -166,6 +170,8 @@ import config from '@payload-config'
 import { atelierSitemap } from '@binafold/payload-atelier/next'
 export const GET = atelierSitemap(config)
 // app/(frontend)/robots.txt/route.ts: the same with atelierRobots
+// optional, for AI search: app/(frontend)/llms.txt/route.ts with atelierLlms,
+// and app/(frontend)/md/[[...path]]/route.ts with atelierMarkdown
 ```
 
 ```css
@@ -176,7 +182,7 @@ export const GET = atelierSitemap(config)
 ## 7. Screens
 
 - Editor (custom view) : toolbar (back, title, status badge, save state, undo, redo, width switcher, locale switcher, preview link, revisions link, shortcuts, Publish); sidebar list mode (sortable rows labelled by `labelField`, hide toggle, row menu with move, duplicate, delete, add above, add below); sidebar settings mode (Payload form for the row, shared controls, back); block picker modal (grouped, searchable over 12); preview iframe at fixed widths. States: empty page, loading, save failed with retry, unknown block row, viewport under 1024 px, Tailwind styles missing.
-- Page settings (Payload native edit view) : tabs General, SEO, Structured data, page type fields; Edit page button, View live link. Sections hidden here.
+- Page settings (Payload native edit view) : two tabs, Content (title, slug, layout, home page, page type fields) and SEO & AIO (SEO fields, AI summary and opt-out, structured data); Edit page button, View live link. Sections hidden here.
 - Pages and page type lists (Payload native list) : filtered by `pageType` per nav link; create presets type and seeds starter sections.
 - Menus (custom view) : location tabs, two-level sortable tree, item drawer, locale switcher, explicit save, unsaved-changes prompt.
 - Site details (Payload native global) : tabs Identity, Contact, Address and hours, Legal.
@@ -185,7 +191,7 @@ export const GET = atelierSitemap(config)
 
 ## 8. Build plan (milestones)
 
-Effort is large: 91 Must requirements. Expect months, not weeks. Each milestone ends with passing tests and a commit.
+Effort is large: 94 Must requirements. Build order: M0, M1, M2, M2b, M2c, then M3 to M9. Expect months, not weeks. Each milestone ends with passing tests and a commit.
 
 ### M0: de-risk (do this first)
 
@@ -212,6 +218,22 @@ Throwaway spikes in `dev/`, not shipped code. Five questions, each answered with
 - Tasks: editor view and Edit page button; reducer and working copy; sidebar list and settings modes; block registry endpoint and picker; add above and below; dnd-kit sortable plus keyboard move; duplicate; hide; autosave queue with retry; preview iframe, preview token for the editor, preview script (refresh, click-to-select, styles check); width and locale switchers; status badge; small-viewport message.
 - Exit criteria: the POC checkboxes in section 9 pass, including the timed 1 s preview test.
 
+### M2b: SEO, structured data and AI search
+
+Pulled ahead of M3 at Safi's request on 2026-12-14.
+
+- Builds: FR-SEO-01, FR-SEO-02, FR-SEO-03, FR-SEO-04, FR-SEO-05, FR-SITE-01, FR-SITE-02, FR-SITE-03, FR-SCHEMA-01, FR-SCHEMA-02, FR-SCHEMA-03, FR-SCHEMA-04, FR-SCHEMA-05, FR-SCHEMA-06, FR-BLOCK-08, FR-AIO-01, FR-AIO-02, FR-AIO-03
+- Tasks: `atelier-site` global with tabs (moved from M4); two-tab page settings; SEO group with AI summary and opt-out; `generateMetadata` with hreflang and `x-default`; sitemap route with sources and dedupe, plus the XSL (FR-SITE-06, Should); robots route with AI crawler groups; port Filament's `Schema/Graph`, `StructuredData` and `PageTypes`; structured data fields per type; block `structuredData` with merge by `@id`; typed FAQ and breadcrumbs; `AtelierJsonLd` and `buildGraph`; `/llms.txt`; Markdown copies (FR-AIO-04, Should); the timed preview test against a production build in CI.
+- Exit criteria: head tags verified per locale; sitemap honours noindex per locale; Google Rich Results Test parses a service page and an FAQ page with no errors; llms.txt and robots.txt honour the AI settings.
+
+### M2c: responsive style settings
+
+Safi's request on 2026-12-14, built after SEO and AIO.
+
+- Builds: FR-RESP-01, FR-RESP-02, FR-RESP-03, FR-RESP-04, FR-RESP-05
+- Tasks: the `{ desktop, tablet, mobile }` shape for `padding` and `background`; `hideOn` on every section; the `responsive.breakpoints` option; a scoped `<style>` per section with media queries, on the public page and in the preview; `responsiveField` for block fields as `--atelier-{name}` custom properties; the device-aware field component that follows the width switcher, with the inherited value, an override mark and reset; the section list marks sections hidden on a device; bundled blocks' style fields move to `responsiveField` when the block library lands (M5).
+- Exit criteria: spacing differs at 1280, 820 and 390 px on the public page and in the preview; a mobile edit leaves desktop and tablet values alone; the public page still ships no plugin JavaScript.
+
 ### M3: editor complete and publishing
 
 - Builds: FR-EDIT-14, FR-EDIT-15, FR-EDIT-19, FR-PUB-04, FR-PUB-05, FR-PUB-06
@@ -220,8 +242,8 @@ Throwaway spikes in `dev/`, not shipped code. Five questions, each answered with
 
 ### M4: site details and menus
 
-- Builds: FR-SCHEMA-01, FR-MENU-01, FR-MENU-02, FR-MENU-03, FR-MENU-04, FR-MENU-05
-- Tasks: `atelier-site` global with tabs; `atelier-menus` global generated from declared locations; Menus view with a two-level sortable tree, where items nest and promote by drag or by buttons; `getMenu`; `safeUrl` ported from Filament's `Url.php` with its test table.
+- Builds: FR-MENU-01, FR-MENU-02, FR-MENU-03, FR-MENU-04, FR-MENU-05
+- Tasks: `atelier-menus` global generated from declared locations; Menus view with a two-level sortable tree, where items nest and promote by drag or by buttons; `getMenu`; `safeUrl` ported from Filament's `Url.php` with its test table.
 - Exit criteria: menu edits show on the public site on save; renaming a linked page's slug updates the menu link; hostile URLs rejected.
 
 ### M5: block library
@@ -236,17 +258,11 @@ Throwaway spikes in `dev/`, not shipped code. Five questions, each answered with
 - Tasks: `definePageType`; `pageType` select, conditional field groups, nav links to filtered lists (fallback: one custom list view per type); starter sections on create; prefixes and type index routes; allowed blocks per type; collection block with card components.
 - Exit criteria: a `service` type gets its sidebar entry, fields, starter sections, `/services/x` and `/services` index, and a collection block lists services as cards.
 
-### M7: SEO and redirects
+### M7: redirects
 
-- Builds: FR-SEO-01, FR-SEO-02, FR-SEO-03, FR-SEO-04, FR-SEO-05, FR-SITE-01, FR-SITE-02, FR-SITE-03, FR-SITE-04, FR-SITE-05
-- Tasks: SEO group and settings tabs; `generateMetadata` with hreflang and `x-default`; sitemap route with sources and dedupe, plus the XSL (FR-SITE-06, Should); robots route; redirects collection and hook; redirect lookup in `resolvePage`.
-- Exit criteria: head tags verified per locale; sitemap honours noindex per locale; two renames give single-hop 301s; unpublished target 404s.
-
-### M8: structured data
-
-- Builds: FR-SCHEMA-02, FR-SCHEMA-03, FR-SCHEMA-04, FR-SCHEMA-05, FR-SCHEMA-06, FR-BLOCK-08
-- Tasks: port Filament's `Schema/Graph`, `StructuredData` and `PageTypes` to TypeScript; structured data fields per type; block `structuredData` with merge by `@id`; typed FAQ and breadcrumbs winning over derived; `AtelierJsonLd` and `buildGraph` for host routes; escaping.
-- Exit criteria: Google Rich Results Test parses a service page and an FAQ page with no errors; two FAQ blocks produce one `FAQPage`.
+- Builds: FR-SITE-04, FR-SITE-05
+- Tasks: redirects collection and hook; redirect lookup in `resolvePage`. (The rest of the old M7 and all of M8 moved to M2b.)
+- Exit criteria: two renames give single-hop 301s; unpublished target 404s.
 
 ### M9: admin language, quality bars and release
 
@@ -309,7 +325,13 @@ POC proves the core idea: install and render, then edit with a live preview (M1 
 - [ ] **FR-RENDER-03** The plugin exports the pieces Karim needs to render outside the catch-all route: the page renderer, the head metadata generator, the tokens style tag and the JSON-LD component. Check: a custom route renders an Atelier page using only exported pieces.
 - [ ] **FR-RENDER-04** The plugin exports a function that looks up a published page by path and locale, for Karim's own code. Check: calling it with `/ar/services/x` returns that page's published data.
 
-### MVP (M3 to M9)
+### MVP (M2b to M9)
+
+- [ ] **FR-RESP-01** Style settings hold a value per device, cascading desktop to tablet to mobile, from the same fixed scales; spacing and background are responsive. Check: large spacing on desktop and small on mobile renders large at 1280 px and small at 390 px; a tablet value with no mobile value applies at 820 and 390 px.
+- [ ] **FR-RESP-02** Breakpoints come from options (default 1024 and 767 px) and render as CSS media queries scoped to each section, with no plugin JavaScript; the preview matches at each width. Check: the public HTML has no plugin script, and resizing across 1024 and 767 px switches the spacing.
+- [ ] **FR-RESP-03** Responsive fields follow the editor's width switcher, show the inherited value, mark values set on this device and can reset them. Check: on Mobile, changing spacing changes only the mobile value; reset brings back the inherited value in the preview.
+- [ ] **FR-RESP-04** A section can be hidden per device, separately from Hide; the preview dims it at that width. Check: hidden on mobile, it shows at 1280 and 820 px and is absent at 390 px; the section list marks it.
+- [ ] **FR-RESP-05** Block authors mark their own select fields responsive with one helper and read them as CSS custom properties; bundled blocks use it for their style fields. Check: a hero centred on desktop and left on mobile renders that way at 1280 and 390 px.
 
 - [ ] **FR-BLOCK-08** A block can contribute JSON-LD nodes built from its own fields (see FR-SCHEMA-04). Check: the bundled FAQ block adds an `FAQPage` node with no extra setup.
 - [ ] **FR-LIB-01** The plugin ships 14 ready blocks, exported as `defaultBlocks`: hero, features, logo wall, testimonials, CTA, FAQ, rich text, image, gallery, collection, header, footer, contact form, raw HTML. Keys and field names match Filament Atelier where Payload allows. Check: each block can be added, edited in both locales and published. Each renders responsive markup. Each is correct in RTL.
@@ -331,7 +353,7 @@ POC proves the core idea: install and render, then edit with a live preview (M1 
 - [ ] **FR-PUB-04** Every publish keeps a revision. Lina browses revisions, compares two, and restores one into the draft, from a revisions screen linked from the editor. Revisions are pruned to a configurable count (default 20 published versions). Check: restoring last week's revision puts its content in the draft, and the live page changes only after Publish.
 - [ ] **FR-PUB-05** A signed, expiring preview link shows the current draft to anyone holding it, without a login. Expiry defaults to 24 hours and is configurable. Check: the link works in a private window; it returns 404 after expiry or when tampered with.
 - [ ] **FR-PUB-06** Publish and unpublish respect `access.publish`, which defaults to the `update` rule. Check: with `access.publish` limited to admins, Lina's Publish button is disabled with a tooltip.
-- [ ] **FR-SEO-01** Each page has a settings screen with a title and, per locale: slug, meta title, meta description, social share image, canonical URL, a noindex toggle and an exclude-from-sitemap toggle. Plus the layout and structured data fields. Check: each field saves per locale and shows on that locale's public page.
+- [ ] **FR-SEO-01** Each page has a settings screen with two tabs. Content holds the title, slug, layout and page type fields. SEO & AIO holds, per locale: meta title, meta description, social share image, canonical URL, a noindex toggle, an exclude-from-sitemap toggle, the AI summary and the AI opt-out, plus the structured data fields. Check: each field saves per locale and shows on that locale's public page.
 - [ ] **FR-SEO-02** Every public page renders title, meta description, canonical, Open Graph and Twitter tags, and `hreflang` links to every published locale plus `x-default`. Check: the head of a bilingual page contains all of these, with absolute URLs.
 - [ ] **FR-SEO-03** Meta title falls back to the page title, and the share image to a site default from site details. Check: no meta title, so `<title>` uses the page title.
 - [ ] **FR-SEO-04** Noindex adds `robots: noindex` and removes the page from the sitemap, per locale. Check: noindex on Arabic only leaves English in the sitemap.
@@ -347,6 +369,9 @@ POC proves the core idea: install and render, then edit with a live preview (M1 
 - [ ] **FR-SCHEMA-04** Blocks can contribute nodes; nodes sharing an `@id` merge, so two FAQ blocks make one `FAQPage`. Check: a page with two FAQ blocks emits one `FAQPage` with all questions.
 - [ ] **FR-SCHEMA-05** FAQ entries and breadcrumbs can be typed per locale on page settings. Typed entries win over block-derived ones. Check: a question typed and also block-derived is listed once.
 - [ ] **FR-SCHEMA-06** Karim's own routes (a blog post page) can emit the same graph with their own nodes added, through an exported helper or component. Check: a blog route using the helper emits Organization and WebSite plus its Article node, with the publisher pointing at the shared Organization `@id`.
+- [ ] **FR-AIO-01** `/llms.txt` lists the site's published, indexable pages for AI tools: the site name and description, then per locale each page's title, absolute URL and AI summary. Check: a published page with a summary appears with its link and summary; a draft, a noindex page and an opted-out page don't.
+- [ ] **FR-AIO-02** Site details hold an AI crawler setting (allow all, or block chosen AI crawlers), which adds a `Disallow: /` group per blocked user agent to robots.txt; a page can opt out of AI use. Check: blocking GPTBot adds `User-agent: GPTBot` and `Disallow: /`; an opted-out page is missing from llms.txt.
+- [ ] **FR-AIO-03** Each page has a short AI summary per locale, used in llms.txt, as the WebPage description in the graph, and as the meta description when that's empty. Check: with no meta description, the meta description holds the summary and the WebPage node carries it.
 - [ ] **FR-MENU-01** Karim declares named menu locations (for example `main`, `footer`) in options, each with a maximum nesting depth (default 1 level of children). Check: both show on the Menus screen.
 - [ ] **FR-MENU-02** Lina edits each location's items from a Menus screen: add, edit, drag to reorder, nest one level, promote back out, hide without deleting, delete with confirmation. Check: each action shows on the public site straight away, because menus have no publish step and the public header reads the saved menu on every request.
 - [ ] **FR-MENU-03** A menu item links to an Atelier page (following its slug per locale) or to a custom URL, with a per-locale label and an open-in-new-tab option. Check: renaming a linked page's slug updates the menu link with no menu edit.
@@ -396,7 +421,8 @@ POC proves the core idea: install and render, then edit with a live preview (M1 
 Don't build these. Even the easy-looking ones.
 
 - Creating block types from the admin (v2 at the earliest).
-- Free styling: colour pickers, arbitrary spacing, layout grids (never).
+- Free styling: colour pickers, arbitrary spacing, layout grids (never). Per-device values pick from the same fixed scales.
+- Different text or images per device (never; responsive settings change style only).
 - Editing text directly on the canvas (not planned).
 - Block patterns and synced blocks, plus copy and paste between pages (v2).
 - Block transforms (not planned).

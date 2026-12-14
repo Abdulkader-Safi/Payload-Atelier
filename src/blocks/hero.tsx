@@ -1,5 +1,6 @@
 import type { BlockProps } from '../options.js'
 
+import { mdText } from '../lib/markdown.js'
 import { safeUrl, urlField } from '../lib/safe-url.js'
 import { defineBlock } from '../options.js'
 
@@ -86,5 +87,11 @@ export const hero = defineBlock<HeroData>({
   label: 'Hero',
   labelField: 'heading',
   supports: ['background', 'padding'],
+  toMarkdown: ({ data }) => {
+    const href = safeUrl(data.ctaUrl)
+    return [data.eyebrow && mdText(data.eyebrow), data.heading && `## ${mdText(data.heading)}`, data.subheading && mdText(data.subheading), data.ctaLabel && href && `[${mdText(data.ctaLabel)}](${href})`]
+      .filter(Boolean)
+      .join('\n\n')
+  },
   translated: ['eyebrow', 'heading', 'subheading', 'ctaLabel'],
 })

@@ -1,11 +1,11 @@
 ---
 id: "spec-responsive-2026-12-14"
-status: "todo"
+status: "done"
 priority: "high"
 assignee: "safi"
 dueDate: null
 created: "2026-12-14T07:05:15.000Z"
-modified: "2026-12-14T07:05:15.000Z"
+modified: "2026-12-14T08:19:17.000Z"
 labels: ["responsive"]
 order: 53
 ---
@@ -18,5 +18,11 @@ Safi's request on 2026-12-14, modelled on Elementor; Filament Atelier doesn't ha
 
 ## Acceptance
 
-- [ ] 03, 04 and 05 carry the requirements and decisions with dated Changes notes.
-- [ ] 06 is regenerated with this milestone after SEO and AIO, and the coverage check passes.
+- [x] 03, 04 and 05 carry the requirements and decisions with dated Changes notes.
+- [x] 06 is regenerated with this milestone after SEO and AIO, and the coverage check passes.
+
+## Done
+
+Done: 03 has FR-RESP-01 to FR-RESP-05 (cascade, breakpoints and CSS, the device-aware editor, hide on device, the block author helper) and two out-of-scope lines (free sizes, per-device content). 04 has the "Responsive style settings" decision: a `{ desktop, tablet, mobile }` group in the row, one scoped `<style>` per section with media queries, custom properties for block fields, with Tailwind classes, container queries and separate fields considered and dropped. 05 has `hideOn`, the responsive shared controls, `responsive.breakpoints` and `responsiveField`. 06 has M2c after M2b, five new checkboxes, and 94 Must requirements; the coverage check passes.
+
+Change from this card's first plan: breakpoints come from a `responsive.breakpoints` option (default 1024 and 767, as in Elementor) instead of the preview widths, so a 1024 px laptop is not styled as a tablet. The default preview widths fall one in each band.

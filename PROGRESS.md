@@ -9,7 +9,8 @@ Build status against `docs/spec/06-build-spec.md`. Cards live in `docs/PayloadAt
 | M0: de-risk | done, all five spikes passed with no fallback |
 | M1 | done 2026-12-13, PR #4. FR-LAYOUT-02, FR-TOKEN-02 and FR-BLOCK-06 closed in M2 once the preview existed (`dev/e2e/preview.e2e.spec.ts`) |
 | M2 | done 2026-12-14, PR #5 |
-| SEO and AIO | next, pulled ahead of M3 at Safi's request on 2026-12-14 (board folder `m2b-seo-aio/`); its spec change comes first |
+| M2b: SEO, structured data and AIO | done 2026-12-14, PR #6. CI green on all three adapters; example site builds and passes its e2e tests. Still open from its exit criteria: Google's Rich Results Test on a service page and an FAQ page, which needs a public URL |
+| M2c: responsive style settings | next; spec change done (FR-RESP-01 to FR-RESP-05) |
 | M3 to M9 | not started |
 
 ## Deviations from the spec
@@ -29,7 +30,15 @@ Build status against `docs/spec/06-build-spec.md`. Cards live in `docs/PayloadAt
 - 2026-12-14: the preview response doesn't send `X-Robots-Tag` or `Cache-Control: private, no-store`: a Next page can't set response headers. It sets `robots: noindex, nofollow` in its metadata instead, and `connection()` already keeps it out of any cache.
 - 2026-12-14: the toolbar's Preview and View live links arrived in M2 at Safi's request (planned with FR-PUB-05 in M3). Preview opens the draft with the editor's token; the signed share link and its endpoint are still M3.
 - 2026-12-14: the dev app now has Tailwind 4 (`dev/postcss.config.mjs`, `dev/app/(frontend)/globals.css`) like a host site, so the preview and the styles check run against real CSS.
-- 2026-12-14: the timed preview test allows 1.5 s on CI and 1 s locally. GitHub's runners measured 850 to 916 ms per warm edit on Postgres and MongoDB, too close to 1 s to pass reliably; NFR-01 is checked on the named hardware.
+- 2026-12-14: the timed preview test runs in its own CI job against a production build (`next build` + `next start`), ten runs at 1 s: 795 to 801 ms per edit on GitHub's runners. The dev-mode CI jobs skip the 1 s assertion, since `next dev` compiles on first use (up to 1.5 s measured there).
+- 2026-12-14: FR-SEO-05's URL preview is a help text with the address pattern beside Payload's slug field, not a live preview.
+- 2026-12-14: the plugin adds its upload fields (share image, site logo and default image) only when the media collection exists, so a site without one still starts.
+- 2026-12-14: absolute URLs (canonical, hreflang, Open Graph, sitemap, robots) come only from `serverURL` or `NEXT_PUBLIC_SERVER_URL` in production. A security review found the request-host fallback open to Host header injection and cache poisoning; the request host is now used in development only, and production without a configured origin leaves those tags out and logs a warning.
+- 2026-12-14: FR-BLOCK-08 is proven with a dev-only FAQ block until the M5 block library ships the bundled one. The JSON-LD check is structural; Google's Rich Results Test runs on the example site before release.
+- 2026-12-14: breadcrumbs offer a "None" mode beside auto and custom, as in Filament.
+- 2026-12-14: the page's structured data group is `structuredData`, not `schema` as 05 first said. On MongoDB `schema` is a Mongoose document property and pages failed to save; the selects in it carry short Postgres enum names. An existing local SQLite database asks about the column rename on the next `pnpm dev`, so answer it in a terminal or start from a fresh database.
+- 2026-12-14: SEO tests read head tags as a crawler (Bingbot). Next 16 streams metadata into the body for browsers when `generateMetadata` is slow, and keeps it in `<head>` for crawlers that need it; CI on MongoDB hit the streamed case.
+- 2026-12-14: the sitemap stylesheet is served by the sitemap route at `/sitemap.xml?xsl`, not `/sitemap.xsl`, so the install stays at three route files.
 
 ## M0 spike results
 

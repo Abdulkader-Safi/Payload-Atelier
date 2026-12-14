@@ -29,7 +29,9 @@ export const safeUrl = (input: unknown): null | string => {
 export const urlField = (field: Omit<TextField, 'hasMany' | 'type'>): TextField =>
   ({
     ...field,
+    // lets the Markdown fallback skip addresses (FR-AIO-04)
     type: 'text',
+    custom: { ...field.custom, atelierUrl: true },
     validate: (value: unknown) =>
       value == null || value === '' || safeUrl(value) !== null ? true : 'Use a web address (https://...), a path (/about), #anchor, mailto: or tel:',
   }) as TextField
