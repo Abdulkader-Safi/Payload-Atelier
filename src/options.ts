@@ -130,6 +130,8 @@ export type AtelierOptions = {
     widths?: number[]
   }
   rawHtml?: { access?: FieldAccess; enabled?: boolean }
+  /** Widest viewport, in pixels, that gets the tablet and the mobile values (FR-RESP-02). Default 1024 and 767. */
+  responsive?: { breakpoints?: { mobile?: number; tablet?: number } }
   revisions?: { keep?: number }
   sitemap?: { sources?: SitemapSource[] }
   /** Override single tokens; the rest keep their defaults. */
@@ -138,6 +140,7 @@ export type AtelierOptions = {
 
 export type ResolvedOptions = {
   blocks: BlockDefinition[]
+  breakpoints: { mobile: number; tablet: number }
   collectionSlug: CollectionSlug
   defaultLayout: string
   enabled: boolean
@@ -159,8 +162,13 @@ export const resolveOptions = (options: AtelierOptions): ResolvedOptions => {
   if (options.defaultLayout && !layouts[options.defaultLayout]) {
     throw new Error(`[atelier] defaultLayout "${options.defaultLayout}" is not one of: ${Object.keys(layouts).join(', ')}`)
   }
+  const breakpoints = { mobile: options.responsive?.breakpoints?.mobile ?? 767, tablet: options.responsive?.breakpoints?.tablet ?? 1024 }
+  if (!(breakpoints.mobile < breakpoints.tablet)) {
+    throw new Error(`[atelier] responsive.breakpoints.mobile (${breakpoints.mobile}) must be smaller than tablet (${breakpoints.tablet})`)
+  }
   return {
     blocks: options.blocks ?? [],
+    breakpoints,
     // A plain string in this package, a union of the host's slugs once it generates types.
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
     collectionSlug: (options.collectionSlug ?? 'atelier-pages') as CollectionSlug,

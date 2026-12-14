@@ -80,6 +80,7 @@ export async function AtelierEditorView({ initPageResult, params }: AdminViewSer
     <EditorClient
       backHref={`${config.routes.admin}/collections/${collection}/${id}`}
       blocks={blocks}
+      breakpoints={atelier.breakpoints}
       collectionSlug={collection}
       docId={id}
       docPermissions={permissions.collections?.[collection]}

@@ -48,14 +48,18 @@ describe('toPayloadBlock', () => {
 
   it('adds hidden plus the supported shared controls (FR-BLOCK-05)', () => {
     expect(fields.hidden).toMatchObject({ type: 'checkbox', defaultValue: false })
-    expect(fields.background).toMatchObject({ type: 'text', custom: { atelierToken: true } })
-    const background = fields.background as { custom: { atelierOptions: { value: string }[] }; hooks: { beforeChange: ((a: { value: unknown }) => unknown)[] }; type: string }
+    // each shared control holds a value per device (FR-RESP-01)
+    expect(fields.background).toMatchObject({ type: 'group', custom: { atelierResponsive: true } })
+    const devices = (f: unknown) => byName((f as { fields: Field[] }).fields)
+    expect(Object.keys(devices(fields.background))).toEqual(['desktop', 'tablet', 'mobile'])
+    const background = devices(fields.background).desktop as { custom: { atelierOptions: { value: string }[]; atelierToken: boolean }; hooks: { beforeChange: ((a: { value: unknown }) => unknown)[] }; type: string }
     // text, not select: a Postgres enum would block removing a token later
     expect(background.type).toBe('text')
+    expect(background.custom.atelierToken).toBe(true)
     expect(background.custom.atelierOptions.map((o) => o.value)).toContain('color.primary')
     expect(background.hooks.beforeChange[0]({ value: 'color.primary' })).toBe('color.primary')
     expect(background.hooks.beforeChange[0]({ value: 'color.removed' })).toBeNull()
-    expect(fields.padding).toMatchObject({ type: 'select' })
+    expect(devices(fields.padding).mobile).toMatchObject({ type: 'select' })
   })
 
   it('adds no shared controls when the block declares none', () => {

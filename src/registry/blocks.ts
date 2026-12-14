@@ -2,6 +2,7 @@ import type { Block, Field } from 'payload'
 
 import type { BlockDefinition, Tokens } from '../options.js'
 
+import { DEVICE_OPTIONS, responsiveField } from '../lib/responsive.js'
 import { tokenField } from '../lib/tokens.js'
 
 /** Row fields the plugin owns. A block declaring one of these is a config error. */
@@ -35,16 +36,19 @@ const mapTopLevel = (fields: Field[], fn: (field: Field) => Field): Field[] =>
 
 const sharedFields = (supports: BlockDefinition['supports'], tokens: Tokens): Field[] => {
   const fields: Field[] = []
+  // both shared controls take a value per device (FR-RESP-01)
   if (supports?.includes('background')) {
-    fields.push(tokenField(tokens, 'color', { name: 'background', label: 'Background' }))
+    fields.push(responsiveField(tokenField(tokens, 'color', { name: 'background', label: 'Background' }) as { name: string } & Field))
   }
   if (supports?.includes('padding')) {
-    fields.push({
-      name: 'padding',
-      type: 'select',
-      label: 'Vertical spacing',
-      options: Object.keys(PADDING).map((value) => ({ label: value[0].toUpperCase() + value.slice(1), value })),
-    })
+    fields.push(
+      responsiveField({
+        name: 'padding',
+        type: 'select',
+        label: 'Vertical spacing',
+        options: Object.keys(PADDING).map((value) => ({ label: value[0].toUpperCase() + value.slice(1), value })),
+      }),
+    )
   }
   return fields.length ? [{ type: 'collapsible', admin: { initCollapsed: true }, fields, label: 'Section style' }] : []
 }
@@ -103,7 +107,13 @@ export const toPayloadBlock = (block: BlockDefinition, tokens: Tokens, mediaColl
         },
       },
     },
-    fields: [{ name: 'hidden', type: 'checkbox', defaultValue: false, label: 'Hidden' }, ...sharedFields(block.supports, tokens), ...fields],
+    fields: [
+      { name: 'hidden', type: 'checkbox', defaultValue: false, label: 'Hidden' },
+      // per device, beside Hide which removes the section everywhere (FR-RESP-04)
+      { name: 'hideOn', type: 'select', hasMany: true, label: 'Hide on', options: [...DEVICE_OPTIONS] },
+      ...sharedFields(block.supports, tokens),
+      ...fields,
+    ],
     labels: { plural: block.label, singular: block.label },
   }
 }

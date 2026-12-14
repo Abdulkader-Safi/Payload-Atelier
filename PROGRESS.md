@@ -10,8 +10,9 @@ Build status against `docs/spec/06-build-spec.md`. Cards live in `docs/PayloadAt
 | M1 | done 2026-12-13, PR #4. FR-LAYOUT-02, FR-TOKEN-02 and FR-BLOCK-06 closed in M2 once the preview existed (`dev/e2e/preview.e2e.spec.ts`) |
 | M2 | done 2026-12-14, PR #5 |
 | M2b: SEO, structured data and AIO | done 2026-12-14, PR #6. CI green on all three adapters; example site builds and passes its e2e tests. Still open from its exit criteria: Google's Rich Results Test on a service page and an FAQ page, which needs a public URL |
-| M2c: responsive style settings | next; spec change done (FR-RESP-01 to FR-RESP-05) |
-| M3 to M9 | not started |
+| M2c: responsive style settings | done 2026-12-14, PR #7 (FR-RESP-01 to FR-RESP-04; FR-RESP-05's bundled-block part moves to M5 with the block library) |
+| M3: editor safety and publishing | next |
+| M4 to M9 | not started |
 
 ## Deviations from the spec
 
@@ -38,6 +39,8 @@ Build status against `docs/spec/06-build-spec.md`. Cards live in `docs/PayloadAt
 - 2026-12-14: breadcrumbs offer a "None" mode beside auto and custom, as in Filament.
 - 2026-12-14: the page's structured data group is `structuredData`, not `schema` as 05 first said. On MongoDB `schema` is a Mongoose document property and pages failed to save; the selects in it carry short Postgres enum names. An existing local SQLite database asks about the column rename on the next `pnpm dev`, so answer it in a terminal or start from a fresh database.
 - 2026-12-14: SEO tests read head tags as a crawler (Bingbot). Next 16 streams metadata into the body for browsers when `generateMetadata` is slow, and keeps it in `<head>` for crawlers that need it; CI on MongoDB hit the streamed case.
+- 2026-12-14: responsive fields show a text badge (Desktop, Tablet, Mobile) for the device being edited, not an icon. Hiding per device uses exact width ranges and doesn't cascade the way style values do: hiding on tablet leaves the section visible on phones.
+- 2026-12-14: the "Bundled blocks use responsive settings" card waits for M5; today's bundled hero and rich text have no style fields beyond the shared padding and background, which are already responsive.
 - 2026-12-14: the sitemap stylesheet is served by the sitemap route at `/sitemap.xml?xsl`, not `/sitemap.xsl`, so the install stays at three route files.
 
 ## M0 spike results

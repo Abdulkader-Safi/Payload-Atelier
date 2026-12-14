@@ -25,6 +25,8 @@ const focusRow = (list: HTMLOListElement | null, id: string) =>
 const SortableRow = ({ block, dispatch, index, last, listRef, onAdd, row }: { block?: BlockMeta; index: number; last: boolean; row: Row } & Omit<Props, 'bySlug' | 'rows'>) => {
   const { attributes, isDragging, listeners, setActivatorNodeRef, setNodeRef, transform, transition } = useSortable({ id: row.id })
   const label = rowLabel(row, block)
+  // marks sections hidden on some devices (FR-RESP-04)
+  const hideOn = Array.isArray(row.hideOn) ? (row.hideOn as string[]) : []
   const act = (el: HTMLElement, action: EditorAction, focus = row.id) => {
     closeMenu(el)
     dispatch(action)
@@ -51,7 +53,13 @@ const SortableRow = ({ block, dispatch, index, last, listRef, onAdd, row }: { bl
         <BlockIcon name={block?.icon} />
         <span className="atelier-row__text">
           <span className="atelier-row__label">{label}</span>
-          {row.hidden ? <span className="atelier-muted">Hidden</span> : block && block.label !== label ? <span className="atelier-muted">{block.label}</span> : null}
+          {row.hidden ? (
+            <span className="atelier-muted">Hidden</span>
+          ) : hideOn.length ? (
+            <span className="atelier-muted">Hidden on {hideOn.join(' and ')}</span>
+          ) : block && block.label !== label ? (
+            <span className="atelier-muted">{block.label}</span>
+          ) : null}
         </span>
       </button>
       <details className="atelier-menu">

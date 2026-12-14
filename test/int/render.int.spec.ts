@@ -6,7 +6,10 @@ import { prerender } from 'react-dom/static'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 
 import config from '../../dev/payload.config.js'
-import { RenderBlocks } from '../../src/rsc/RenderBlocks.js'
+import { responsiveField } from '../../src/lib/responsive.js'
+import { defaultTokens } from '../../src/lib/tokens.js'
+import { defineBlock } from '../../src/options.js'
+import { RenderBlocks, sharedProps } from '../../src/rsc/RenderBlocks.js'
 import { resolvePage } from '../../src/rsc/resolvePage.js'
 
 let payload: Payload
@@ -76,6 +79,17 @@ describe('RenderBlocks', () => {
     expect(out).toContain('data-atelier-block="a"')
     expect(out).toContain('background-color:var(--atelier-color-primary)')
     expect(out).toContain('padding-block:var(--atelier-space-section)')
+  })
+
+  test("writes per-device values as scoped media queries, and a block's responsive fields as custom properties (FR-RESP-02, FR-RESP-05)", () => {
+    const block = defineBlock({ slug: 'r', component: () => null, fields: [responsiveField({ name: 'align', type: 'select', options: ['left', 'center'] })], label: 'R', supports: ['padding'] })
+    const { css, shared } = sharedProps(block, { id: 'b1', align: { desktop: 'center', mobile: 'left' }, blockType: 'r', padding: { desktop: 'loose', tablet: 'tight' } }, defaultTokens, 'b1', { mobile: 767, tablet: 1024 })
+    expect(shared).toEqual({ 'data-atelier-block': 'b1' })
+    expect(css).toBe(
+      '[data-atelier-block="b1"]{padding-block:var(--atelier-space-section);--atelier-align:center}' +
+        '@media (max-width:1024px){[data-atelier-block="b1"]{padding-block:calc(var(--atelier-space-section) / 3)}}' +
+        '@media (max-width:767px){[data-atelier-block="b1"]{--atelier-align:left}}',
+    )
   })
 
   test('skips hidden rows publicly and keeps them in the editor', async () => {
