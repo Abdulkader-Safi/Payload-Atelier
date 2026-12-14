@@ -2,6 +2,7 @@ import type { Config, SanitizedConfig } from 'payload'
 
 import { pagesCollection } from './collections/pages.js'
 import { publishEndpoints } from './endpoints/publish.js'
+import { siteGlobal } from './globals/site.js'
 import { type AtelierOptions, type ResolvedOptions, resolveOptions } from './options.js'
 
 export { defaultBlocks } from './blocks/index.js'
@@ -47,5 +48,6 @@ export const atelier =
       collections: [...(config.collections ?? []), pagesCollection(resolved)],
       custom: { ...config.custom, atelier: resolved },
       endpoints: [...(config.endpoints ?? []), ...(resolved.enabled ? publishEndpoints(resolved) : [])],
+      globals: [...(config.globals ?? []), siteGlobal(resolved)],
     }
   }

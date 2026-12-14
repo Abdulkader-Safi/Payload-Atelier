@@ -91,8 +91,12 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('en' | 'ar') | ('en' | 'ar')[];
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    'atelier-site': AtelierSite;
+  };
+  globalsSelect: {
+    'atelier-site': AtelierSiteSelect<false> | AtelierSiteSelect<true>;
+  };
   locale: 'en' | 'ar';
   widgets: {
     collections: CollectionsWidget;
@@ -631,6 +635,177 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "atelier-site".
+ */
+export interface AtelierSite {
+  id: number;
+  name: string;
+  /**
+   * One or two sentences on what the organisation does. Used by search and AI tools.
+   */
+  description?: string | null;
+  /**
+   * Only if it differs from the trading name.
+   */
+  legalName?: string | null;
+  /**
+   * A local business type unlocks the address and hours, and is what puts a client on the map.
+   */
+  type?:
+    | (
+        | 'Organization'
+        | 'LocalBusiness'
+        | 'ProfessionalService'
+        | 'Store'
+        | 'Restaurant'
+        | 'MedicalBusiness'
+        | 'RealEstateAgent'
+        | 'AutoRepair'
+        | 'HomeAndConstructionBusiness'
+        | 'EducationalOrganization'
+      )
+    | null;
+  /**
+   * The site's home address. Empty means the server URL.
+   */
+  url?: string | null;
+  /**
+   * Square or wide, at least 112 px tall. Shown as the organisation logo in search results.
+   */
+  logo?: (number | null) | Media;
+  /**
+   * Used when a page has no share image of its own.
+   */
+  defaultShareImage?: (number | null) | Media;
+  /**
+   * Social profiles and other pages about the organisation.
+   */
+  sameAs?:
+    | {
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  telephone?: string | null;
+  email?: string | null;
+  contactPoints?:
+    | {
+        type: 'customer support' | 'sales' | 'billing support' | 'technical support' | 'reservations';
+        telephone?: string | null;
+        email?: string | null;
+        /**
+         * Comma separated, e.g. Arabic, English.
+         */
+        languages?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  address?: {
+    street?: string | null;
+    locality?: string | null;
+    region?: string | null;
+    postalCode?: string | null;
+    /**
+     * Two letters, e.g. AE, SA, LB.
+     */
+    country?: string | null;
+  };
+  geo?: {
+    latitude?: number | null;
+    longitude?: number | null;
+  };
+  /**
+   * Free text, e.g. $$ or 500 to 5000 AED.
+   */
+  priceRange?: string | null;
+  /**
+   * Comma separated, e.g. Dubai, Abu Dhabi.
+   */
+  areaServed?: string | null;
+  openingHours?:
+    | {
+        days: ('Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday' | 'Sunday')[];
+        opens: string;
+        closes: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * An IANA time zone, e.g. Asia/Dubai.
+   */
+  timeZone?: string | null;
+  foundingDate?: string | null;
+  employees?: number | null;
+  vatId?: string | null;
+  taxId?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "atelier-site_select".
+ */
+export interface AtelierSiteSelect<T extends boolean = true> {
+  name?: T;
+  description?: T;
+  legalName?: T;
+  type?: T;
+  url?: T;
+  logo?: T;
+  defaultShareImage?: T;
+  sameAs?:
+    | T
+    | {
+        url?: T;
+        id?: T;
+      };
+  telephone?: T;
+  email?: T;
+  contactPoints?:
+    | T
+    | {
+        type?: T;
+        telephone?: T;
+        email?: T;
+        languages?: T;
+        id?: T;
+      };
+  address?:
+    | T
+    | {
+        street?: T;
+        locality?: T;
+        region?: T;
+        postalCode?: T;
+        country?: T;
+      };
+  geo?:
+    | T
+    | {
+        latitude?: T;
+        longitude?: T;
+      };
+  priceRange?: T;
+  areaServed?: T;
+  openingHours?:
+    | T
+    | {
+        days?: T;
+        opens?: T;
+        closes?: T;
+        id?: T;
+      };
+  timeZone?: T;
+  foundingDate?: T;
+  employees?: T;
+  vatId?: T;
+  taxId?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
