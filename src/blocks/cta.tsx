@@ -1,6 +1,6 @@
 import type { BlockProps } from '../options.js'
 
-import { mdText } from '../lib/markdown.js'
+import { mdText, mdUrl } from '../lib/markdown.js'
 import { safeUrl, urlField } from '../lib/safe-url.js'
 import { defineBlock } from '../options.js'
 import { H2 } from './media.js'
@@ -42,7 +42,7 @@ export const cta = defineBlock<CtaData>({
   supports: ['padding'],
   toMarkdown: ({ data }) => {
     const href = safeUrl(data.ctaUrl)
-    return [data.heading && `## ${mdText(data.heading)}`, data.body && mdText(data.body), data.ctaLabel && href && `[${mdText(data.ctaLabel)}](${href})`].filter(Boolean).join('\n\n')
+    return [data.heading && `## ${mdText(data.heading)}`, data.body && mdText(data.body), data.ctaLabel && href && `[${mdText(data.ctaLabel)}](${mdUrl(href)})`].filter(Boolean).join('\n\n')
   },
   translated: ['heading', 'body', 'ctaLabel'],
 })

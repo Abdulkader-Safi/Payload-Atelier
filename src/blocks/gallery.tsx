@@ -1,6 +1,6 @@
 import type { BlockProps } from '../options.js'
 
-import { mdText } from '../lib/markdown.js'
+import { mdText, mdUrl } from '../lib/markdown.js'
 import { defineBlock } from '../options.js'
 import { altField, columnClasses, columnsField, H2, media, mediaField, type MediaValue } from './media.js'
 
@@ -38,7 +38,7 @@ export const gallery = defineBlock<GalleryData>({
   labelField: 'heading',
   supports: ['background', 'padding'],
   toMarkdown: ({ data }) =>
-    [data.heading && `## ${mdText(data.heading)}`, ...(data.images ?? []).map((i) => media(i.image)).map((img, n) => img && `![${mdText(data.images![n].alt)}](${img.src})`)]
+    [data.heading && `## ${mdText(data.heading)}`, ...(data.images ?? []).map((i) => media(i.image)).map((img, n) => img && `![${mdText(data.images![n].alt)}](${mdUrl(img.src)})`)]
       .filter(Boolean)
       .join('\n\n'),
   // the images and their alt text are per locale: a screenshot can differ by language

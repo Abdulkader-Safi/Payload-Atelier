@@ -1,6 +1,6 @@
 import type { BlockProps } from '../options.js'
 
-import { mdText } from '../lib/markdown.js'
+import { mdText, mdUrl } from '../lib/markdown.js'
 import { defineBlock } from '../options.js'
 import { altField, media, mediaField, type MediaValue } from './media.js'
 
@@ -49,7 +49,7 @@ export const image = defineBlock<ImageData>({
   supports: ['background', 'padding'],
   toMarkdown: ({ data }) => {
     const img = media(data.image)
-    return [img && `![${mdText(data.alt)}](${img.src})`, data.caption && `*${mdText(data.caption)}*`].filter(Boolean).join('\n\n')
+    return [img && `![${mdText(data.alt)}](${mdUrl(img.src)})`, data.caption && `*${mdText(data.caption)}*`].filter(Boolean).join('\n\n')
   },
   translated: ['alt', 'caption'],
 })

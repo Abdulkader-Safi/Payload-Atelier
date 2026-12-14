@@ -5,7 +5,7 @@ import { getPayload } from 'payload'
 
 import { SITE_SLUG } from '../globals/site.js'
 import { getAtelier } from '../index.js'
-import { fallbackMarkdown, mdText } from '../lib/markdown.js'
+import { fallbackMarkdown, mdText, mdUrl } from '../lib/markdown.js'
 import { resolveTokens } from '../rsc/RenderBlocks.js'
 import { localizedPath, resolvePage } from '../rsc/resolvePage.js'
 import { siteOrigin } from './metadata.js'
@@ -77,7 +77,7 @@ export const atelierLlms = (config: Config) => async (request: Request) => {
     for (const p of pages) {
       const url = `${origin}${encodeURI(localizedPath(p.path!, code, defaultLocale))}`
       const summary = line(p.seo?.aiSummary || p.seo?.metaDescription)
-      out.push(`- [${line(p.title) || p.path}](${url})${summary ? `: ${summary}` : ''}`)
+      out.push(`- [${line(p.title) || line(p.path)}](${mdUrl(url)})${summary ? `: ${summary}` : ''}`)
     }
     out.push('')
   }
