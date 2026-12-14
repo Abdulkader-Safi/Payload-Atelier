@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { editorReducer, initialState, newRow, type Row, rowLabel } from './editorState.js'
+import { type EditorAction, editorReducer, HISTORY_LIMIT, initialState, newRow, type Row, rowLabel } from './editorState.js'
 
 const ids = (rows: Row[]) => rows.map((r) => r.id)
 
@@ -80,5 +80,64 @@ describe('move, duplicate and hide (FR-EDIT-11 to FR-EDIT-13)', () => {
     const once = editorReducer(initialState(rows), { id: 'a', type: 'toggleHidden' })
     expect(once.sections[0].hidden).toBe(true)
     expect(editorReducer(once, { id: 'a', type: 'toggleHidden' }).sections[0].hidden).toBe(false)
+  })
+})
+
+describe('delete, undo and redo (FR-EDIT-14, FR-EDIT-15)', () => {
+  const three: Row[] = [...rows, { id: 'c', blockType: 'hero' }]
+  const run = (actions: EditorAction[], from = initialState(three)) => actions.reduce(editorReducer, from)
+
+  it('deletes a row, closes its settings, and undo puts it back in place', () => {
+    const deleted = run([{ id: 'b', type: 'select' }, { id: 'b', type: 'delete' }])
+    expect(ids(deleted.sections)).toEqual(['a', 'c'])
+    expect(deleted.selectedId).toBeNull()
+    expect(ids(editorReducer(deleted, { type: 'undo' }).sections)).toEqual(['a', 'b', 'c'])
+  })
+
+  it('undoes ten mixed changes back to the opening state and redoes them', () => {
+    const start = initialState(three)
+    const changes: EditorAction[] = [
+      { id: 'a', type: 'move', to: 2 },
+      { id: 'b', type: 'toggleHidden' },
+      { id: 'c', type: 'duplicate' },
+      { type: 'updateRow', at: 0, row: { id: 'b', blockType: 'hero', heading: 'One' } },
+      { type: 'updateRow', at: 1000, row: { id: 'c', blockType: 'hero', heading: 'Two' } },
+      { type: 'insert', at: 2, row: { id: 'n', blockType: 'hero' } },
+      { id: 'a', type: 'delete' },
+      { id: 'b', type: 'move', to: 3 },
+      { id: 'c', type: 'toggleHidden' },
+      { id: 'n', type: 'duplicate' },
+    ]
+    const end = run(changes, start)
+    expect(end.past).toHaveLength(10)
+    const undone = run(Array<EditorAction>(10).fill({ type: 'undo' }), end)
+    expect(undone.sections).toEqual(start.sections)
+    expect(editorReducer(undone, { type: 'undo' })).toBe(undone)
+    expect(run(Array<EditorAction>(10).fill({ type: 'redo' }), undone).sections).toEqual(end.sections)
+  })
+
+  it('merges typing in one row into one step, and a new change clears redo', () => {
+    const typed = run([
+      { type: 'updateRow', at: 0, row: { id: 'a', blockType: 'hero', heading: 'H' } },
+      { type: 'updateRow', at: 300, row: { id: 'a', blockType: 'hero', heading: 'He' } },
+      { type: 'updateRow', at: 600, row: { id: 'a', blockType: 'hero', heading: 'Hey' } },
+      { type: 'updateRow', at: 1200, row: { id: 'a', blockType: 'hero', heading: 'Hey!' } },
+    ])
+    expect(typed.past).toHaveLength(2)
+    const back = editorReducer(typed, { type: 'undo' })
+    expect(back.sections[0].heading).toBe('Hey')
+    expect(back.version).toBe(1)
+    expect(editorReducer(back, { id: 'a', type: 'toggleHidden' }).future).toEqual([])
+  })
+
+  it('keeps at most 100 steps', () => {
+    const many = run(Array.from({ length: 120 }, () => ({ id: 'a', type: 'toggleHidden' }) as EditorAction))
+    expect(many.past).toHaveLength(HISTORY_LIMIT)
+  })
+
+  it('closes the settings when undo removes the open row', () => {
+    const added = run([{ type: 'insert', at: 0, row: { id: 'n', blockType: 'hero' } }])
+    expect(added.selectedId).toBe('n')
+    expect(editorReducer(added, { type: 'undo' }).selectedId).toBeNull()
   })
 })

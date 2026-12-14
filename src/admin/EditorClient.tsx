@@ -43,7 +43,7 @@ export const EditorClient = ({ backHref, blocks, breakpoints, collectionSlug, do
   const bySlug = new Map(blocks.map((b) => [b.slug, b]))
   const list = useRef<HTMLOListElement>(null)
   const selected = state.sections.find((row) => row.id === state.selectedId)
-  const onRowChange = useCallback((row: Row) => dispatch({ type: 'updateRow', row }), [])
+  const onRowChange = useCallback((row: Row) => dispatch({ type: 'updateRow', at: Date.now(), row }), [])
 
   const { config } = useConfig()
   const api = `${config.serverURL}${config.routes.api}`
@@ -98,12 +98,15 @@ export const EditorClient = ({ backHref, blocks, breakpoints, collectionSlug, do
     })
   }, [api, collectionSlug, docId, locale])
 
-  // Every change to the working copy autosaves the draft; the copy the page loaded with doesn't.
+  // Every change to the working copy autosaves the draft, including an undo back to the copy
+  // the page loaded with; loading itself doesn't.
+  const scheduled = useRef(sections)
   useEffect(() => {
-    if (state.sections !== sections) {
+    if (state.sections !== scheduled.current) {
+      scheduled.current = state.sections
       saver.schedule(state.sections)
     }
-  }, [saver, sections, state.sections])
+  }, [saver, state.sections])
 
   // Messages from the preview, accepted only from its own window and origin (FR-EDIT-08).
   useEffect(() => {
@@ -123,6 +126,27 @@ export const EditorClient = ({ backHref, blocks, breakpoints, collectionSlug, do
     window.addEventListener('message', onMessage)
     return () => window.removeEventListener('message', onMessage)
   }, [])
+
+  // Keyboard shortcuts (FR-EDIT-19). In a text field, Ctrl/Cmd+Z stays the field's own undo.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null
+      const typing = !!target?.closest('input, textarea, select, [contenteditable="true"], [role="combobox"]')
+      const mod = e.metaKey || e.ctrlKey
+      const key = e.key.toLowerCase()
+      if (mod && key === 's') {
+        e.preventDefault()
+        void saver.flush()
+      } else if (mod && !typing && (key === 'z' || key === 'y')) {
+        e.preventDefault()
+        dispatch({ type: key === 'y' || e.shiftKey ? 'redo' : 'undo' })
+      } else if (key === 'escape' && !typing && !e.defaultPrevented && !document.querySelector('dialog[open]')) {
+        dispatch({ type: 'back' })
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [saver])
 
   // Leaving with an unsaved change asks first.
   useEffect(() => {
@@ -166,12 +190,16 @@ export const EditorClient = ({ backHref, blocks, breakpoints, collectionSlug, do
       toolbar={
         <Toolbar
           breakpoints={breakpoints}
+          canRedo={state.future.length > 0}
+          canUndo={state.past.length > 0}
           liveUrl={liveUrl}
           locale={locale}
           locales={locales}
           onLocale={(code) => void chooseLocale(code)}
           onPublish={publish}
+          onRedo={() => dispatch({ type: 'redo' })}
           onRetry={() => void saver.retry()}
+          onUndo={() => dispatch({ type: 'undo' })}
           onWidth={chooseWidth}
           previewUrl={previewUrl}
           publishing={publishing}
@@ -195,7 +223,7 @@ export const EditorClient = ({ backHref, blocks, breakpoints, collectionSlug, do
               collectionSlug={collectionSlug}
               docId={docId}
               docPermissions={docPermissions}
-              key={`${selected.id}:${locale}`}
+              key={`${selected.id}:${locale}:${state.version}`}
               locale={locale}
               onChange={onRowChange}
               row={selected}

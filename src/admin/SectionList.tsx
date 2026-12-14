@@ -22,7 +22,23 @@ const closeMenu = (el: HTMLElement) => el.closest('details')?.removeAttribute('o
 const focusRow = (list: HTMLOListElement | null, id: string) =>
   requestAnimationFrame(() => list?.querySelector<HTMLButtonElement>(`[data-row-id="${CSS.escape(id)}"]`)?.focus())
 
-const SortableRow = ({ block, dispatch, index, last, listRef, onAdd, row }: { block?: BlockMeta; index: number; last: boolean; row: Row } & Omit<Props, 'bySlug' | 'rows'>) => {
+const SortableRow = ({
+  block,
+  dispatch,
+  index,
+  last,
+  listRef,
+  neighbour,
+  onAdd,
+  row,
+}: {
+  block?: BlockMeta
+  index: number
+  last: boolean
+  /** The row that takes keyboard focus if this one is deleted. */
+  neighbour?: string
+  row: Row
+} & Omit<Props, 'bySlug' | 'rows'>) => {
   const { attributes, isDragging, listeners, setActivatorNodeRef, setNodeRef, transform, transition } = useSortable({ id: row.id })
   const label = rowLabel(row, block)
   // marks sections hidden on some devices (FR-RESP-04)
@@ -77,6 +93,21 @@ const SortableRow = ({ block, dispatch, index, last, listRef, onAdd, row }: { bl
           <button onClick={(e) => act(e.currentTarget, { id: row.id, type: 'toggleHidden' })} type="button">
             {row.hidden ? 'Show' : 'Hide'}
           </button>
+          <button
+            onClick={(e) => {
+              closeMenu(e.currentTarget)
+              // undo brings it back, but a slip of the mouse shouldn't need it (FR-EDIT-14)
+              if (window.confirm(`Delete "${label}"? You can undo this.`)) {
+                dispatch({ id: row.id, type: 'delete' })
+                if (neighbour) {
+                  focusRow(listRef.current, neighbour)
+                }
+              }
+            }}
+            type="button"
+          >
+            Delete
+          </button>
           <button onClick={(e) => (closeMenu(e.currentTarget), onAdd(index))} type="button">
             Add above
           </button>
@@ -111,6 +142,7 @@ export const SectionList = ({ bySlug, dispatch, listRef, onAdd, rows }: Props) =
               key={row.id}
               last={index === rows.length - 1}
               listRef={listRef}
+              neighbour={(rows[index + 1] ?? rows[index - 1])?.id}
               onAdd={onAdd}
               row={row}
             />

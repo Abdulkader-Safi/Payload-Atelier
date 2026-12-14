@@ -16,25 +16,78 @@ export type BlockMeta = {
 export type EditorState = {
   /** The row to focus when the list comes back, so Back keeps the keyboard place (FR-EDIT-02). */
   focusId: null | string
+  /** Redo stack, newest first (FR-EDIT-15). */
+  future: Row[][]
+  /** The row and time of the last field edit, so typing in one row merges into one undo step. */
+  lastEdit: { at: number; id: string } | null
+  /** Undo stack, newest last, at most HISTORY_LIMIT entries. */
+  past: Row[][]
   sections: Row[]
   selectedId: null | string
+  /** Bumped by undo and redo, so an open settings form rebuilds from the restored row. */
+  version: number
 }
+
+export const HISTORY_LIMIT = 100
+/** Field edits to one row closer together than this are one undo step. */
+export const COALESCE_MS = 400
 
 export type EditorAction =
   | { at: number; row: Row; type: 'insert' }
+  | { at?: number; row: Row; type: 'updateRow' }
   | { id: string; to: number; type: 'move' }
+  | { id: string; type: 'delete' }
   | { id: string; type: 'duplicate' }
   | { id: string; type: 'select' }
   | { id: string; type: 'toggleHidden' }
-  | { row: Row; type: 'updateRow' }
   | { type: 'back' }
+  | { type: 'redo' }
+  | { type: 'undo' }
 
-export const initialState = (sections: Row[]): EditorState => ({ focusId: null, sections, selectedId: null })
+export const initialState = (sections: Row[]): EditorState => ({ focusId: null, future: [], lastEdit: null, past: [], sections, selectedId: null, version: 0 })
 
+/** Every change to the sections goes through here, so each one is a single undo step. */
 export const editorReducer = (state: EditorState, action: EditorAction): EditorState => {
+  if (action.type === 'undo' || action.type === 'redo') {
+    const from = action.type === 'undo' ? state.past : state.future
+    if (!from.length) {
+      return state
+    }
+    const sections = action.type === 'undo' ? from[from.length - 1] : from[0]
+    const rest = action.type === 'undo' ? from.slice(0, -1) : from.slice(1)
+    const selectedId = sections.some((row) => row.id === state.selectedId) ? state.selectedId : null
+    return {
+      ...state,
+      focusId: selectedId ? null : state.selectedId,
+      future: action.type === 'undo' ? [state.sections, ...state.future] : rest,
+      lastEdit: null,
+      past: action.type === 'undo' ? rest : [...state.past, state.sections],
+      sections,
+      selectedId,
+      version: state.version + 1,
+    }
+  }
+  const next = apply(state, action)
+  if (next.sections === state.sections) {
+    return next
+  }
+  const edit = action.type === 'updateRow' && action.at !== undefined ? { id: action.row.id, at: action.at } : null
+  // typing in one row merges into the step it started
+  const merge = edit && state.lastEdit && state.lastEdit.id === edit.id && edit.at - state.lastEdit.at < COALESCE_MS
+  return { ...next, future: [], lastEdit: edit, past: merge ? state.past : [...state.past, state.sections].slice(-HISTORY_LIMIT) }
+}
+
+const apply = (state: EditorState, action: Exclude<EditorAction, { type: 'redo' } | { type: 'undo' }>): EditorState => {
   switch (action.type) {
     case 'back':
       return { ...state, focusId: state.selectedId, selectedId: null }
+    case 'delete': {
+      const sections = state.sections.filter((row) => row.id !== action.id)
+      if (sections.length === state.sections.length) {
+        return state
+      }
+      return { ...state, focusId: null, sections, selectedId: state.selectedId === action.id ? null : state.selectedId }
+    }
     case 'duplicate': {
       const at = state.sections.findIndex((row) => row.id === action.id)
       if (at < 0) {
@@ -64,7 +117,9 @@ export const editorReducer = (state: EditorState, action: EditorAction): EditorS
     case 'toggleHidden':
       return { ...state, sections: state.sections.map((row) => (row.id === action.id ? { ...row, hidden: !row.hidden } : row)) }
     case 'updateRow':
-      return { ...state, sections: state.sections.map((row) => (row.id === action.row.id ? action.row : row)) }
+      return state.sections.some((row) => row.id === action.row.id)
+        ? { ...state, sections: state.sections.map((row) => (row.id === action.row.id ? action.row : row)) }
+        : state
   }
 }
 

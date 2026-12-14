@@ -9,16 +9,29 @@ const statusText: Record<PageStatus, string> = { changed: 'Unpublished changes',
 const saveText: Partial<Record<SaveState, string>> = { failed: "Couldn't save", saved: 'Saved', saving: 'Saving', unsaved: 'Unsaved' }
 
 
+/** Every editor shortcut, as the shortcuts list shows it (FR-EDIT-19). */
+export const SHORTCUTS = [
+  ['Ctrl or ⌘ + Z', 'Undo'],
+  ['Shift + Ctrl or ⌘ + Z', 'Redo'],
+  ['Ctrl or ⌘ + S', 'Save now'],
+  ['Escape', 'Back to the section list'],
+] as const
+
 type Props = {
   /** Names each width by the device it falls in. */
   breakpoints: { mobile: number; tablet: number }
+  /** Whether there's a change to redo or undo (FR-EDIT-15). */
+  canRedo: boolean
+  canUndo: boolean
   /** The published page; absent until the page is first published. */
   liveUrl?: string
   locale?: string
   locales: { code: string; label: string }[]
   onLocale: (code: string) => void
   onPublish: () => void
+  onRedo: () => void
   onRetry: () => void
+  onUndo: () => void
   onWidth: (width: number) => void
   /** The draft, rendered with a preview token. */
   previewUrl: string
@@ -30,10 +43,31 @@ type Props = {
 }
 
 /** Save state, page status and Publish (FR-EDIT-16, FR-EDIT-17). */
-export const Toolbar = ({ breakpoints, liveUrl, locale, locales, onLocale, onPublish, onRetry, onWidth, previewUrl, publishing, saveState, status, width, widths }: Props) => {
+export const Toolbar = ({ breakpoints, canRedo, canUndo, liveUrl, locale, locales, onLocale, onPublish, onRedo, onRetry, onUndo, onWidth, previewUrl, publishing, saveState, status, width, widths }: Props) => {
   const busy = saveState === 'unsaved' || saveState === 'saving' || saveState === 'failed'
   return (
     <>
+      <div aria-label="History" className="atelier-widths" role="group">
+        <button aria-keyshortcuts="Control+Z Meta+Z" disabled={!canUndo} onClick={onUndo} type="button">
+          Undo
+        </button>
+        <button aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z" disabled={!canRedo} onClick={onRedo} type="button">
+          Redo
+        </button>
+      </div>
+      <details className="atelier-menu">
+        <summary className="atelier-link">Shortcuts</summary>
+        <dl aria-label="Keyboard shortcuts" className="atelier-menu__list atelier-shortcuts">
+          {SHORTCUTS.map(([keys, what]) => (
+            <div key={what}>
+              <dt>
+                <kbd>{keys}</kbd>
+              </dt>
+              <dd>{what}</dd>
+            </div>
+          ))}
+        </dl>
+      </details>
       <div aria-label="Preview width" className="atelier-widths" role="group">
         {widths.map((w) => (
           <button aria-pressed={w === width} key={w} onClick={() => onWidth(w)} title={`${w} px`} type="button">
