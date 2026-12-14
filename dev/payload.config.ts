@@ -71,6 +71,7 @@ export default buildConfig({
   },
   plugins: [atelier({ access: { publish: ({ req }) => (req.user as { role?: string } | null)?.role !== 'editor' }, blocks: [...defaultBlocks, note, columns, faq], defaultLayout: 'site',
       layouts: { bare, site },
+      menus: { footer: { depth: 0, label: 'Footer' }, main: { label: 'Main menu' } },
       // a host route the plugin doesn't own; listed twice to check the sitemap dedupes (FR-SITE-02)
       sitemap: { sources: [({ locale }) => Promise.resolve(locale === 'en' ? [{ lastModified: '2026-01-02', url: '/blog/hello' }, { url: '/blog/hello' }] : [])] },
     })],

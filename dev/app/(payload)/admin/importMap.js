@@ -24,6 +24,7 @@ import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0
 import { SlugField as SlugField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
 import { ResponsiveField as ResponsiveField_74cc5d60e24dded3aac90d9c0c70d354 } from '@binafold/payload-atelier/client'
 import { EditPageButton as EditPageButton_74cc5d60e24dded3aac90d9c0c70d354 } from '@binafold/payload-atelier/client'
+import { MenusView as MenusView_b5a85f3e42c897bff0057e23ff789bda } from '@binafold/payload-atelier/rsc'
 import { SpikeEditorView as SpikeEditorView_91a2440970bb3c3ef5d29f0cf22a6fd0 } from '../../../spike/SpikeEditorView.js'
 import { AtelierEditorView as AtelierEditorView_b5a85f3e42c897bff0057e23ff789bda } from '@binafold/payload-atelier/rsc'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
@@ -56,6 +57,7 @@ export const importMap = {
   "@payloadcms/next/client#SlugField": SlugField_2b8867833a34864a02ddf429b0728a40,
   "@binafold/payload-atelier/client#ResponsiveField": ResponsiveField_74cc5d60e24dded3aac90d9c0c70d354,
   "@binafold/payload-atelier/client#EditPageButton": EditPageButton_74cc5d60e24dded3aac90d9c0c70d354,
+  "@binafold/payload-atelier/rsc#MenusView": MenusView_b5a85f3e42c897bff0057e23ff789bda,
   "/spike/SpikeEditorView.js#SpikeEditorView": SpikeEditorView_91a2440970bb3c3ef5d29f0cf22a6fd0,
   "@binafold/payload-atelier/rsc#AtelierEditorView": AtelierEditorView_b5a85f3e42c897bff0057e23ff789bda,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1

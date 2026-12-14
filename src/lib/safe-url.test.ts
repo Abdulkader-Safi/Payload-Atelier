@@ -37,6 +37,11 @@ describe('safeUrl (NFR-03)', () => {
     expect(safeUrl(url)).toBeNull()
   })
 
+  // React escapes `&` in attributes, so the browser never decodes these: they stay relative paths, as in Filament
+  it.each(['javascript&colon;alert(1)', '&#106;avascript:alert(1)', 'javascript&#58;alert(1)'])('leaves entity-disguised %s as a harmless relative path', (url) => {
+    expect(safeUrl(url)).toBe(url)
+  })
+
   it('trims surrounding whitespace', () => {
     expect(safeUrl('  /about  ')).toBe('/about')
   })

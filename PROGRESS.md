@@ -12,7 +12,8 @@ Build status against `docs/spec/06-build-spec.md`. Cards live in `docs/PayloadAt
 | M2b: SEO, structured data and AIO | done 2026-12-14, PR #6. CI green on all three adapters; example site builds and passes its e2e tests. Still open from its exit criteria: Google's Rich Results Test on a service page and an FAQ page, which needs a public URL |
 | M2c: responsive style settings | done 2026-12-14, PR #7 (FR-RESP-01 to FR-RESP-04; FR-RESP-05's bundled-block part moves to M5 with the block library) |
 | M3: editor complete and publishing | done 2026-12-14, PR #8. Ten-step undo and redo, share link in a fresh context and 404 when tampered, editor can't publish through UI or REST |
-| M4: site details and menus | next |
+| M4: site details and menus | done 2026-12-14, PR #9 (draft). Menu edits show on the public site on save; a slug rename moves the menu link; hostile URLs refused |
+| M5: block library | next |
 | M4 to M9 | not started |
 
 ## Deviations from the spec
@@ -41,6 +42,8 @@ Build status against `docs/spec/06-build-spec.md`. Cards live in `docs/PayloadAt
 - 2026-12-14: the page's structured data group is `structuredData`, not `schema` as 05 first said. On MongoDB `schema` is a Mongoose document property and pages failed to save; the selects in it carry short Postgres enum names. An existing local SQLite database asks about the column rename on the next `pnpm dev`, so answer it in a terminal or start from a fresh database.
 - 2026-12-14: SEO tests read head tags as a crawler (Bingbot). Next 16 streams metadata into the body for browsers when `generateMetadata` is slow, and keeps it in `<head>` for crawlers that need it; CI on MongoDB hit the streamed case.
 - 2026-12-14: undo and redo, delete and keyboard shortcuts (M3) went in one commit: they share the reducer, the toolbar and the key handler. In a text field Ctrl/Cmd+Z stays the field's own undo; editor undo works everywhere else and from the toolbar.
+- 2026-12-14: the Menus screen replaces the menus global's edit view (`/admin/globals/atelier-menus`) instead of a separate `/admin/atelier/menus` route, so Payload's nav link opens it. The global is added only when `options.menus` declares a location. `getMenu` takes the Payload instance or config first, like `atelierPage(config)`, and is exported from the main entry.
+- 2026-12-14: preview timing CI job: run 49254761380 had two outliers (1061 and 1816 ms) out of 30; its rerun measured 809 to 827 ms for all 30. Runner noise, no change made.
 - 2026-12-14: restoring a revision follows Payload's version screen. "Restore as draft" leaves the live page alone; plain "Restore" also publishes and needs publish access. Payload reads the draft flag before hooks run, and its Local API drops it on restore.
 - 2026-12-14: revisions are pruned by an afterChange hook (newest `revisions.keep` published versions and everything after them); `maxPerDoc` is unlimited because it counted autosaved drafts.
 - 2026-12-14: preview responses have no `X-Robots-Tag` header (a Next page can't set one). They are `private, no-store`, carry a robots noindex meta tag, and robots.txt disallows preview URLs.
