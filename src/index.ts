@@ -18,6 +18,7 @@ export type {
   Tokens,
 } from './options.js'
 export { defineBlock, defineLayout, definePageType } from './options.js'
+export { type JsonNode, nodeId, plainText, question } from './schema/graph.js'
 
 /** The resolved options, from a built Payload config. Server only: `custom` never reaches the client. */
 export const getAtelier = (config: Config | SanitizedConfig): ResolvedOptions | undefined =>

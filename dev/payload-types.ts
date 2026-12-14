@@ -346,6 +346,19 @@ export interface AtelierPage {
             blockName?: string | null;
             blockType: 'columns';
           }
+        | {
+            hidden?: boolean | null;
+            items?:
+              | {
+                  question?: string | null;
+                  answer?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'faq';
+          }
       )[]
     | null;
   updatedAt: string;
@@ -613,6 +626,20 @@ export interface AtelierPagesSelect<T extends boolean = true> {
                           id?: T;
                           blockName?: T;
                         };
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        faq?:
+          | T
+          | {
+              hidden?: T;
+              items?:
+                | T
+                | {
+                    question?: T;
+                    answer?: T;
+                    id?: T;
                   };
               id?: T;
               blockName?: T;

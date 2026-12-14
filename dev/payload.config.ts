@@ -6,6 +6,7 @@ import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
 import { columns } from './blocks/columns.js'
+import { faq } from './blocks/faq.js'
 import { note } from './blocks/note.js'
 import { devDatabase } from './db.js'
 import { devUser } from './helpers/credentials.js'
@@ -61,7 +62,7 @@ export default buildConfig({
   onInit: async (payload) => {
     await seed(payload)
   },
-  plugins: [atelier({ blocks: [...defaultBlocks, note, columns], defaultLayout: 'site',
+  plugins: [atelier({ blocks: [...defaultBlocks, note, columns, faq], defaultLayout: 'site',
       layouts: { bare, site },
       // a host route the plugin doesn't own; listed twice to check the sitemap dedupes (FR-SITE-02)
       sitemap: { sources: [({ locale }) => Promise.resolve(locale === 'en' ? [{ lastModified: '2026-01-02', url: '/blog/hello' }, { url: '/blog/hello' }] : [])] },

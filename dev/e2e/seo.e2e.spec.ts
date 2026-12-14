@@ -156,3 +156,44 @@ test('the sitemap opens as a readable table in a browser (FR-SITE-06)', async ({
   await expect(page.locator('table')).toBeVisible()
   await expect(page.locator('table')).toContainText('/blog/hello')
 })
+
+const graphOf = async (request: APIRequestContext, path: string) => {
+  const html = await (await request.get(path)).text()
+  const scripts = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)]
+  expect(scripts, 'one JSON-LD graph per page').toHaveLength(1)
+  return JSON.parse(scripts[0][1]) as { '@context': string; '@graph': Record<string, any>[] }
+}
+
+test('a published page has one JSON-LD graph: organization, website and page (FR-SCHEMA-01, FR-SCHEMA-02, FR-AIO-03)', async ({ baseURL, request }) => {
+  expect((await request.post('/api/users/login', { data: devUser })).ok()).toBe(true)
+  expect((await request.post('/api/globals/atelier-site?locale=en', { data: { name: 'Dev Clinic', type: 'MedicalBusiness', telephone: '+965 1234' } })).ok()).toBe(true)
+  await publishBilingual(request, { slug: `ld-${run}`, seo: { aiSummary: 'Physio in Kuwait City.' }, title: `Graph ${run}` }, { slug: `ld-ar-${run}`, title: 'رسم' })
+  const graph = await graphOf(request, `/ld-${run}`)
+  expect(graph['@context']).toBe('https://schema.org')
+  const byType = (t: string) => graph['@graph'].find((n) => n['@type'] === t)!
+  expect(byType('MedicalBusiness')).toMatchObject({ name: 'Dev Clinic', '@id': `${baseURL}/#organization`, telephone: '+965 1234' })
+  expect(byType('WebSite')).toMatchObject({ inLanguage: 'en', publisher: { '@id': `${baseURL}/#organization` } })
+  expect(byType('WebPage')).toMatchObject({
+    name: `Graph ${run}`,
+    '@id': `${baseURL}/ld-${run}#webpage`,
+    description: 'Physio in Kuwait City.',
+    isPartOf: { '@id': `${baseURL}/#website` },
+    url: `${baseURL}/ld-${run}`,
+  })
+  // the Arabic page speaks Arabic
+  const ar = await graphOf(request, `/ar/ld-ar-${run}`)
+  expect(ar['@graph'].find((n) => n['@type'] === 'WebPage')!.inLanguage).toBe('ar')
+})
+
+test('two FAQ blocks merge into one FAQPage; hidden blocks add nothing (FR-SCHEMA-04, FR-BLOCK-08)', async ({ request }) => {
+  const faqs = (q: string) => ({ blockType: 'faq', items: [{ answer: `${q} answer`, question: `${q}?` }] })
+  await publishBilingual(
+    request,
+    { slug: `faq-${run}`, sections: [faqs('One'), faqs('Two'), { ...faqs('Hidden'), hidden: true }, { blockType: 'faq', items: [{ question: 'No answer?' }] }], title: 'FAQ' },
+    { slug: `faq-ar-${run}`, title: 'أسئلة' },
+  )
+  const pages = (await graphOf(request, `/faq-${run}`))['@graph'].filter((n) => n['@type'] === 'FAQPage')
+  expect(pages).toHaveLength(1)
+  expect(pages[0].mainEntity.map((q: { name: string }) => q.name)).toEqual(['One?', 'Two?'])
+  expect(pages[0].mainEntity[0].acceptedAnswer).toEqual({ '@type': 'Answer', text: 'One answer' })
+})

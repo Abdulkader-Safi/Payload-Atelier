@@ -71,7 +71,9 @@ test('Preview opens the draft and a bad token is a 404', async ({ page }) => {
   await open(page, [{ blockType: 'hero', heading: 'Only in the draft' }])
   const href = await page.getByRole('link', { name: 'Preview' }).getAttribute('href')
   expect(href).toContain('atelier-preview=')
-  expect(await (await page.request.get(href!)).text()).toContain('Only in the draft')
+  const previewHtml = await (await page.request.get(href!)).text()
+  expect(previewHtml).toContain('Only in the draft')
+  expect(previewHtml, 'no structured data in a preview').not.toContain('application/ld+json')
   expect((await page.request.get(href!.replace(/atelier-preview=[^&]+/, 'atelier-preview=forged'))).status()).toBe(404)
   // a draft-only page has nothing live yet
   await expect(page.getByRole('link', { name: 'View live' })).toHaveCount(0)

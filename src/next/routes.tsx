@@ -8,11 +8,13 @@ import { SITE_SLUG } from '../globals/site.js'
 import { getAtelier } from '../index.js'
 import { aiCrawlers, aiRobotsGroups } from '../lib/aiCrawlers.js'
 import { PREVIEW_PARAM, verifyPreviewToken } from '../lib/previewToken.js'
+import { safeUrl } from '../lib/safe-url.js'
 import { layoutFor } from '../options.js'
 import { PreviewBridge } from '../preview/PreviewBridge.js'
 import { AtelierTokens } from '../rsc/AtelierTokens.js'
 import { RenderBlocks } from '../rsc/RenderBlocks.js'
 import { localesOf, localizedPath, resolvePage } from '../rsc/resolvePage.js'
+import { pageGraph } from '../schema/structuredData.js'
 import { pageMetadata, siteOrigin } from './metadata.js'
 import { SITEMAP_XSL } from './sitemapXsl.js'
 
@@ -59,10 +61,20 @@ export const atelierPage = (config: Config) => {
     const atelier = getAtelier(payload.config)!
     const { locale, page, rtl } = resolved
     const Layout = layoutFor(atelier, page.layout).component
+    // One JSON-LD graph per published page (FR-SCHEMA-02). Never in the preview: it's noindex.
+    const origin = preview ? '' : await siteOrigin(payload)
+    const canonical = safeUrl((page.seo as { canonical?: string } | undefined)?.canonical)
+    const url = origin ? (canonical && /^https?:/.test(canonical) ? canonical : `${origin}${encodeURI(localizedPath(page.isHome ? '/' : String(page.path ?? '/'), locale, localesOf(payload.config).defaultLocale))}`) : ''
+    const graph = url ? await pageGraph({ locale, origin, page, payload, url }) : null
     return (
       // The host's root layout owns <html>, so lang and dir go on the page root (FR-I18N-05).
       <div data-atelier-page="" dir={rtl ? 'rtl' : 'ltr'} lang={locale}>
         <AtelierTokens config={payload.config} />
+        {graph && !graph.isEmpty() ? (
+          // toJson escapes <, >, & and quotes, so typed text can't close the script element
+           
+          <script dangerouslySetInnerHTML={{ __html: graph.toJson() }} type="application/ld+json" />
+        ) : null}
         <Layout locale={locale} page={page} preview={preview}>
           <RenderBlocks
             config={payload.config}
