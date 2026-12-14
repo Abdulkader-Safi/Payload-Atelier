@@ -5,19 +5,34 @@ import { connection } from 'next/server.js'
 import { getPayload } from 'payload'
 
 import { getAtelier } from '../index.js'
+import { PREVIEW_PARAM, verifyPreviewToken } from '../lib/previewToken.js'
 import { layoutFor } from '../options.js'
+import { PreviewBridge } from '../preview/PreviewBridge.js'
 import { AtelierTokens } from '../rsc/AtelierTokens.js'
 import { RenderBlocks } from '../rsc/RenderBlocks.js'
-import { localesOf, resolvePage } from '../rsc/resolvePage.js'
+import { localesOf, localizedPath, resolvePage } from '../rsc/resolvePage.js'
 
 type Config = Promise<SanitizedConfig> | SanitizedConfig
-type PageArgs = { params: Promise<{ path?: string[] }> }
+type PageArgs = { params: Promise<{ path?: string[] }>; searchParams?: Promise<Record<string, string | string[] | undefined>> }
 
 const lookup = async (config: Config, args: PageArgs) => {
   await connection() // per request, never prerendered at build: the database may not exist yet
   const payload = await getPayload({ config })
   const { path } = await args.params
-  return { payload, resolved: await resolvePage({ payload, segments: path }) }
+  const token = (await args.searchParams)?.[PREVIEW_PARAM]
+  if (token === undefined) {
+    return { payload, preview: false, resolved: await resolvePage({ payload, segments: path }) }
+  }
+  // A bad or expired token, or one whose maker no longer exists, is a 404, never the published page.
+  const grant = verifyPreviewToken(payload.secret, token)
+  const collections = payload.collections as Record<string, { config: { auth?: unknown } } | undefined>
+  const user = grant && collections[grant.user.collection]?.config.auth
+    ? ((await payload
+        .findByID({ id: grant.user.id, collection: grant.user.collection as never, depth: 0, disableErrors: true, overrideAccess: true })
+        .catch(() => null)) as null | Record<string, unknown>)
+    : null
+  const preview = grant && user ? { pageId: grant.pageId, user: { ...user, collection: grant.user.collection } as never } : undefined
+  return { payload, preview: true, resolved: preview ? await resolvePage({ payload, preview, segments: path }) : null }
 }
 
 /**
@@ -27,7 +42,7 @@ const lookup = async (config: Config, args: PageArgs) => {
  */
 export const atelierPage = (config: Config) => {
   const Page = async (args: PageArgs) => {
-    const { payload, resolved } = await lookup(config, args)
+    const { payload, preview, resolved } = await lookup(config, args)
     // Imported here, not at the top: the sitemap and robots route handlers share
     // this module, and next/navigation can't load in a route handler.
     const { notFound, permanentRedirect } = await import('next/navigation.js')
@@ -44,22 +59,25 @@ export const atelierPage = (config: Config) => {
       // The host's root layout owns <html>, so lang and dir go on the page root (FR-I18N-05).
       <div data-atelier-page="" dir={rtl ? 'rtl' : 'ltr'} lang={locale}>
         <AtelierTokens config={payload.config} />
-        <Layout locale={locale} page={page} preview={false}>
+        <Layout locale={locale} page={page} preview={preview}>
           <RenderBlocks
             config={payload.config}
+            editing={preview}
             locale={locale}
             pageId={page.id}
             sections={page.sections as never}
           />
         </Layout>
+        {/* Only a page opened with a valid token ships the preview script. */}
+        {preview ? <PreviewBridge /> : null}
       </div>
     )
   }
 
   const generateMetadata = async (args: PageArgs): Promise<Metadata> => {
-    const { resolved } = await lookup(config, args)
-    // Full SEO fields arrive in M7.
-    return resolved?.kind === 'page' ? { title: String(resolved.page.title ?? '') } : {}
+    const { preview, resolved } = await lookup(config, args)
+    // Full SEO fields arrive in M7. A preview is never indexed.
+    return resolved?.kind === 'page' ? { title: String(resolved.page.title ?? ''), ...(preview ? { robots: { follow: false, index: false } } : {}) } : {}
   }
 
   return { default: Page, generateMetadata }
@@ -93,8 +111,7 @@ export const atelierSitemap = (config: Config) => async () => {
       if (!doc.path) {
         continue
       }
-      const prefix = locale && locale !== defaultLocale ? `/${locale}` : ''
-      const path = prefix && doc.path === '/' ? prefix : `${prefix}${doc.path}`
+      const path = localizedPath(doc.path, locale, defaultLocale)
       urls.push(
         `<url><loc>${encodeURI(base + path)}</loc>${doc.updatedAt ? `<lastmod>${doc.updatedAt}</lastmod>` : ''}</url>`,
       )

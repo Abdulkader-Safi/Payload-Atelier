@@ -45,8 +45,8 @@
     "clean": "rimraf {dist,*.tsbuildinfo}",
     "copyfiles": "copyfiles -u 1 \"src/**/*.{html,css,scss,ttf,woff,woff2,eot,svg,jpg,png,json}\" dist/",
     "dev": "next dev dev --turbo",
-    "dev:generate-importmap": "pnpm dev:payload generate:importmap",
-    "dev:generate-types": "node scripts/generate-types.mjs",
+    "dev:generate-importmap": "node scripts/payload-generate.mjs importmap",
+    "dev:generate-types": "node scripts/payload-generate.mjs types",
     "dev:payload": "cross-env PAYLOAD_CONFIG_PATH=./dev/payload.config.ts payload",
     "generate:importmap": "pnpm dev:generate-importmap",
     "generate:types": "pnpm dev:generate-types",
@@ -69,6 +69,7 @@
     "@playwright/test": "1.63.0",
     "@swc-node/register": "1.10.9",
     "@swc/cli": "0.6.0",
+    "@tailwindcss/postcss": "4.3.5",
     "@types/node": "22.19.9",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
@@ -88,6 +89,7 @@
     "rimraf": "3.0.2",
     "sharp": "0.35.4",
     "sort-package-json": "^2.10.0",
+    "tailwindcss": "4.3.5",
     "typescript": "5.7.3",
     "vite-tsconfig-paths": "6.0.5",
     "vitest": "4.0.18"
@@ -132,7 +134,11 @@
     "types": "./dist/index.d.ts",
     "access": "public"
   },
-  "dependencies": {},
+  "dependencies": {
+    "@dnd-kit/core": "6.3.1",
+    "@dnd-kit/sortable": "10.0.0",
+    "@dnd-kit/utilities": "3.2.2"
+  },
   "author": "Binafold (https://binafold.com)",
   "homepage": "https://github.com/Abdulkader-Safi/Payload-Atelier#readme",
   "repository": {

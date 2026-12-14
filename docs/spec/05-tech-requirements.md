@@ -2,6 +2,8 @@
 
 Status: signed off 2026-12-13
 
+> Changes: 2026-12-14, preview tokens also carry the minting user, and the preview reads the page as that user instead of with access checks off. A security review found that the old read populated related documents with access checks off too.
+> Changes: 2026-12-14, `defineBlock` takes an optional `thumbnail` (image URL) that the picker shows (FR-EDIT-09 in 03).
 > Changes: 2026-12-13, added `examples/website/`: Payload's website template (3.96.0, SQLite) with the plugin installed from the `pnpm pack` tarball, on port 3001. `dev/` reads `src/` through tsconfig paths, so only a separate host app tests the compiled `dist/`, the package exports and the peer dependencies, and a production `next build`. It complements the CI install smoke test on a fresh blank-template project (FR-INSTALL-01); it doesn't replace it. Safi asked for an example project to build and test the plugin.
 
 The engineering blueprint. Tech context: a Payload 3.96+ plugin (`@binafold/payload-atelier`) in the host's Next.js 16 app. It stores everything in Payload collections and globals, edits in a custom admin view built from `@payloadcms/ui` and dnd-kit, and renders public pages with React Server Components styled by Tailwind 4 (Stage 4).
@@ -150,7 +152,7 @@ Style: a typed TypeScript API (plugin options, definitions, exported functions a
 
 ### Definition helpers (FR-BLOCK-01, FR-TYPE-01)
 
-- **`defineBlock({ slug, label, icon, category, fields, translated, supports, defaults, labelField, component, structuredData?, allowedChildren? })`** : returns a typed block definition. `fields` are Payload `Field[]`. `component` is a server component receiving `BlockProps` (FR-BLOCK-06).
+- **`defineBlock({ slug, label, icon, category, fields, translated, supports, defaults, labelField, component, thumbnail?, structuredData?, allowedChildren? })`** : returns a typed block definition. `fields` are Payload `Field[]`. `component` is a server component receiving `BlockProps` (FR-BLOCK-06). `thumbnail` is an image URL (a public path or a data URI) for the picker (FR-EDIT-09).
 - **`definePageType({ slug, labels, fields, translated, prefix, starterSections, allowedBlocks, card, schemaType, indexComponent? })`** : returns a typed page type.
 - **`defineLayout({ label, component })`** : a server component receiving `{ children, page, locale, preview }`.
 - **`defaultBlocks`** : the 14 bundled definitions (contact form and raw HTML gated as above).
@@ -171,7 +173,7 @@ Style: a typed TypeScript API (plugin options, definitions, exported functions a
 
 - **`POST /api/atelier/preview-link`** `{ pageId, locale } -> { url, expiresAt }` : signs a share link (FR-PUB-05). Auth: `update` on the page. Errors: 403, 404.
 - **`POST /api/atelier/publish`** `{ pageId } -> { status }` and **`POST /api/atelier/unpublish`** : thin wrappers that check `access.publish` and call Payload's update with `_status` (FR-PUB-02, FR-PUB-06). Auth: `access.publish`. Errors: 403, 404, 409 when the draft fails validation (field errors returned).
-- **`GET /api/atelier/block-registry`** `-> [{ slug, label, icon, category, labelField, supports }]` : what the editor picker shows, filtered by page type (FR-EDIT-09, FR-TYPE-06). Auth: logged in.
+- **`GET /api/atelier/block-registry`** `-> [{ slug, label, icon, thumbnail, category, labelField, supports }]` : what the editor picker shows, filtered by page type (FR-EDIT-09, FR-TYPE-06). Auth: logged in.
 
 Draft saves use Payload's own `PATCH /api/{collection}/{id}?draft=true&autosave=true`, so Payload's own validation and access checks run, hooks included (FR-EDIT-16).
 
@@ -256,7 +258,7 @@ Enforced in Payload access functions on the collections and globals, and in the 
 - **Input validation:** every client-typed URL (CTA URLs, menu URLs, canonical, `sameAs`, breadcrumb URLs) passes `safeUrl`. It allows `http`, `https`, `mailto`, `tel`, root-relative `/` and `#` anchors, and rejects everything else, including `javascript:`, `data:` and `vbscript:` even when disguised with mixed case, whitespace or entities. The rules port from Filament's `Url.php`. Validated on save and checked again at render.
 - **Rich text:** rendered only through Lexical's React converters. No `dangerouslySetInnerHTML` anywhere except the raw HTML block (opt-in, access-limited) and the JSON-LD script.
 - **JSON-LD:** serialised with `<`, `>` and `&` escaped to `<`, `>` and `&` so a page title can't close the script tag.
-- **Preview tokens:** `base64url(pageId.expiry).base64url(HMAC-SHA256(secret, pageId.expiry))`, compared with `crypto.timingSafeEqual`. Scoped to one page. The preview response sends `X-Robots-Tag: noindex` and `Cache-Control: private, no-store`.
+- **Preview tokens:** `base64url(json).base64url(HMAC-SHA256(secret, json))` where `json` holds the page id, the minting user's collection and id, and the expiry; compared with `crypto.timingSafeEqual`. Scoped to one page and read with the minting user's access, relations included, so a token never shows more than its maker can see, and deleting the user revokes it. The preview response sends `X-Robots-Tag: noindex` and `Cache-Control: private, no-store`.
 - **postMessage:** the editor only accepts messages from the iframe's origin, and the preview script only from the admin origin (same origin in the one-app setup).
 - **Access:** every collection and global checks Payload access, as does every endpoint (Permissions above). The publish check also runs in a hook, so it can't be bypassed through REST or GraphQL.
 - **Secrets:** only Payload's own `PAYLOAD_SECRET`. The plugin adds none.

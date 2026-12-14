@@ -1,4 +1,4 @@
-import type { Payload, SanitizedConfig } from 'payload'
+import type { Payload, SanitizedConfig, TypedUser } from 'payload'
 
 import { getAtelier } from '../index.js'
 
@@ -41,17 +41,20 @@ export type ResolvedPage =
 /**
  * The lookup behind the public route (FR-RENDER-04): published page by path
  * and locale, else null. Redirects (M7) and type indexes (M6) slot in here.
- * `draft` is for the preview only; public callers never pass it.
+ * `preview` is for the preview only, after its token checked out: that page's latest draft,
+ * found by id because a draft can change its slug, and read with the access of the user who
+ * made the token, relations included. Public callers never pass it.
  */
 export const resolvePage = async ({
-  draft = false,
   payload,
+  preview,
   segments,
 }: {
-  draft?: boolean
   payload: Payload
+  preview?: { pageId: string; user: TypedUser }
   segments: string[] | undefined
 }): Promise<null | ResolvedPage> => {
+  const draft = preview !== undefined
   const atelier = getAtelier(payload.config)
   if (!atelier?.enabled) {
     return null
@@ -72,12 +75,14 @@ export const resolvePage = async ({
     draft,
     limit: 1,
     locale: locale as 'all',
-    overrideAccess: draft,
+    // public: the host's read access with no user; preview: the token maker's access
+    overrideAccess: false,
     pagination: false,
+    user: preview?.user,
     where: {
       and: [
         // the home page's path is only stored in locales it was saved in
-        split.path === '/' ? { isHome: { equals: true } } : { path: { equals: split.path } },
+        draft ? { id: { equals: preview.pageId } } : split.path === '/' ? { isHome: { equals: true } } : { path: { equals: split.path } },
         ...(draft ? [] : [{ _status: { equals: 'published' } }]),
       ],
     },
@@ -87,4 +92,10 @@ export const resolvePage = async ({
     return null
   }
   return { kind: 'page', locale, page, rtl: locales.find((l) => l.code === locale)?.rtl ?? false }
+}
+
+/** A page's public URL path in a locale: the default locale has no prefix (FR-I18N-04). */
+export const localizedPath = (path: string, locale: string | undefined, defaultLocale: string | undefined) => {
+  const prefix = locale && locale !== defaultLocale ? `/${locale}` : ''
+  return prefix && path === '/' ? prefix : `${prefix}${path}`
 }

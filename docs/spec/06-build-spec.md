@@ -5,6 +5,7 @@
 Status: signed off 2026-12-13. Sources: 01 to 05 as of that date.
 
 > Changes: regenerated 2026-12-13 for the `examples/website/` change in 04 and 05, again for the route-file change in 03, 04 and 05, for config-driven keys stored as text (04, 05), and for the FR-INSTALL-01 check (03).
+> Changes: regenerated 2026-12-14 for the optional block thumbnail (FR-EDIT-09 in 03, `defineBlock` in 05), and for preview tokens bound to the minting user (05).
 
 ## 1. What we're building
 
@@ -287,7 +288,7 @@ POC proves the core idea: install and render, then edit with a live preview (M1 
 - [ ] **FR-EDIT-06** Lina switches the preview between fixed device widths (desktop, 820 px tablet, 390 px mobile), which Karim can change in options. Check: mobile is 390 px. Always.
 - [ ] **FR-EDIT-07** Lina switches the editing locale from the toolbar. The preview and the translated fields follow it. The switcher hides when the site has one locale. Check: switching to Arabic shows Arabic values in the form and a right-to-left preview.
 - [ ] **FR-EDIT-08** Clicking a section in the preview selects it in the sidebar. Check: click the FAQ, get its settings.
-- [ ] **FR-EDIT-09** Lina adds a section from a picker that lists the allowed blocks grouped by category, with icons and labels. Check: the picker shows each category once, with its blocks under it.
+- [ ] **FR-EDIT-09** Lina adds a section from a picker that lists the allowed blocks grouped by category, with icons and labels, plus a thumbnail image for each block that provides one. Check: the picker shows each category once, with its blocks under it.
 - [ ] **FR-EDIT-10** Lina inserts a new section at any position: above or below any existing section, as well as at the end. Check: "add below" on section 2 makes the new section third.
 - [ ] **FR-EDIT-11** Lina reorders sections by drag and drop, and by move up and move down buttons that work from the keyboard. Check: both work.
 - [ ] **FR-EDIT-12** Lina duplicates a section, which lands directly below the original with a new id. Check: editing the copy leaves the original alone.

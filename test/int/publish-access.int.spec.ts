@@ -26,6 +26,8 @@ describe('access.publish (its own file: REST uses the default instance)', () => 
       // a query rule: only pages whose title contains "ok" may go live
       plugins: [atelier({ access: { publish: () => ({ title: { contains: 'ok' } }) }, blocks: [note] })],
       secret: 'test',
+      // the generator Payload spawns on init never exits
+      typescript: { autoGenerate: false },
     })
     call = rest(cfg)
     payload = await getPayload({ config: cfg })

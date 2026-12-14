@@ -35,7 +35,7 @@ pnpm 12 and Node 26. `dev/` is a Payload + Next app that installs the plugin fro
 - `pnpm build`: SWC to `dist/` plus `tsc` types
 - `pnpm lint`
 - `pnpm dev:generate-importmap`: run after adding or renaming an admin component path
-- `pnpm dev:generate-types`: run after a schema change. Payload's generator never exits on its own here, so `scripts/generate-types.mjs` kills it once the file is written. Never call `payload generate:types` directly.
+- `pnpm dev:generate-types`: run after a schema change. Payload's generator never exits on its own here, so `scripts/payload-generate.mjs` kills it once the file is written. `pnpm dev:generate-importmap` goes through the same wrapper. Never call `payload generate:*` directly.
 
 `examples/website/` is Payload's website template with the plugin installed from the `pnpm pack` tarball, on port 3001. From that folder: `pnpm atelier` rebuilds and reinstalls the plugin, then `pnpm build` and `pnpm test:e2e` (run `pnpm dev` once first so the schema exists). Run these at the end of every milestone.
 

@@ -2,6 +2,7 @@
 
 Status: signed off 2026-12-13
 
+> Changes: 2026-12-14, FR-EDIT-09: a block may provide an optional thumbnail image, which the picker shows with its icon and label. Safi's request after seeing the picker.
 > Changes: 2026-12-13, FR-BLOCK-05 example key changed from `spacing` to `padding`, matching Filament's shared-control key (Stage 1, assumption 9).
 > Changes: 2026-12-13, FR-INSTALL-01's check adds one step and narrows the CSS import. The blank template ships `app/(frontend)/page.tsx`, which Next refuses beside the optional catch-all `[[...path]]` (both match `/`), so the install deletes it. The blank template also has no Tailwind, so the `tailwind.css` import applies only to sites on Tailwind 4. Found while writing the M1 smoke test; Safi chose documenting both steps over shipping precompiled CSS.
 > Changes: 2026-12-13, FR-INSTALL-03: each route file imports the host's config and passes it to the plugin (two or three lines), instead of a one-line re-export. Next doesn't apply the host's `@payload-config` tsconfig path inside `node_modules`, so a re-export can't find the config (tested in M1). This is how Payload's own admin route files work.
@@ -124,7 +125,7 @@ Areas are ordered by Karim's journey (install, define, render) and then Lina's (
   *Acceptance:* switching to Arabic shows Arabic values in the form and a right-to-left preview.
 - **FR-EDIT-08 [Must]** Clicking a section in the preview selects it in the sidebar.
   *Acceptance:* click the FAQ, get its settings.
-- **FR-EDIT-09 [Must]** Lina adds a section from a picker that lists the allowed blocks grouped by category, with icons and labels.
+- **FR-EDIT-09 [Must]** Lina adds a section from a picker that lists the allowed blocks grouped by category, with icons and labels, plus a thumbnail image for each block that provides one.
   *Acceptance:* the picker shows each category once, with its blocks under it.
 - **FR-EDIT-10 [Must]** Lina inserts a new section at any position: above or below any existing section, as well as at the end.
   *Acceptance:* "add below" on section 2 makes the new section third.

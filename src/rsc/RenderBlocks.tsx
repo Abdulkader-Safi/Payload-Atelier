@@ -94,6 +94,10 @@ export const RenderBlocks = async ({ config, editing = false, locale, pageId, se
       locale,
       shared: sharedProps(block, row, atelier.tokens, id),
     }
+    if (editing && row.hidden) {
+      // the preview keeps hidden sections, dimmed, so the editor can still click them (FR-EDIT-13)
+      props.shared = { ...props.shared, style: { ...props.shared.style, opacity: 0.35 } }
+    }
     const Component = block.component
     if (isClientReference(Component)) {
       out.push(<Component key={id} {...props} />)

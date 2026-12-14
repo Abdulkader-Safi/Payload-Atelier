@@ -32,6 +32,18 @@ export const atelier =
     // endpoints and public routes check `enabled`.
     return {
       ...config,
+      admin: {
+        ...config.admin,
+        components: {
+          ...config.admin?.components,
+          views: {
+            ...config.admin?.components?.views,
+            ...(resolved.enabled
+              ? { atelierEditor: { Component: '@binafold/payload-atelier/rsc#AtelierEditorView', path: '/atelier/:collection/:id' } }
+              : {}),
+          },
+        },
+      },
       collections: [...(config.collections ?? []), pagesCollection(resolved)],
       custom: { ...config.custom, atelier: resolved },
       endpoints: [...(config.endpoints ?? []), ...(resolved.enabled ? publishEndpoints(resolved) : [])],
