@@ -34,6 +34,7 @@ Build status against `docs/spec/06-build-spec.md`. Cards live in `docs/PayloadAt
 - 2026-12-14: the plugin adds its upload fields (share image, site logo and default image) only when the media collection exists, so a site without one still starts.
 - 2026-12-14: absolute URLs (canonical, hreflang, Open Graph, sitemap, robots) come only from `serverURL` or `NEXT_PUBLIC_SERVER_URL` in production. A security review found the request-host fallback open to Host header injection and cache poisoning; the request host is now used in development only, and production without a configured origin leaves those tags out and logs a warning.
 - 2026-12-14: FR-BLOCK-08 is proven with a dev-only FAQ block until the M5 block library ships the bundled one. The JSON-LD check is structural; Google's Rich Results Test runs on the example site before release.
+- 2026-12-14: breadcrumbs offer a "None" mode beside auto and custom, as in Filament.
 - 2026-12-14: the sitemap stylesheet is served by the sitemap route at `/sitemap.xml?xsl`, not `/sitemap.xsl`, so the install stays at three route files.
 
 ## M0 spike results

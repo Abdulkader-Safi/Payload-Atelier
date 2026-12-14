@@ -197,3 +197,55 @@ test('two FAQ blocks merge into one FAQPage; hidden blocks add nothing (FR-SCHEM
   expect(pages[0].mainEntity.map((q: { name: string }) => q.name)).toEqual(['One?', 'Two?'])
   expect(pages[0].mainEntity[0].acceptedAnswer).toEqual({ '@type': 'Answer', text: 'One answer' })
 })
+
+test('picking "Service" shows only service fields and adds a Service node through mainEntity (FR-SCHEMA-03)', async ({ baseURL, page }) => {
+  const id = await publishBilingual(page.request, { slug: `svc-${run}`, title: `Sports physio ${run}` }, { slug: `svc-ar-${run}`, title: 'علاج' })
+  await page.goto(`/admin/collections/atelier-pages/${id}?locale=en`)
+  await page.getByRole('button', { name: 'SEO & AIO' }).click()
+  await expect(page.locator('#field-schema__data__serviceType')).toHaveCount(0)
+  await page.locator('#field-schema__type').click()
+  await page.getByRole('option', { name: 'Service', exact: true }).click()
+  await expect(page.locator('#field-schema__data__serviceType')).toBeVisible()
+  await expect(page.locator('#field-schema__data__sku')).toHaveCount(0)
+  await expect(page.locator('#field-schema__data__author')).toHaveCount(0)
+  await page.locator('#field-schema__data__serviceType').fill('Physiotherapy')
+  const draft = async () => (await (await page.request.get(`/api/atelier-pages/${id}?locale=en&draft=true`)).json()) as { schema?: { data?: { serviceType?: string } } }
+  await expect.poll(async () => (await draft()).schema?.data?.serviceType, { timeout: 10_000 }).toBe('Physiotherapy')
+  expect((await page.request.post('/api/atelier/publish', { data: { pageId: id } })).ok()).toBe(true)
+
+  const url = `${baseURL}/svc-${run}`
+  const nodes = (await graphOf(page.request, `/svc-${run}`))['@graph']
+  // the name comes from the page title, never asked twice
+  expect(nodes.find((n) => n['@type'] === 'Service')).toMatchObject({ name: `Sports physio ${run}`, '@id': `${url}#mainentity`, provider: { '@id': `${baseURL}/#organization` }, serviceType: 'Physiotherapy' })
+  expect(nodes.find((n) => n['@type'] === 'WebPage')!.mainEntity).toEqual({ '@id': `${url}#mainentity` })
+})
+
+test('a typed FAQ wins over the FAQ blocks, and custom breadcrumbs are per locale (FR-SCHEMA-05)', async ({ baseURL, request }) => {
+  await publishBilingual(
+    request,
+    {
+      slug: `tfaq-${run}`,
+      schema: { breadcrumbs: { items: [{ label: 'Home', url: '/' }, { label: 'Typed FAQ' }], mode: 'custom' }, faq: [{ answer: 'Typed answer', question: 'Same?' }] },
+      sections: [{ blockType: 'faq', items: [{ answer: 'Block answer', question: 'Same?' }] }],
+      title: 'Typed FAQ',
+    },
+    { slug: `tfaq-ar-${run}`, schema: { breadcrumbs: { items: [{ label: 'الرئيسية', url: '/ar' }] } }, title: 'أسئلة' },
+  )
+  const nodes = (await graphOf(request, `/tfaq-${run}`))['@graph']
+  const faq = nodes.filter((n) => n['@type'] === 'FAQPage')
+  expect(faq).toHaveLength(1)
+  expect(faq[0].mainEntity).toEqual([{ name: 'Same?', '@type': 'Question', acceptedAnswer: { '@type': 'Answer', text: 'Typed answer' } }])
+  expect(nodes.find((n) => n['@type'] === 'BreadcrumbList')!.itemListElement).toEqual([
+    { name: 'Home', '@type': 'ListItem', item: `${baseURL}/`, position: 1 },
+    { name: 'Typed FAQ', '@type': 'ListItem', item: `${baseURL}/tfaq-${run}`, position: 2 },
+  ])
+  const ar = (await graphOf(request, `/ar/tfaq-ar-${run}`))['@graph']
+  expect(ar.find((n) => n['@type'] === 'BreadcrumbList')!.itemListElement).toEqual([{ name: 'الرئيسية', '@type': 'ListItem', item: `${baseURL}/ar`, position: 1 }])
+})
+
+test('a host route adds its own Article to the site graph (FR-SCHEMA-06)', async ({ baseURL, request }) => {
+  const nodes = (await graphOf(request, '/blog/hello'))['@graph']
+  const org = { '@id': `${baseURL}/#organization` }
+  expect(nodes.map((n) => n['@id'])).toEqual(expect.arrayContaining([org['@id'], `${baseURL}/#website`, `${baseURL}/blog/hello#article`]))
+  expect(nodes.find((n) => n['@type'] === 'Article')).toMatchObject({ author: org, headline: 'Hello', publisher: org })
+})
