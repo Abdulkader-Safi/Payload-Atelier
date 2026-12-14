@@ -223,6 +223,10 @@ export interface AtelierPage {
      */
     noindex?: boolean | null;
     /**
+     * Two or three plain sentences on what this page offers. AI tools read it in llms.txt and the structured data, and it stands in for the meta description when that is empty.
+     */
+    aiSummary?: string | null;
+    /**
      * Leaves the page out of sitemap.xml but still lets search engines index it.
      */
     excludeFromSitemap?: boolean | null;
@@ -521,6 +525,7 @@ export interface AtelierPagesSelect<T extends boolean = true> {
         shareImage?: T;
         canonical?: T;
         noindex?: T;
+        aiSummary?: T;
         excludeFromSitemap?: T;
       };
   generateSlug?: T;

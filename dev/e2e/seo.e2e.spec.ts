@@ -84,3 +84,14 @@ test('page settings have Content and SEO & AIO tabs, and no sections field (FR-S
   await expect.poll(async () => (await draft()).seo?.metaTitle, { timeout: 10_000 }).toBe('Typed meta title')
   expect((await draft()).sections).toHaveLength(1)
 })
+
+test('the AI summary stands in for an empty meta description (FR-AIO-03)', async ({ request }) => {
+  await publishBilingual(
+    request,
+    { slug: `sum-${run}`, seo: { aiSummary: 'A dental clinic in Dubai offering checkups.' }, title: 'Summary' },
+    { slug: `sum-ar-${run}`, seo: { aiSummary: 'ملخص', metaDescription: 'وصف' }, title: 'ملخص' },
+  )
+  expect(await head(request, `/sum-${run}`)).toContain('<meta name="description" content="A dental clinic in Dubai offering checkups."/>')
+  // a meta description of its own wins
+  expect(await head(request, `/ar/sum-ar-${run}`)).toContain('<meta name="description" content="وصف"/>')
+})

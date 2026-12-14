@@ -94,6 +94,16 @@ export const pagesCollection = (resolved: ResolvedOptions, hasMedia = true): Col
                   label: 'Hide from search engines',
                 },
                 {
+                  name: 'aiSummary',
+                  type: 'textarea',
+                  admin: {
+                    description:
+                      'Two or three plain sentences on what this page offers. AI tools read it in llms.txt and the structured data, and it stands in for the meta description when that is empty.',
+                  },
+                  label: 'AI summary',
+                  maxLength: 300,
+                },
+                {
                   name: 'excludeFromSitemap',
                   type: 'checkbox',
                   admin: { description: 'Leaves the page out of sitemap.xml but still lets search engines index it.' },

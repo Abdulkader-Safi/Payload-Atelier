@@ -7,6 +7,7 @@ import { safeUrl } from '../lib/safe-url.js'
 import { localesOf, localizedPath } from '../rsc/resolvePage.js'
 
 type Seo = {
+  aiSummary?: null | string
   canonical?: null | string
   metaDescription?: null | string
   metaTitle?: null | string
@@ -72,7 +73,8 @@ export const pageMetadata = async ({
   const { defaultLocale, locales } = localesOf(payload.config)
   const seo = (page.seo ?? {}) as Seo
   const title = seo.metaTitle || (typeof page.title === 'string' ? page.title : '')
-  const description = seo.metaDescription || undefined
+  // the AI summary stands in for an empty meta description (FR-AIO-03)
+  const description = seo.metaDescription || seo.aiSummary || undefined
 
   // Every locale the page has a path in, for hreflang (FR-SEO-02). One small read.
   const all = locales.length
