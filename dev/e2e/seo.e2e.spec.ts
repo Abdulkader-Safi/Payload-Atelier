@@ -18,8 +18,12 @@ const publishBilingual = async (request: APIRequestContext, en: object, ar: obje
   return id
 }
 
+// Next streams metadata into the body for browsers when it isn't ready in time, and keeps it in
+// <head> for crawlers that need it there (Bingbot, Twitterbot...). Check what a crawler gets.
+const CRAWLER = 'Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)'
+
 const head = async (request: APIRequestContext, path: string) => {
-  const res = await request.get(path)
+  const res = await request.get(path, { headers: { 'User-Agent': CRAWLER } })
   expect(res.status(), path).toBe(200)
   const html = await res.text()
   return html.slice(0, html.indexOf('</head>'))
