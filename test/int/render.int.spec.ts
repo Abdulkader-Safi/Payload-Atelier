@@ -49,9 +49,10 @@ describe(`resolvePage (${process.env.DATABASE_URL || 'sqlite'})`, () => {
     expect(await resolvePage({ payload, segments: ['en', 'x'] })).toEqual({ kind: 'redirect', to: '/x' })
     // an encoded `//host` must stay a path on this site
     expect(await resolvePage({ payload, segments: ['en', '%2F%2Fevil.com'] })).toEqual({ kind: 'redirect', to: '/%2F%2Fevil.com' })
-    await payload.create({ collection, data: { title: `Draft only ${run}` }, draft: true, locale: 'en' })
+    const draft = await payload.create({ collection, data: { title: `Draft only ${run}` }, draft: true, locale: 'en' })
     expect(await resolvePage({ payload, segments: [`draft-only-${run}`] })).toBeNull()
-    expect(await resolvePage({ draft: true, payload, segments: [`draft-only-${run}`] })).toMatchObject({ kind: 'page' })
+    // the preview finds the draft by the id its token grants
+    expect(await resolvePage({ payload, previewId: String(draft.id), segments: [`draft-only-${run}`] })).toMatchObject({ kind: 'page', page: { id: draft.id } })
     expect(await resolvePage({ payload, segments: ['no', 'such', 'page'] })).toBeNull()
   })
 

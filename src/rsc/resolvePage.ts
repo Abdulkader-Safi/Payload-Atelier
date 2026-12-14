@@ -41,17 +41,19 @@ export type ResolvedPage =
 /**
  * The lookup behind the public route (FR-RENDER-04): published page by path
  * and locale, else null. Redirects (M7) and type indexes (M6) slot in here.
- * `draft` is for the preview only; public callers never pass it.
+ * `previewId` is for the preview only, after its token checked out: that page's latest
+ * draft, found by id because a draft can change its slug. Public callers never pass it.
  */
 export const resolvePage = async ({
-  draft = false,
   payload,
+  previewId,
   segments,
 }: {
-  draft?: boolean
   payload: Payload
+  previewId?: string
   segments: string[] | undefined
 }): Promise<null | ResolvedPage> => {
+  const draft = previewId !== undefined
   const atelier = getAtelier(payload.config)
   if (!atelier?.enabled) {
     return null
@@ -77,7 +79,7 @@ export const resolvePage = async ({
     where: {
       and: [
         // the home page's path is only stored in locales it was saved in
-        split.path === '/' ? { isHome: { equals: true } } : { path: { equals: split.path } },
+        draft ? { id: { equals: previewId } } : split.path === '/' ? { isHome: { equals: true } } : { path: { equals: split.path } },
         ...(draft ? [] : [{ _status: { equals: 'published' } }]),
       ],
     },
@@ -87,4 +89,10 @@ export const resolvePage = async ({
     return null
   }
   return { kind: 'page', locale, page, rtl: locales.find((l) => l.code === locale)?.rtl ?? false }
+}
+
+/** A page's public URL path in a locale: the default locale has no prefix (FR-I18N-04). */
+export const localizedPath = (path: string, locale: string | undefined, defaultLocale: string | undefined) => {
+  const prefix = locale && locale !== defaultLocale ? `/${locale}` : ''
+  return prefix && path === '/' ? prefix : `${prefix}${path}`
 }

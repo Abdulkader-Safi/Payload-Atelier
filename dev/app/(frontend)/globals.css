@@ -1,0 +1,3 @@
+@import 'tailwindcss';
+/* A host imports '@binafold/payload-atelier/tailwind.css' (README); the dev app loads the plugin from src/ */
+@import '../../../src/styles/tailwind.css';

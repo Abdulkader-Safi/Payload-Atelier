@@ -112,6 +112,8 @@ test('editing a published page shows unpublished changes until Publish', async (
 
   await page.getByRole('button', { name: 'Publish' }).click()
   await expect(badge).toHaveText('Published')
+  const live = await page.getByRole('link', { name: 'View live' }).getAttribute('href')
+  expect(await (await page.request.get(live!)).text()).toContain('Edited heading')
   const res = await page.request.get(`/api/atelier-pages/${id}?depth=0`)
   expect(((await res.json()) as { sections: { heading: string }[] }).sections[0].heading).toBe('Edited heading')
 })

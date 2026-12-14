@@ -7,6 +7,7 @@ import { BlockPicker } from './BlockPicker.js'
 import { EditorShell } from './EditorShell.js'
 import { type BlockMeta, editorReducer, initialState, newRow, type Row, rowLabel } from './editorState.js'
 import { useConfig } from './payload-ui.js'
+import { Preview } from './Preview.js'
 import { RowSettings } from './RowSettings.js'
 import { createSaver, type SaveState } from './saver.js'
 import { SectionList } from './SectionList.js'
@@ -18,13 +19,17 @@ export type EditorClientProps = {
   collectionSlug: string
   docId: string
   docPermissions?: SanitizedDocumentPermissions
+  /** The published page's URL in this locale, when there is one. */
+  liveUrl?: string
   locale?: string
+  /** The draft page with a preview token: what the iframe shows. */
+  previewUrl: string
   sections: Row[]
   status: PageStatus
   title: string
 }
 
-export const EditorClient = ({ backHref, blocks, collectionSlug, docId, docPermissions, locale, sections, status: initialStatus, title }: EditorClientProps) => {
+export const EditorClient = ({ backHref, blocks, collectionSlug, docId, docPermissions, liveUrl, locale, previewUrl, sections, status: initialStatus, title }: EditorClientProps) => {
   const [state, dispatch] = useReducer(editorReducer, sections, initialState)
   const bySlug = new Map(blocks.map((b) => [b.slug, b]))
   const list = useRef<HTMLOListElement>(null)
@@ -38,10 +43,18 @@ export const EditorClient = ({ backHref, blocks, collectionSlug, docId, docPermi
   const [publishing, setPublishing] = useState(false)
   /** Where the picker inserts, or null when it's closed. */
   const [pickAt, setPickAt] = useState<null | number>(null)
+  const frame = useRef<HTMLIFrameElement>(null)
+  const [refreshing, setRefreshing] = useState(false)
+  const [stylesOk, setStylesOk] = useState(true)
   const saver = useMemo(() => {
     const url = `${api}/${collectionSlug}/${encodeURIComponent(docId)}?draft=true&autosave=true&depth=0${locale ? `&locale=${locale}` : ''}`
     return createSaver<Row[]>({
-      onSaved: () => setStatus((s) => (s === 'draft' ? 'draft' : 'changed')),
+      onSaved: () => {
+        setStatus((s) => (s === 'draft' ? 'draft' : 'changed'))
+        // the draft is stored: the preview re-renders it (FR-EDIT-04)
+        setRefreshing(true)
+        frame.current?.contentWindow?.postMessage({ type: 'atelier:refresh' }, window.location.origin)
+      },
       onState: setSaveState,
       save: async (rows) => {
         const res = await fetch(url, {
@@ -63,6 +76,25 @@ export const EditorClient = ({ backHref, blocks, collectionSlug, docId, docPermi
       saver.schedule(state.sections)
     }
   }, [saver, sections, state.sections])
+
+  // Messages from the preview, accepted only from its own window and origin (FR-EDIT-08).
+  useEffect(() => {
+    const onMessage = (e: MessageEvent) => {
+      if (e.source !== frame.current?.contentWindow || e.origin !== window.location.origin) {
+        return
+      }
+      const data = e.data as { blockId?: string; stylesOk?: boolean; type?: string }
+      if (data.type === 'atelier:select' && data.blockId) {
+        dispatch({ id: data.blockId, type: 'select' })
+      } else if (data.type === 'atelier:ready') {
+        setStylesOk(data.stylesOk !== false)
+      } else if (data.type === 'atelier:painted') {
+        setRefreshing(false)
+      }
+    }
+    window.addEventListener('message', onMessage)
+    return () => window.removeEventListener('message', onMessage)
+  }, [])
 
   // Leaving with an unsaved change asks first.
   useEffect(() => {
@@ -101,8 +133,19 @@ export const EditorClient = ({ backHref, blocks, collectionSlug, docId, docPermi
   return (
     <EditorShell
       backHref={backHref}
+      preview={<Preview loading={refreshing} ref={frame} stylesOk={stylesOk} title={title} url={previewUrl} />}
       title={title}
-      toolbar={<Toolbar onPublish={publish} onRetry={() => void saver.retry()} publishing={publishing} saveState={saveState} status={status} />}
+      toolbar={
+        <Toolbar
+          liveUrl={liveUrl}
+          onPublish={publish}
+          onRetry={() => void saver.retry()}
+          previewUrl={previewUrl}
+          publishing={publishing}
+          saveState={saveState}
+          status={status}
+        />
+      }
     >
       {selected ? (
         <section aria-label="Section settings" className="atelier-settings">

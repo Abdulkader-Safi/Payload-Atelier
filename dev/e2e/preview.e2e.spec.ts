@@ -1,0 +1,73 @@
+import { expect, type Page, test } from '@playwright/test'
+
+import { devUser } from '../helpers/credentials.js'
+
+// The live preview (FR-EDIT-03 to FR-EDIT-05, FR-EDIT-08, NFR-01).
+const open = async (page: Page, sections: object[]) => {
+  expect((await page.request.post('/api/users/login', { data: devUser })).ok()).toBe(true)
+  const res = await page.request.post('/api/atelier-pages', { data: { sections, title: `Preview ${Date.now().toString(36)}` } })
+  expect(res.status(), await res.text()).toBe(201)
+  const { id } = ((await res.json()) as { doc: { id: number | string } }).doc
+  await page.goto(`/admin/atelier/atelier-pages/${id}?locale=en`)
+  const frame = page.frameLocator('iframe[title^="Preview of"]')
+  return { id, frame }
+}
+
+test('the preview shows the draft and follows typing within 1 s (FR-EDIT-04, NFR-01)', async ({ page }) => {
+  const { frame } = await open(page, [{ blockType: 'hero', heading: 'Draft heading' }])
+  // the real page: the site's layout and Tailwind styles around the draft (FR-EDIT-03)
+  await expect(frame.locator('[data-layout="site"]')).toBeVisible()
+  await expect(frame.getByRole('heading', { name: 'Draft heading' })).toBeVisible()
+  await expect(page.locator('.atelier-frame__warning')).toHaveCount(0)
+
+  await page.locator('.atelier-row').first().click()
+  const field = page.locator('#field-sections__0__heading')
+  const timings: number[] = []
+  for (const text of ['First edit', 'Second edit', 'Third edit']) {
+    await field.fill(text)
+    const typed = Date.now()
+    await expect(frame.getByRole('heading', { name: text })).toBeVisible({ timeout: 5000 })
+    timings.push(Date.now() - typed)
+  }
+  console.log(`[atelier] preview latency ms: ${timings.join(', ')}`)
+  expect(Math.max(...timings)).toBeLessThan(1000)
+})
+
+test('clicking a section in the preview selects it (FR-EDIT-08)', async ({ page }) => {
+  const { frame } = await open(page, [
+    { blockType: 'hero', heading: 'First section' },
+    { blockType: 'richText', heading: 'The FAQ' },
+  ])
+  await frame.getByRole('heading', { name: 'The FAQ' }).click()
+  await expect(page.locator('#field-sections__0__heading')).toHaveValue('The FAQ')
+})
+
+test('an update keeps the preview scrolled where it was (FR-EDIT-05)', async ({ page }) => {
+  const filler = Array.from({ length: 8 }, (_, i) => ({ blockType: 'hero', heading: `Filler ${i}` }))
+  const { frame } = await open(page, [...filler, { blockType: 'hero', heading: 'Footer section' }])
+  const footer = frame.getByRole('heading', { name: 'Footer section' })
+  await footer.scrollIntoViewIfNeeded()
+  const before = await frame.locator('html').evaluate(() => window.scrollY)
+  expect(before).toBeGreaterThan(0)
+  await footer.click()
+  await page.locator('#field-sections__0__heading').fill('Footer edited')
+  await expect(frame.getByRole('heading', { name: 'Footer edited' })).toBeInViewport()
+  expect(await frame.locator('html').evaluate(() => window.scrollY)).toBe(before)
+})
+
+test('hidden sections stay in the preview, dimmed', async ({ page }) => {
+  const { frame } = await open(page, [{ blockType: 'hero', heading: 'Now you see me', hidden: true }])
+  const block = frame.locator('[data-atelier-block]').first()
+  await expect(block).toBeVisible()
+  expect(Number(await block.evaluate((el) => getComputedStyle(el).opacity))).toBeLessThan(1)
+})
+
+test('Preview opens the draft and a bad token is a 404', async ({ page }) => {
+  await open(page, [{ blockType: 'hero', heading: 'Only in the draft' }])
+  const href = await page.getByRole('link', { name: 'Preview' }).getAttribute('href')
+  expect(href).toContain('atelier-preview=')
+  expect(await (await page.request.get(href!)).text()).toContain('Only in the draft')
+  expect((await page.request.get(href!.replace(/atelier-preview=[^&]+/, 'atelier-preview=forged'))).status()).toBe(404)
+  // a draft-only page has nothing live yet
+  await expect(page.getByRole('link', { name: 'View live' })).toHaveCount(0)
+})

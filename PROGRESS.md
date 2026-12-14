@@ -24,6 +24,9 @@ Build status against `docs/spec/06-build-spec.md`. Cards live in `docs/PayloadAt
 - 2026-12-13: added `examples/website/`, the website template with the packed plugin installed. Not in the signed-off spec; recorded as a dated change in 04 and 05 and regenerated into 06. Production build and the template's 4 Playwright tests pass with `atelier()` in its plugins.
 - 2026-12-13: token fields store the key as a string (`color.primary`) in a select marked `custom.atelierToken`, not `{ token: 'color.primary' }` as 04 describes. A Payload select can only hold a string. The renderer resolves marked fields to `var(--atelier-color-primary)`, so FR-TOKEN-03 behaves the same.
 - 2026-12-14: the editor gets the block list from its own server view, not from `GET /api/atelier/block-registry`. The endpoint's only job beyond that is filtering by page type, which arrives in M6, so it's built there with FR-TYPE-06. Block icons are Heroicons outline names (as in Filament); the editor draws the 12 the Filament blocks use from an inline map in `src/admin/icons.tsx`, with no icon library added.
+- 2026-12-14: the preview response doesn't send `X-Robots-Tag` or `Cache-Control: private, no-store`: a Next page can't set response headers. It sets `robots: noindex, nofollow` in its metadata instead, and `connection()` already keeps it out of any cache.
+- 2026-12-14: the toolbar's Preview and View live links arrived in M2 at Safi's request (planned with FR-PUB-05 in M3). Preview opens the draft with the editor's token; the signed share link and its endpoint are still M3.
+- 2026-12-14: the dev app now has Tailwind 4 (`dev/postcss.config.mjs`, `dev/app/(frontend)/globals.css`) like a host site, so the preview and the styles check run against real CSS.
 
 ## M0 spike results
 
@@ -92,5 +95,6 @@ Checked in `examples/website/` (plain website template, SQLite, default `autoGen
 | What | Result | Target | Where |
 |------|--------|--------|-------|
 | Preview pause-to-painted, 12 sections | median 580 ms, max 602 ms | 1 s | M2 Pro 16 GB, `next dev`, SQLite |
+| Editor preview, field fill to new heading visible in the iframe, 9 edits over 3 runs (`dev/e2e/preview.e2e.spec.ts`) | 798 to 809 ms | 1 s | M2 Pro 16 GB, `next dev`, SQLite; includes Playwright's polling |
 | Version rows after 100 autosaves | 2 | 1 draft row per document | all three adapters |
 | Version rows after 30 publish-and-edit cycles, `maxPerDoc: 20` | 20 (10 published, 10 drafts) | capped at 20 | all three adapters |

@@ -7,15 +7,19 @@ const statusText: Record<PageStatus, string> = { changed: 'Unpublished changes',
 const saveText: Partial<Record<SaveState, string>> = { failed: "Couldn't save", saved: 'Saved', saving: 'Saving', unsaved: 'Unsaved' }
 
 type Props = {
+  /** The published page; absent until the page is first published. */
+  liveUrl?: string
   onPublish: () => void
   onRetry: () => void
+  /** The draft, rendered with a preview token. */
+  previewUrl: string
   publishing: boolean
   saveState: SaveState
   status: PageStatus
 }
 
 /** Save state, page status and Publish (FR-EDIT-16, FR-EDIT-17). */
-export const Toolbar = ({ onPublish, onRetry, publishing, saveState, status }: Props) => {
+export const Toolbar = ({ liveUrl, onPublish, onRetry, previewUrl, publishing, saveState, status }: Props) => {
   const busy = saveState === 'unsaved' || saveState === 'saving' || saveState === 'failed'
   return (
     <>
@@ -27,6 +31,14 @@ export const Toolbar = ({ onPublish, onRetry, publishing, saveState, status }: P
           </button>
         ) : null}
       </span>
+      <a className="atelier-link" href={previewUrl} rel="noopener" target="_blank">
+        Preview
+      </a>
+      {liveUrl && status !== 'draft' ? (
+        <a className="atelier-link" href={liveUrl} rel="noopener" target="_blank">
+          View live
+        </a>
+      ) : null}
       <span className="atelier-badge" data-status={status}>
         {statusText[status]}
       </span>

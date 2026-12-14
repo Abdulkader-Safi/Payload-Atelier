@@ -5,6 +5,8 @@ import { notFound, redirect } from 'next/navigation.js'
 import type { BlockMeta, Row } from './editorState.js'
 
 import { getAtelier } from '../index.js'
+import { PREVIEW_PARAM, signPreviewToken } from '../lib/previewToken.js'
+import { localesOf, localizedPath } from '../rsc/resolvePage.js'
 import { EditorClient } from './EditorClient.js'
 
 /** `/admin/atelier/:collection/:id`. A root view, so the admin's nav isn't drawn (FR-EDIT-01). */
@@ -37,9 +39,25 @@ export async function AtelierEditorView({ initPageResult, params }: AdminViewSer
   }
 
   // The main document is what visitors see; `page` is the latest version, a draft after any autosave.
-  const live = await req.payload.findByID({ id, collection: atelier.collectionSlug, depth: 0, overrideAccess: false, select: { _status: true }, user: req.user })
-  const doc = page as { _status?: string; sections?: Row[]; title?: string }
-  const status = (live as { _status?: string })._status !== 'published' ? 'draft' : doc._status === 'draft' ? 'changed' : 'published'
+  const live = (await req.payload.findByID({
+    id,
+    collection: atelier.collectionSlug,
+    depth: 0,
+    locale: req.locale,
+    overrideAccess: false,
+    select: { _status: true, isHome: true, path: true },
+    user: req.user,
+  })) as { _status?: string; isHome?: boolean; path?: null | string }
+  const doc = page as { _status?: string; isHome?: boolean; path?: null | string; sections?: Row[]; title?: string }
+  const status = live._status !== 'published' ? 'draft' : doc._status === 'draft' ? 'changed' : 'published'
+
+  // The iframe loads the real route with a token for this page only (FR-EDIT-03).
+  const { defaultLocale } = localesOf(config)
+  const locale = req.locale ?? undefined
+  const token = signPreviewToken(req.payload.secret, id, Math.floor(Date.now() / 1000) + atelier.linkExpiry)
+  const previewUrl = `${localizedPath(doc.isHome ? '/' : doc.path || '/', locale, defaultLocale)}?${PREVIEW_PARAM}=${encodeURIComponent(token)}`
+  const livePath = live.isHome ? '/' : live.path
+  const liveUrl = status !== 'draft' && livePath ? localizedPath(livePath, locale, defaultLocale) : undefined
 
   const language = req.i18n.language
   const text = (label: Record<string, string> | string) => (typeof label === 'string' ? label : (label[language] ?? Object.values(label)[0] ?? ''))
@@ -60,7 +78,9 @@ export async function AtelierEditorView({ initPageResult, params }: AdminViewSer
       collectionSlug={collection}
       docId={id}
       docPermissions={permissions.collections?.[collection]}
-      locale={req.locale ?? undefined}
+      liveUrl={liveUrl}
+      locale={locale}
+      previewUrl={previewUrl}
       sections={doc.sections ?? []}
       status={status}
       title={doc.title || 'Untitled'}
