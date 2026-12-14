@@ -205,6 +205,9 @@ export interface AtelierPage {
    * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
   generateSlug?: boolean | null;
+  /**
+   * The last part of the page's web address: example.com/your-slug. Leave it empty to make one from the title. Each language has its own.
+   */
   slug: string;
   path?: string | null;
   isHome?: boolean | null;
@@ -214,6 +217,32 @@ export interface AtelierPage {
   layout?: string | null;
   firstPublishedAt?: string | null;
   lastPublishedAt?: string | null;
+  seo?: {
+    /**
+     * Around 60 characters. Falls back to the page title.
+     */
+    metaTitle?: string | null;
+    /**
+     * Around 155 characters.
+     */
+    metaDescription?: string | null;
+    /**
+     * 1200 by 630 is the safe size. Falls back to the site default.
+     */
+    shareImage?: (number | null) | Media;
+    /**
+     * Leave empty to use this page's own address.
+     */
+    canonical?: string | null;
+    /**
+     * Adds a noindex tag and drops the page from the sitemap. The page stays public.
+     */
+    noindex?: boolean | null;
+    /**
+     * Leaves the page out of sitemap.xml but still lets search engines index it.
+     */
+    excludeFromSitemap?: boolean | null;
+  };
   sections?:
     | (
         | {
@@ -491,6 +520,16 @@ export interface AtelierPagesSelect<T extends boolean = true> {
   layout?: T;
   firstPublishedAt?: T;
   lastPublishedAt?: T;
+  seo?:
+    | T
+    | {
+        metaTitle?: T;
+        metaDescription?: T;
+        shareImage?: T;
+        canonical?: T;
+        noindex?: T;
+        excludeFromSitemap?: T;
+      };
   sections?:
     | T
     | {

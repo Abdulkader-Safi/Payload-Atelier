@@ -36,7 +36,7 @@ const time = (name: string): Field => ({
 const isLocal = (data: Record<string, unknown> | undefined) => (data?.type ?? 'Organization') !== 'Organization'
 
 /** The organisation behind the site, for the JSON-LD graph, share images and llms.txt (FR-SCHEMA-01). */
-export const siteGlobal = (resolved: ResolvedOptions): GlobalConfig => ({
+export const siteGlobal = (resolved: ResolvedOptions, hasMedia = true): GlobalConfig => ({
   slug: SITE_SLUG,
   access: { read: () => true, update: resolved.options.access?.site ?? isAdminUser },
   admin: { group: 'Atelier' },
@@ -62,6 +62,8 @@ export const siteGlobal = (resolved: ResolvedOptions): GlobalConfig => ({
               options: SITE_TYPES.map((value) => ({ label: value.replace(/(?<=[a-z])(?=[A-Z])/g, ' '), value })),
             },
             urlField({ name: 'url', admin: { description: "The site's home address. Empty means the server URL." } }),
+            ...((hasMedia
+              ? [
             {
               name: 'logo',
               type: 'upload',
@@ -74,6 +76,8 @@ export const siteGlobal = (resolved: ResolvedOptions): GlobalConfig => ({
               admin: { description: 'Used when a page has no share image of its own.' },
               relationTo: resolved.mediaCollection as never,
             },
+                ]
+              : []) as Field[]),
             {
               name: 'sameAs',
               type: 'array',

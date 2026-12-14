@@ -1,0 +1,68 @@
+import { type APIRequestContext, expect, test } from '@playwright/test'
+
+import { devUser } from '../helpers/credentials.js'
+
+// Head tags and the sitemap (FR-SEO-01 to FR-SEO-04).
+const run = Date.now().toString(36)
+
+const publishBilingual = async (request: APIRequestContext, en: object, ar: object) => {
+  expect((await request.post('/api/users/login', { data: devUser })).ok()).toBe(true)
+  const created = await request.post('/api/atelier-pages?locale=en&draft=true', {
+    data: { sections: [{ blockType: 'hero', heading: 'SEO' }], ...en },
+  })
+  expect(created.status(), await created.text()).toBe(201)
+  const { id } = ((await created.json()) as { doc: { id: number | string } }).doc
+  const patched = await request.patch(`/api/atelier-pages/${id}?locale=ar&draft=true`, { data: ar })
+  expect(patched.ok(), await patched.text()).toBe(true)
+  expect((await request.post('/api/atelier/publish', { data: { pageId: id } })).ok()).toBe(true)
+  return id
+}
+
+const head = async (request: APIRequestContext, path: string) => {
+  const res = await request.get(path)
+  expect(res.status(), path).toBe(200)
+  const html = await res.text()
+  return html.slice(0, html.indexOf('</head>'))
+}
+
+test('a bilingual page has title, description, canonical, hreflang, Open Graph and Twitter tags', async ({ baseURL, request }) => {
+  await publishBilingual(
+    request,
+    { slug: `seo-${run}`, seo: { metaDescription: 'English description', metaTitle: 'English meta title' }, title: 'English title' },
+    { slug: `seo-ar-${run}`, seo: { metaDescription: 'وصف عربي' }, title: 'عنوان عربي' },
+  )
+  const en = await head(request, `/seo-${run}`)
+  const enUrl = `${baseURL}/seo-${run}`
+  const arUrl = `${baseURL}/ar/${encodeURIComponent(`seo-ar-${run}`)}`.replace(/%2D/g, '-')
+  expect(en).toContain('<title>English meta title</title>')
+  expect(en).toContain('<meta name="description" content="English description"/>')
+  expect(en).toContain(`<link rel="canonical" href="${enUrl}"/>`)
+  expect(en).toContain(`<link rel="alternate" hrefLang="en" href="${enUrl}"/>`)
+  expect(en).toContain(`<link rel="alternate" hrefLang="ar" href="${arUrl}"/>`)
+  expect(en).toContain(`<link rel="alternate" hrefLang="x-default" href="${enUrl}"/>`)
+  expect(en).toContain('<meta property="og:title" content="English meta title"/>')
+  expect(en).toContain(`<meta property="og:url" content="${enUrl}"/>`)
+  expect(en).toContain('<meta name="twitter:card" content="summary"/>')
+  expect(en).toContain('<meta name="twitter:title" content="English meta title"/>')
+  expect(en).not.toContain('name="robots"')
+
+  // no meta title in Arabic: the page title is used (FR-SEO-03)
+  const ar = await head(request, `/ar/seo-ar-${run}`)
+  expect(ar).toContain('<title>عنوان عربي</title>')
+  expect(ar).toContain('<meta name="description" content="وصف عربي"/>')
+  expect(ar).toContain(`<link rel="canonical" href="${arUrl}"/>`)
+})
+
+test('noindex on Arabic only: Arabic gets a robots tag and leaves the sitemap, English stays (FR-SEO-04)', async ({ request }) => {
+  await publishBilingual(request, { slug: `idx-${run}`, title: 'Indexed' }, { slug: `noidx-${run}`, seo: { noindex: true }, title: 'غير مفهرس' })
+  expect(await head(request, `/ar/noidx-${run}`)).toContain('<meta name="robots" content="noindex, follow"/>')
+  expect(await head(request, `/idx-${run}`)).not.toContain('name="robots"')
+  const sitemap = await (await request.get('/sitemap.xml')).text()
+  expect(sitemap).toContain(`/idx-${run}</loc>`)
+  expect(sitemap).not.toContain(`noidx-${run}`)
+})
+
+test('the canonical field overrides the page URL', async ({ request }) => {
+  await publishBilingual(request, { slug: `canon-${run}`, seo: { canonical: 'https://example.com/elsewhere' }, title: 'Canonical' }, { slug: `canon-ar-${run}`, title: 'قانوني' })
+  expect(await head(request, `/canon-${run}`)).toContain('<link rel="canonical" href="https://example.com/elsewhere"/>')
+})

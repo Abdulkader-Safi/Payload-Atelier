@@ -27,6 +27,8 @@ export const atelier =
   (options: AtelierOptions = {}) =>
   (config: Config): Config => {
     const resolved = resolveOptions(options)
+    // Upload fields (share image, logo) need the media collection; a site without one still works.
+    const hasMedia = (config.collections ?? []).some((c) => c.slug === resolved.mediaCollection)
 
     // Collections and fields are added whether or not the plugin is enabled,
     // so turning it off generates no migration (FR-INSTALL-05). Views,
@@ -45,9 +47,9 @@ export const atelier =
           },
         },
       },
-      collections: [...(config.collections ?? []), pagesCollection(resolved)],
+      collections: [...(config.collections ?? []), pagesCollection(resolved, hasMedia)],
       custom: { ...config.custom, atelier: resolved },
       endpoints: [...(config.endpoints ?? []), ...(resolved.enabled ? publishEndpoints(resolved) : [])],
-      globals: [...(config.globals ?? []), siteGlobal(resolved)],
+      globals: [...(config.globals ?? []), siteGlobal(resolved, hasMedia)],
     }
   }

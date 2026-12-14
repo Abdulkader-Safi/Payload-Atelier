@@ -1,4 +1,4 @@
-import type { Access, CollectionConfig, CollectionSlug, FieldHook } from 'payload'
+import type { Access, CollectionConfig, Field, FieldHook } from 'payload'
 
 import { slugField, ValidationError } from 'payload'
 
@@ -6,6 +6,7 @@ import type { ResolvedOptions } from '../options.js'
 
 import { publishAccess, publishDates } from '../hooks/publish.js'
 import { keyField } from '../lib/keyField.js'
+import { urlField } from '../lib/safe-url.js'
 import { toPayloadBlocks } from '../registry/blocks.js'
 
 /** Keeps letters and digits in any script, so an Arabic title gives an Arabic slug. */
@@ -37,7 +38,7 @@ export const isAdminUser: Access = ({ req }) => req.user?.collection === req.pay
 
 const publishedOrAdmin: Access = (args) => (isAdminUser(args) ? true : { _status: { equals: 'published' } })
 
-export const pagesCollection = (resolved: ResolvedOptions): CollectionConfig => {
+export const pagesCollection = (resolved: ResolvedOptions, hasMedia = true): CollectionConfig => {
   const { access = {} } = resolved.options
   const layoutKeys = Object.keys(resolved.layouts)
 
@@ -56,7 +57,26 @@ export const pagesCollection = (resolved: ResolvedOptions): CollectionConfig => 
     },
     fields: [
       { name: 'title', type: 'text', localized: true, required: true },
-      slugField({ localized: true, slugify: ({ valueToSlugify }) => slugify(valueToSlugify) }),
+      slugField({
+        localized: true,
+        // FR-SEO-05: say what the slug is and where it shows, in plain words
+        overrides: (row) => ({
+          ...row,
+          fields: row.fields.map((f) =>
+            'name' in f && f.name === 'slug' && f.type === 'text'
+              ? {
+                  ...f,
+                  admin: {
+                    ...f.admin,
+                    description:
+                      "The last part of the page's web address: example.com/your-slug. Leave it empty to make one from the title. Each language has its own.",
+                  },
+                }
+              : f,
+          ),
+        }),
+        slugify: ({ valueToSlugify }) => slugify(valueToSlugify),
+      }),
       {
         name: 'path',
         type: 'text',
@@ -93,13 +113,79 @@ export const pagesCollection = (resolved: ResolvedOptions): CollectionConfig => 
         admin: { position: 'sidebar', readOnly: true },
       },
       {
+        name: 'seo',
+        type: 'group',
+        fields: [
+          {
+            name: 'metaTitle',
+            type: 'text',
+            admin: { description: 'Around 60 characters. Falls back to the page title.' },
+            maxLength: 70,
+          },
+          { name: 'metaDescription', type: 'textarea', admin: { description: 'Around 155 characters.' }, maxLength: 180 },
+          ...(hasMedia
+            ? [
+          {
+            name: 'shareImage',
+            type: 'upload',
+            admin: { description: '1200 by 630 is the safe size. Falls back to the site default.' },
+            label: 'Social share image',
+            relationTo: resolved.mediaCollection as never,
+          },
+              ] as Field[]
+            : []),
+          urlField({ name: 'canonical', admin: { description: "Leave empty to use this page's own address." }, label: 'Canonical URL' }),
+          {
+            name: 'noindex',
+            type: 'checkbox',
+            admin: { description: 'Adds a noindex tag and drops the page from the sitemap. The page stays public.' },
+            label: 'Hide from search engines',
+          },
+          {
+            name: 'excludeFromSitemap',
+            type: 'checkbox',
+            admin: { description: 'Leaves the page out of sitemap.xml but still lets search engines index it.' },
+          },
+        ],
+        label: 'SEO',
+        localized: true,
+      },
+      {
         name: 'sections',
         type: 'blocks',
         blocks: toPayloadBlocks(resolved.registry, resolved.tokens, resolved.mediaCollection),
       },
     ],
     hooks: {
-      beforeChange: [publishDates],
+      beforeChange: [
+        publishDates,
+        // FR-SEO-05: a slug is unique per locale. Payload's index refuses duplicates too, but
+        // with a generic message; this one names the clashing page. Runs after the field hooks,
+        // so a slug generated from the title is checked as well.
+        async ({ data, originalDoc, req }) => {
+          const slug = data?.slug as string | undefined
+          if (!slug || slug === originalDoc?.slug) {
+            return data
+          }
+          const { docs } = await req.payload.find({
+            collection: resolved.collectionSlug,
+            depth: 0,
+            limit: 1,
+            locale: req.locale ?? undefined,
+            overrideAccess: true,
+            req,
+            select: { title: true },
+            where: { and: [{ slug: { equals: slug } }, ...(originalDoc?.id ? [{ id: { not_equals: originalDoc.id } }] : [])] },
+          })
+          if (docs.length) {
+            throw new ValidationError({
+              collection: resolved.collectionSlug,
+              errors: [{ message: `"${String((docs[0] as { title?: unknown }).title)}" already uses the slug "${slug}"`, path: 'slug' }],
+            })
+          }
+          return data
+        },
+      ],
       beforeOperation: [publishAccess(access.publish ?? access.update ?? isAdminUser, resolved.collectionSlug)],
       beforeValidate: [
         // One home page per site. A query, so it works the same on every adapter.
