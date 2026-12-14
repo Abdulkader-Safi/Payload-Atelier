@@ -8,5 +8,6 @@ export {
   useConfig,
   useDocumentInfo,
   useForm,
+  useFormFields,
   useServerFunctions,
 } from '@payloadcms/ui'

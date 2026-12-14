@@ -87,3 +87,39 @@ test('a section hidden on mobile shows on desktop and tablet only, and the list 
   await page.getByRole('group', { name: 'Preview width' }).getByRole('button', { name: 'Desktop' }).click()
   await expect.poll(() => block.evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(1)
 })
+
+test('responsive fields edit the device the preview shows, and Reset brings back the inherited value (FR-RESP-03)', async ({ page }) => {
+  expect((await page.request.post('/api/users/login', { data: devUser })).ok()).toBe(true)
+  const res = await page.request.post('/api/atelier-pages', { data: { sections: [{ blockType: 'hero', heading: 'Device fields', padding: { desktop: 'loose' } }], title: `Resp editor ${run}` } })
+  const { id } = ((await res.json()) as { doc: { id: number | string } }).doc
+  const stored = async () =>
+    ((await (await page.request.get(`/api/atelier-pages/${id}?draft=true&depth=0`)).json()) as { sections: { padding: Record<string, null | string> }[] }).sections[0].padding
+  await page.setViewportSize({ height: 1000, width: 1600 })
+  await page.goto(`/admin/atelier/atelier-pages/${id}?locale=en`)
+  const widths = page.getByRole('group', { name: 'Preview width' })
+  const block = page.frameLocator('iframe[title^="Preview of"]').locator('[data-atelier-block]').first()
+  const pad = () => block.evaluate((el) => getComputedStyle(el).paddingTop)
+
+  await page.locator('.atelier-row').first().click()
+  await page.getByRole('button', { name: 'Toggle block' }).first().click()
+  const spacing = page.locator('.atelier-responsive').filter({ hasText: 'Vertical spacing' })
+  await expect(spacing.locator('.atelier-badge')).toHaveText('Desktop')
+  const desktopPad = await pad()
+
+  await widths.getByRole('button', { name: 'Mobile' }).click()
+  await expect(spacing.locator('.atelier-badge')).toHaveText('Mobile')
+  // nothing set for mobile yet: the inherited desktop value shows as the placeholder
+  await expect(spacing).toContainText('Loose (from desktop)')
+  await spacing.locator('#field-sections__0__padding__mobile').click()
+  await page.getByRole('option', { name: 'None', exact: true }).click()
+  await expect(spacing).toContainText('Set for mobile')
+  await expect.poll(stored, { timeout: 10_000 }).toMatchObject({ desktop: 'loose', mobile: 'none' })
+  expect((await stored()).tablet ?? null).toBeNull()
+  await expect.poll(pad).toBe('0px')
+
+  await spacing.getByRole('button', { name: 'Reset' }).click()
+  await expect.poll(async () => (await stored()).mobile ?? null, { timeout: 10_000 }).toBeNull()
+  await expect.poll(pad).toBe(desktopPad)
+  await expect(spacing).not.toContainText('Set for mobile')
+  await widths.getByRole('button', { name: 'Desktop' }).click()
+})

@@ -60,6 +60,9 @@ const css = `
 .atelier-widths button{border:0;background:none;color:inherit;font:inherit;font-size:.85em;padding:.3rem .6rem;cursor:pointer}
 .atelier-widths button[aria-pressed=true]{background:var(--theme-elevation-150)}
 .atelier-locale{font:inherit;font-size:.85em;padding:.3rem .4rem;border:1px solid var(--theme-elevation-150);border-radius:4px;background:var(--theme-bg);color:inherit}
+.atelier-responsive{margin-block:.5rem;border:0;padding:0}
+.atelier-responsive__head{display:flex;align-items:center;gap:.5rem;margin-bottom:.25rem;font-size:.85em}
+.atelier-responsive[data-overridden] .atelier-badge{background:var(--theme-success-100);color:var(--theme-success-800)}
 .atelier-small{display:none;padding:2rem;max-width:32rem;margin:auto}
 @media (width < 1024px){.atelier-editor{display:none}.atelier-small{display:block}}
 `

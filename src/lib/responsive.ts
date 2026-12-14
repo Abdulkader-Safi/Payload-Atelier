@@ -6,6 +6,12 @@ export type Device = (typeof DEVICES)[number]
 export type Responsive<T = unknown> = Partial<Record<Device, null | T>>
 
 const LABELS: Record<Device, string> = { desktop: 'Desktop', mobile: 'Mobile', tablet: 'Tablet' }
+/** The device a viewport width falls in, by the breakpoints (FR-RESP-02). */
+export const deviceFor = (width: number, breakpoints: { mobile: number; tablet: number }): Device =>
+  width > breakpoints.tablet ? 'desktop' : width > breakpoints.mobile ? 'tablet' : 'mobile'
+
+export const DEVICE_LABELS = LABELS
+
 export const DEVICE_OPTIONS = DEVICES.map((value) => ({ label: LABELS[value], value }))
 
 /**
@@ -17,7 +23,8 @@ export const responsiveField = (field: { name: string } & Field): GroupField =>
   ({
     name: field.name,
     type: 'group',
-    admin: { description: 'Desktop applies everywhere; Tablet and Mobile override it on smaller screens.' },
+    // the editor shows one device at a time, following the width switcher (FR-RESP-03)
+    admin: { components: { Field: '@binafold/payload-atelier/client#ResponsiveField' } },
     custom: { atelierResponsive: true },
     fields: DEVICES.map((device) => ({
       ...field,

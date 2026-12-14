@@ -3,7 +3,9 @@ import type { SanitizedDocumentPermissions } from 'payload'
 
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 
+import { deviceFor } from '../lib/responsive.js'
 import { BlockPicker } from './BlockPicker.js'
+import { DeviceContext } from './device.js'
 import { EditorShell } from './EditorShell.js'
 import { type BlockMeta, editorReducer, initialState, newRow, type Row, rowLabel } from './editorState.js'
 import { useConfig } from './payload-ui.js'
@@ -17,6 +19,8 @@ import { type PageStatus, Toolbar } from './Toolbar.js'
 export type EditorClientProps = {
   backHref: string
   blocks: BlockMeta[]
+  /** Responsive breakpoints, so responsive fields edit the device the preview shows (FR-RESP-03). */
+  breakpoints: { mobile: number; tablet: number }
   collectionSlug: string
   docId: string
   docPermissions?: SanitizedDocumentPermissions
@@ -34,7 +38,7 @@ export type EditorClientProps = {
   widths: number[]
 }
 
-export const EditorClient = ({ backHref, blocks, collectionSlug, docId, docPermissions, liveUrl, locale, locales, previewUrl, sections, status: initialStatus, title, widths }: EditorClientProps) => {
+export const EditorClient = ({ backHref, blocks, breakpoints, collectionSlug, docId, docPermissions, liveUrl, locale, locales, previewUrl, sections, status: initialStatus, title, widths }: EditorClientProps) => {
   const [state, dispatch] = useReducer(editorReducer, sections, initialState)
   const bySlug = new Map(blocks.map((b) => [b.slug, b]))
   const list = useRef<HTMLOListElement>(null)
@@ -161,6 +165,7 @@ export const EditorClient = ({ backHref, blocks, collectionSlug, docId, docPermi
       title={title}
       toolbar={
         <Toolbar
+          breakpoints={breakpoints}
           liveUrl={liveUrl}
           locale={locale}
           locales={locales}
@@ -185,15 +190,17 @@ export const EditorClient = ({ backHref, blocks, collectionSlug, docId, docPermi
             </button>
             <h2>{rowLabel(selected, bySlug.get(selected.blockType))}</h2>
           </div>
-          <RowSettings
-            collectionSlug={collectionSlug}
-            docId={docId}
-            docPermissions={docPermissions}
-            key={`${selected.id}:${locale}`}
-            locale={locale}
-            onChange={onRowChange}
-            row={selected}
-          />
+          <DeviceContext value={deviceFor(width, breakpoints)}>
+            <RowSettings
+              collectionSlug={collectionSlug}
+              docId={docId}
+              docPermissions={docPermissions}
+              key={`${selected.id}:${locale}`}
+              locale={locale}
+              onChange={onRowChange}
+              row={selected}
+            />
+          </DeviceContext>
         </section>
       ) : (
         <>

@@ -1,14 +1,17 @@
 'use client'
 import type { SaveState } from './saver.js'
 
+import { DEVICE_LABELS, deviceFor } from '../lib/responsive.js'
+
 export type PageStatus = 'changed' | 'draft' | 'published'
 
 const statusText: Record<PageStatus, string> = { changed: 'Unpublished changes', draft: 'Draft', published: 'Published' }
 const saveText: Partial<Record<SaveState, string>> = { failed: "Couldn't save", saved: 'Saved', saving: 'Saving', unsaved: 'Unsaved' }
 
-const widthName = (w: number) => (w >= 1024 ? 'Desktop' : w >= 600 ? 'Tablet' : 'Mobile')
 
 type Props = {
+  /** Names each width by the device it falls in. */
+  breakpoints: { mobile: number; tablet: number }
   /** The published page; absent until the page is first published. */
   liveUrl?: string
   locale?: string
@@ -27,14 +30,14 @@ type Props = {
 }
 
 /** Save state, page status and Publish (FR-EDIT-16, FR-EDIT-17). */
-export const Toolbar = ({ liveUrl, locale, locales, onLocale, onPublish, onRetry, onWidth, previewUrl, publishing, saveState, status, width, widths }: Props) => {
+export const Toolbar = ({ breakpoints, liveUrl, locale, locales, onLocale, onPublish, onRetry, onWidth, previewUrl, publishing, saveState, status, width, widths }: Props) => {
   const busy = saveState === 'unsaved' || saveState === 'saving' || saveState === 'failed'
   return (
     <>
       <div aria-label="Preview width" className="atelier-widths" role="group">
         {widths.map((w) => (
           <button aria-pressed={w === width} key={w} onClick={() => onWidth(w)} title={`${w} px`} type="button">
-            {widths.filter((x) => widthName(x) === widthName(w)).length > 1 ? `${w} px` : widthName(w)}
+            {widths.filter((x) => deviceFor(x, breakpoints) === deviceFor(w, breakpoints)).length > 1 ? `${w} px` : DEVICE_LABELS[deviceFor(w, breakpoints)]}
           </button>
         ))}
       </div>
