@@ -194,8 +194,8 @@ export const atelierRobots = (config: Config) => async (request: Request) => {
   } | null
   const ai = site?.aiCrawlers?.mode === 'block' ? aiRobotsGroups(site.aiCrawlers.blocked ?? [], aiCrawlers(getAtelier(payload.config)?.options.aiCrawlers)) : ''
   return new Response(
-    // robots.txt only takes an absolute sitemap URL; with no known origin the line is left out
-    `User-agent: *\nAllow: /\n${ai ? `\n${ai}` : ''}${origin ? `\nSitemap: ${origin}/sitemap.xml\n` : ''}`,
+    // The admin and preview URLs stay out of search (FR-SITE-03). robots.txt only takes an absolute sitemap URL; with no known origin the line is left out
+    `User-agent: *\nAllow: /\nDisallow: ${payload.config.routes.admin}\nDisallow: /*${PREVIEW_PARAM}=\n${ai ? `\n${ai}` : ''}${origin ? `\nSitemap: ${origin}/sitemap.xml\n` : ''}`,
     {
       headers: { 'Content-Type': 'text/plain; charset=utf-8' },
     },

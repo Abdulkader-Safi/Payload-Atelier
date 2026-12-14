@@ -102,7 +102,7 @@ test('blocking AI crawlers in Site details adds robots.txt groups (FR-AIO-02)', 
   try {
     expect((await set({ blocked: ['GPTBot', 'ClaudeBot'], mode: 'block' })).ok()).toBe(true)
     const robots = await (await request.get('/robots.txt')).text()
-    expect(robots).toContain('User-agent: *\nAllow: /')
+    expect(robots).toContain('User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /*atelier-preview=\n')
     expect(robots).toContain('User-agent: GPTBot\nDisallow: /')
     expect(robots).toContain('User-agent: ClaudeBot\nDisallow: /')
     expect(robots).not.toContain('PerplexityBot')
