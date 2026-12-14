@@ -36,6 +36,11 @@ export async function AtelierEditorView({ initPageResult, params }: AdminViewSer
     return notFound()
   }
 
+  // The main document is what visitors see; `page` is the latest version, a draft after any autosave.
+  const live = await req.payload.findByID({ id, collection: atelier.collectionSlug, depth: 0, overrideAccess: false, select: { _status: true }, user: req.user })
+  const doc = page as { _status?: string; sections?: Row[]; title?: string }
+  const status = (live as { _status?: string })._status !== 'published' ? 'draft' : doc._status === 'draft' ? 'changed' : 'published'
+
   const language = req.i18n.language
   const text = (label: Record<string, string> | string) => (typeof label === 'string' ? label : (label[language] ?? Object.values(label)[0] ?? ''))
   const blocks: BlockMeta[] = [...atelier.registry.values()].map((b) => ({
@@ -45,8 +50,6 @@ export async function AtelierEditorView({ initPageResult, params }: AdminViewSer
     label: text(b.label),
     labelField: b.labelField,
   }))
-  const doc = page as { sections?: Row[]; title?: string }
-
   return (
     <EditorClient
       backHref={`${config.routes.admin}/collections/${collection}/${id}`}
@@ -56,6 +59,7 @@ export async function AtelierEditorView({ initPageResult, params }: AdminViewSer
       docPermissions={permissions.collections?.[collection]}
       locale={req.locale ?? undefined}
       sections={doc.sections ?? []}
+      status={status}
       title={doc.title || 'Untitled'}
     />
   )

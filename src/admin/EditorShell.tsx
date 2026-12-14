@@ -21,6 +21,11 @@ const css = `
 .atelier-settings__head{display:flex;flex-direction:column;gap:.5rem;margin-bottom:1rem}
 .atelier-settings__head h2{font-size:1.1rem;margin:0}
 .atelier-link{align-self:flex-start;border:0;background:none;color:inherit;padding:0;font:inherit;cursor:pointer;text-decoration:underline}
+.atelier-save{display:flex;gap:.5rem;color:var(--theme-elevation-500);font-size:.85em}
+.atelier-save[data-state=failed]{color:var(--theme-error-500)}
+.atelier-badge{padding:.2rem .6rem;border-radius:999px;font-size:.8em;background:var(--theme-elevation-100)}
+.atelier-badge[data-status=published]{background:var(--theme-success-100);color:var(--theme-success-800)}
+.atelier-badge[data-status=changed]{background:var(--theme-warning-100);color:var(--theme-warning-800)}
 .atelier-small{display:none;padding:2rem;max-width:32rem;margin:auto}
 @media (width < 1024px){.atelier-editor{display:none}.atelier-small{display:block}}
 `

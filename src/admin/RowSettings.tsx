@@ -20,14 +20,18 @@ type Props = {
 const Sync = ({ onChange }: { onChange: (row: Row) => void }) => {
   const [fields] = useAllFormFields()
   const { getData } = useForm()
-  const first = useRef(true)
+  // Compare by value: the first run (and Strict Mode's second) only records what the form holds,
+  // so opening a row isn't an edit.
+  const last = useRef<string>(undefined)
   useEffect(() => {
-    if (first.current) {
-      first.current = false
+    const row = (getData() as { sections?: Row[] }).sections?.[0]
+    const json = JSON.stringify(row)
+    if (last.current === undefined) {
+      last.current = json
       return
     }
-    const row = (getData() as { sections?: Row[] }).sections?.[0]
-    if (row) {
+    if (row && json !== last.current) {
+      last.current = json
       onChange(row)
     }
   }, [fields, getData, onChange])
