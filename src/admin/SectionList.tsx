@@ -2,7 +2,7 @@
 import { closestCenter, DndContext, type DragEndEvent, KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core'
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS as DndCSS } from '@dnd-kit/utilities'
-import { type Dispatch, type RefObject } from 'react'
+import { type Dispatch, type RefObject, useId } from 'react'
 
 import { type BlockMeta, type EditorAction, type Row, rowLabel } from './editorState.js'
 import { BlockIcon } from './icons.js'
@@ -83,6 +83,8 @@ const SortableRow = ({ block, dispatch, index, last, listRef, onAdd, row }: { bl
 
 /** Sortable section rows: drag, or the menu's move buttons from the keyboard (FR-EDIT-11). */
 export const SectionList = ({ bySlug, dispatch, listRef, onAdd, rows }: Props) => {
+  // a stable id, or dnd-kit's counter differs between server and client and hydration fails
+  const dndId = useId()
   const sensors = useSensors(useSensor(PointerSensor), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }))
   const onDragEnd = ({ active, over }: DragEndEvent) => {
     if (over && active.id !== over.id) {
@@ -90,7 +92,7 @@ export const SectionList = ({ bySlug, dispatch, listRef, onAdd, rows }: Props) =
     }
   }
   return (
-    <DndContext collisionDetection={closestCenter} onDragEnd={onDragEnd} sensors={sensors}>
+    <DndContext collisionDetection={closestCenter} id={dndId} onDragEnd={onDragEnd} sensors={sensors}>
       <SortableContext items={rows.map((r) => r.id)} strategy={verticalListSortingStrategy}>
         <ol className="atelier-rows" ref={listRef}>
           {rows.map((row, index) => (
