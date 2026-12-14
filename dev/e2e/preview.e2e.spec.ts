@@ -99,3 +99,28 @@ test('the locale switcher reloads the editor in that language (FR-EDIT-07)', asy
     await expect(page).toHaveURL(/locale=en/, { timeout: 1000 })
   }).toPass()
 })
+
+test('layout and tokens come from the same place in the preview and the public page (FR-LAYOUT-02, FR-TOKEN-02)', async ({ page }) => {
+  const slug = `layout-${Date.now().toString(36)}`
+  const { id, frame } = await open(page, [{ blockType: 'hero', heading: 'Layout check' }])
+  await expect(frame.locator('[data-layout="site"]')).toBeVisible()
+  const token = (f: typeof frame) =>
+    f.locator('[data-atelier-page]').evaluate((el) => getComputedStyle(el).getPropertyValue('--atelier-color-primary').trim())
+  const previewToken = await token(frame)
+  expect(previewToken).not.toBe('')
+
+  // switch to the bare layout: the preview drops the header
+  expect((await page.request.patch(`/api/atelier-pages/${id}?draft=true`, { data: { slug, layout: 'bare' } })).ok()).toBe(true)
+  await page.reload()
+  await expect(frame.getByRole('heading', { name: 'Layout check' })).toBeVisible()
+  await expect(frame.locator('[data-layout="site"]')).toHaveCount(0)
+
+  // after publish the public page has the same shell and the same token value
+  await page.getByRole('button', { name: 'Publish' }).click()
+  await expect(page.locator('.atelier-badge')).toHaveText('Published')
+  const live = await page.context().newPage()
+  await live.goto(`/${slug}`)
+  await expect(live.getByRole('heading', { name: 'Layout check' })).toBeVisible()
+  await expect(live.locator('[data-layout="site"]')).toHaveCount(0)
+  expect(await live.locator('[data-atelier-page]').evaluate((el) => getComputedStyle(el).getPropertyValue('--atelier-color-primary').trim())).toBe(previewToken)
+})

@@ -7,8 +7,10 @@ Build status against `docs/spec/06-build-spec.md`. Cards live in `docs/PayloadAt
 | Milestone | Status |
 |-----------|--------|
 | M0: de-risk | done, all five spikes passed with no fallback |
-| M1 | done 2026-12-13, PR #4. Open until M2: FR-LAYOUT-02, FR-TOKEN-02 and FR-BLOCK-06 need the preview |
-| M2 to M9 | not started |
+| M1 | done 2026-12-13, PR #4. FR-LAYOUT-02, FR-TOKEN-02 and FR-BLOCK-06 closed in M2 once the preview existed (`dev/e2e/preview.e2e.spec.ts`) |
+| M2 | done 2026-12-14, PR #5 |
+| SEO and AIO | next, pulled ahead of M3 at Safi's request on 2026-12-14 (board folder `m2b-seo-aio/`); its spec change comes first |
+| M3 to M9 | not started |
 
 ## Deviations from the spec
 
