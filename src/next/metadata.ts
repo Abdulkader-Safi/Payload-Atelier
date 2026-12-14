@@ -7,6 +7,7 @@ import { safeUrl } from '../lib/safe-url.js'
 import { localesOf, localizedPath } from '../rsc/resolvePage.js'
 
 type Seo = {
+  aiExclude?: boolean | null
   aiSummary?: null | string
   canonical?: null | string
   metaDescription?: null | string
@@ -119,7 +120,12 @@ export const pageMetadata = async ({
 
   return {
     ...(origin ? { metadataBase: new URL(origin) } : {}),
-    alternates: { canonical, ...(Object.keys(languages).length > 1 ? { languages } : {}) },
+    alternates: {
+      canonical,
+      ...(Object.keys(languages).length > 1 ? { languages } : {}),
+      // the Markdown copy, for pages AI tools may read (FR-AIO-04)
+      ...(self && !seo.noindex && !seo.aiExclude ? { types: { 'text/markdown': `${origin}/md${new URL(self).pathname.replace(/^\/$/, '')}` } } : {}),
+    },
     description,
     openGraph: { type: 'website', description, images: ogImage ? [ogImage] : undefined, locale, title, url: canonical },
     // "index, follow" is what every crawler assumes, so only the opposite is worth a tag.

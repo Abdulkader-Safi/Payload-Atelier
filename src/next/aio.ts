@@ -5,14 +5,16 @@ import { getPayload } from 'payload'
 
 import { SITE_SLUG } from '../globals/site.js'
 import { getAtelier } from '../index.js'
-import { localizedPath } from '../rsc/resolvePage.js'
+import { fallbackMarkdown, mdText } from '../lib/markdown.js'
+import { resolveTokens } from '../rsc/RenderBlocks.js'
+import { localizedPath, resolvePage } from '../rsc/resolvePage.js'
 import { siteOrigin } from './metadata.js'
 
 type Config = Promise<SanitizedConfig> | SanitizedConfig
 
 type AioDoc = {
   path?: null | string
-  seo?: { aiExclude?: boolean | null; aiSummary?: null | string; metaDescription?: null | string; noindex?: boolean | null }
+  seo?: { aiExclude?: boolean | null; aiSummary?: null | string; metaDescription?: null | string; metaTitle?: null | string; noindex?: boolean | null }
   title?: null | string
 }
 
@@ -80,4 +82,45 @@ export const atelierLlms = (config: Config) => async (request: Request) => {
     out.push('')
   }
   return new Response(out.join('\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
+}
+
+type MdRow = { blockType?: string; children?: MdRow[]; hidden?: boolean } & Record<string, unknown>
+
+/** The visible blocks as Markdown, nested children included (FR-AIO-04). */
+const blocksToMarkdown = (config: SanitizedConfig, rows: MdRow[] = [], locale: string | undefined): string[] => {
+  const atelier = getAtelier(config)!
+  return rows.flatMap((row) => {
+    const block = row.hidden ? undefined : atelier.registry.get(row.blockType ?? '')
+    if (!block) {
+      return []
+    }
+    const data = resolveTokens(block.fields, row, atelier.tokens)
+    const own = block.toMarkdown ? block.toMarkdown({ data, locale }) : fallbackMarkdown(block, data)
+    return [own, ...blocksToMarkdown(config, row.children, locale)].filter((s) => s?.trim())
+  })
+}
+
+/**
+ * `/md/{path}` and `/md/{locale}/{path}`: a published page as Markdown, built from the same
+ * block data as the page (FR-AIO-04). Noindex and opted-out pages are a 404, like drafts.
+ * For `app/(frontend)/md/[[...path]]/route.ts`.
+ */
+export const atelierMarkdown = (config: Config) => async (_request: Request, { params }: { params: Promise<{ path?: string[] }> }) => {
+  await connection()
+  const payload = await getPayload({ config })
+  const segments = ((await params).path ?? []).map((s) => decodeURIComponent(s))
+  const resolved = await resolvePage({ payload, segments })
+  if (resolved?.kind === 'redirect') {
+    return Response.redirect(new URL(`/md${resolved.to}`, _request.url), 308)
+  }
+  const page = resolved?.page as ({ sections?: MdRow[] } & AioDoc) | undefined
+  if (!page || page.seo?.noindex || page.seo?.aiExclude) {
+    return new Response('Not found', { status: 404 })
+  }
+  const parts = [`# ${mdText(page.seo?.metaTitle || page.title)}`]
+  if (page.seo?.aiSummary) {
+    parts.push(`> ${mdText(page.seo.aiSummary)}`)
+  }
+  parts.push(...blocksToMarkdown(payload.config, page.sections, resolved!.kind === 'page' ? resolved!.locale : undefined))
+  return new Response(`${parts.join('\n\n')}\n`, { headers: { 'Content-Type': 'text/markdown; charset=utf-8' } })
 }

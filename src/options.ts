@@ -47,6 +47,8 @@ export type BlockDefinition<TData = any> = {
   supports?: SharedControl[]
   /** Picture of the block for the editor's picker: an image URL, a public path or a data URI (FR-EDIT-09). */
   thumbnail?: string
+  /** The block as Markdown for the `/md` copies (FR-AIO-04). Without it, the block's text fields are used. */
+  toMarkdown?: (args: { data: TData; locale: string | undefined }) => string
   /** Top-level field names stored per locale (FR-BLOCK-03). The rest are shared. */
   translated?: string[]
 }

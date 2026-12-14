@@ -4,6 +4,7 @@ import { RichText as LexicalRichText } from '@payloadcms/richtext-lexical/react'
 
 import type { BlockProps } from '../options.js'
 
+import { lexicalToMarkdown, mdText } from '../lib/markdown.js'
 import { defineBlock } from '../options.js'
 
 type RichTextData = { body?: null | SerializedEditorState; heading?: null | string }
@@ -30,5 +31,6 @@ export const richText = defineBlock<RichTextData>({
   label: 'Rich text',
   labelField: 'heading',
   supports: ['background', 'padding'],
+  toMarkdown: ({ data }) => [data.heading && `## ${mdText(data.heading)}`, lexicalToMarkdown(data.body)].filter(Boolean).join('\n\n'),
   translated: ['heading', 'body'],
 })

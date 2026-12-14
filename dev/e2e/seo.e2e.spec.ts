@@ -249,3 +249,33 @@ test('a host route adds its own Article to the site graph (FR-SCHEMA-06)', async
   expect(nodes.map((n) => n['@id'])).toEqual(expect.arrayContaining([org['@id'], `${baseURL}/#website`, `${baseURL}/blog/hello#article`]))
   expect(nodes.find((n) => n['@type'] === 'Article')).toMatchObject({ author: org, headline: 'Hello', publisher: org })
 })
+
+test('/md serves a published page as Markdown, linked from its head; opted-out and draft pages are a 404 (FR-AIO-04)', async ({ baseURL, request }) => {
+  await publishBilingual(
+    request,
+    {
+      slug: `md-${run}`,
+      sections: [
+        { blockType: 'hero', ctaLabel: 'Book now', ctaUrl: '/book', heading: 'Move freely', subheading: 'Physio for every body.' },
+        { blockType: 'faq', items: [{ answer: 'Yes.', question: 'Walk-ins?' }] },
+        { blockType: 'hero', heading: 'Hidden one', hidden: true },
+      ],
+      seo: { aiSummary: 'A clinic in Kuwait.' },
+      title: 'About us',
+    },
+    // no sections here: they aren't localized, so an Arabic array would replace the English rows
+    { slug: `md-ar-${run}`, seo: { aiSummary: 'عيادة في الكويت.' }, title: 'من نحن' },
+  )
+  const res = await request.get(`/md/md-${run}`)
+  expect(res.headers()['content-type']).toContain('text/markdown')
+  // the FAQ block has no toMarkdown, so its text fields are used
+  expect(await res.text()).toBe('# About us\n\n> A clinic in Kuwait.\n\n## Move freely\n\nPhysio for every body.\n\n[Book now](/book)\n\nWalk-ins?\n\nYes.\n')
+  expect(await (await request.get(`/md/ar/md-ar-${run}`)).text()).toMatch(/^# من نحن\n\n> عيادة في الكويت\./)
+  expect(await head(request, `/md-${run}`)).toContain(`<link rel="alternate" type="text/markdown" href="${baseURL}/md/md-${run}"/>`)
+
+  await publishBilingual(request, { slug: `md-out-${run}`, seo: { aiExclude: true }, title: 'Out' }, { slug: `md-out-ar-${run}`, title: 'خارج' })
+  expect((await request.get(`/md/md-out-${run}`)).status()).toBe(404)
+  expect(await head(request, `/md-out-${run}`)).not.toContain('text/markdown')
+  expect((await request.post('/api/atelier-pages?locale=en&draft=true', { data: { slug: `md-draft-${run}`, title: 'Draft' } })).ok()).toBe(true)
+  expect((await request.get(`/md/md-draft-${run}`)).status()).toBe(404)
+})
