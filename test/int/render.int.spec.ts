@@ -51,8 +51,9 @@ describe(`resolvePage (${process.env.DATABASE_URL || 'sqlite'})`, () => {
     expect(await resolvePage({ payload, segments: ['en', '%2F%2Fevil.com'] })).toEqual({ kind: 'redirect', to: '/%2F%2Fevil.com' })
     const draft = await payload.create({ collection, data: { title: `Draft only ${run}` }, draft: true, locale: 'en' })
     expect(await resolvePage({ payload, segments: [`draft-only-${run}`] })).toBeNull()
-    // the preview finds the draft by the id its token grants
-    expect(await resolvePage({ payload, previewId: String(draft.id), segments: [`draft-only-${run}`] })).toMatchObject({ kind: 'page', page: { id: draft.id } })
+    // the preview finds the draft by the id its token grants, with the token maker's access
+    const editor = { ...(await payload.find({ collection: 'users', limit: 1 })).docs[0], collection: 'users' } as never
+    expect(await resolvePage({ payload, preview: { pageId: String(draft.id), user: editor }, segments: [`draft-only-${run}`] })).toMatchObject({ kind: 'page', page: { id: draft.id } })
     expect(await resolvePage({ payload, segments: ['no', 'such', 'page'] })).toBeNull()
   })
 

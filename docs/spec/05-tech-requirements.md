@@ -2,6 +2,7 @@
 
 Status: signed off 2026-12-13
 
+> Changes: 2026-12-14, preview tokens also carry the minting user, and the preview reads the page as that user instead of with access checks off. A security review found that the old read populated related documents with access checks off too.
 > Changes: 2026-12-14, `defineBlock` takes an optional `thumbnail` (image URL) that the picker shows (FR-EDIT-09 in 03).
 > Changes: 2026-12-13, added `examples/website/`: Payload's website template (3.96.0, SQLite) with the plugin installed from the `pnpm pack` tarball, on port 3001. `dev/` reads `src/` through tsconfig paths, so only a separate host app tests the compiled `dist/`, the package exports and the peer dependencies, and a production `next build`. It complements the CI install smoke test on a fresh blank-template project (FR-INSTALL-01); it doesn't replace it. Safi asked for an example project to build and test the plugin.
 
@@ -257,7 +258,7 @@ Enforced in Payload access functions on the collections and globals, and in the 
 - **Input validation:** every client-typed URL (CTA URLs, menu URLs, canonical, `sameAs`, breadcrumb URLs) passes `safeUrl`. It allows `http`, `https`, `mailto`, `tel`, root-relative `/` and `#` anchors, and rejects everything else, including `javascript:`, `data:` and `vbscript:` even when disguised with mixed case, whitespace or entities. The rules port from Filament's `Url.php`. Validated on save and checked again at render.
 - **Rich text:** rendered only through Lexical's React converters. No `dangerouslySetInnerHTML` anywhere except the raw HTML block (opt-in, access-limited) and the JSON-LD script.
 - **JSON-LD:** serialised with `<`, `>` and `&` escaped to `<`, `>` and `&` so a page title can't close the script tag.
-- **Preview tokens:** `base64url(pageId.expiry).base64url(HMAC-SHA256(secret, pageId.expiry))`, compared with `crypto.timingSafeEqual`. Scoped to one page. The preview response sends `X-Robots-Tag: noindex` and `Cache-Control: private, no-store`.
+- **Preview tokens:** `base64url(json).base64url(HMAC-SHA256(secret, json))` where `json` holds the page id, the minting user's collection and id, and the expiry; compared with `crypto.timingSafeEqual`. Scoped to one page and read with the minting user's access, relations included, so a token never shows more than its maker can see, and deleting the user revokes it. The preview response sends `X-Robots-Tag: noindex` and `Cache-Control: private, no-store`.
 - **postMessage:** the editor only accepts messages from the iframe's origin, and the preview script only from the admin origin (same origin in the one-app setup).
 - **Access:** every collection and global checks Payload access, as does every endpoint (Permissions above). The publish check also runs in a hook, so it can't be bypassed through REST or GraphQL.
 - **Secrets:** only Payload's own `PAYLOAD_SECRET`. The plugin adds none.

@@ -1,4 +1,4 @@
-import type { Payload, SanitizedConfig } from 'payload'
+import type { Payload, SanitizedConfig, TypedUser } from 'payload'
 
 import { getAtelier } from '../index.js'
 
@@ -41,19 +41,20 @@ export type ResolvedPage =
 /**
  * The lookup behind the public route (FR-RENDER-04): published page by path
  * and locale, else null. Redirects (M7) and type indexes (M6) slot in here.
- * `previewId` is for the preview only, after its token checked out: that page's latest
- * draft, found by id because a draft can change its slug. Public callers never pass it.
+ * `preview` is for the preview only, after its token checked out: that page's latest draft,
+ * found by id because a draft can change its slug, and read with the access of the user who
+ * made the token, relations included. Public callers never pass it.
  */
 export const resolvePage = async ({
   payload,
-  previewId,
+  preview,
   segments,
 }: {
   payload: Payload
-  previewId?: string
+  preview?: { pageId: string; user: TypedUser }
   segments: string[] | undefined
 }): Promise<null | ResolvedPage> => {
-  const draft = previewId !== undefined
+  const draft = preview !== undefined
   const atelier = getAtelier(payload.config)
   if (!atelier?.enabled) {
     return null
@@ -74,12 +75,14 @@ export const resolvePage = async ({
     draft,
     limit: 1,
     locale: locale as 'all',
-    overrideAccess: draft,
+    // public: the host's read access with no user; preview: the token maker's access
+    overrideAccess: false,
     pagination: false,
+    user: preview?.user,
     where: {
       and: [
         // the home page's path is only stored in locales it was saved in
-        draft ? { id: { equals: previewId } } : split.path === '/' ? { isHome: { equals: true } } : { path: { equals: split.path } },
+        draft ? { id: { equals: preview.pageId } } : split.path === '/' ? { isHome: { equals: true } } : { path: { equals: split.path } },
         ...(draft ? [] : [{ _status: { equals: 'published' } }]),
       ],
     },

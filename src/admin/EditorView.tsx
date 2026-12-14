@@ -54,7 +54,11 @@ export async function AtelierEditorView({ initPageResult, params }: AdminViewSer
   // The iframe loads the real route with a token for this page only (FR-EDIT-03).
   const { defaultLocale } = localesOf(config)
   const locale = req.locale ?? undefined
-  const token = signPreviewToken(req.payload.secret, id, Math.floor(Date.now() / 1000) + atelier.linkExpiry)
+  const token = signPreviewToken(
+    req.payload.secret,
+    { pageId: id, user: { id: String(req.user.id), collection: req.user.collection } },
+    Math.floor(Date.now() / 1000) + atelier.linkExpiry,
+  )
   const previewUrl = `${localizedPath(doc.isHome ? '/' : doc.path || '/', locale, defaultLocale)}?${PREVIEW_PARAM}=${encodeURIComponent(token)}`
   const livePath = live.isHome ? '/' : live.path
   const liveUrl = status !== 'draft' && livePath ? localizedPath(livePath, locale, defaultLocale) : undefined

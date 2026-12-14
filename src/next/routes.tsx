@@ -23,9 +23,16 @@ const lookup = async (config: Config, args: PageArgs) => {
   if (token === undefined) {
     return { payload, preview: false, resolved: await resolvePage({ payload, segments: path }) }
   }
-  // A bad or expired token is a 404, never a fallback to the published page.
-  const previewId = verifyPreviewToken(payload.secret, token)
-  return { payload, preview: true, resolved: previewId === null ? null : await resolvePage({ payload, previewId, segments: path }) }
+  // A bad or expired token, or one whose maker no longer exists, is a 404, never the published page.
+  const grant = verifyPreviewToken(payload.secret, token)
+  const collections = payload.collections as Record<string, { config: { auth?: unknown } } | undefined>
+  const user = grant && collections[grant.user.collection]?.config.auth
+    ? ((await payload
+        .findByID({ id: grant.user.id, collection: grant.user.collection as never, depth: 0, disableErrors: true, overrideAccess: true })
+        .catch(() => null)) as null | Record<string, unknown>)
+    : null
+  const preview = grant && user ? { pageId: grant.pageId, user: { ...user, collection: grant.user.collection } as never } : undefined
+  return { payload, preview: true, resolved: preview ? await resolvePage({ payload, preview, segments: path }) : null }
 }
 
 /**
