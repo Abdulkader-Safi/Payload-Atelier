@@ -26,11 +26,23 @@ test('the preview shows the draft and follows typing within 1 s (FR-EDIT-04, NFR
   await field.fill('Warm-up edit')
   await expect(frame.getByRole('heading', { name: 'Warm-up edit' })).toBeVisible({ timeout: 10_000 })
   const timings: number[] = []
+  // each save's status and duration, relative to the edit, so a slow run shows where the time went
+  const saves: string[] = []
+  let typed = 0
+  page.on('requestfinished', (req) => {
+    if (req.method() === 'PATCH' && req.url().includes('/api/atelier-pages/')) {
+      void req.response().then((res) => saves.push(`save ${res?.status()} sent +${Math.round(req.timing().startTime - typed)} took ${Math.round(req.timing().responseEnd)}ms`))
+    }
+  })
   for (const text of ['First edit', 'Second edit', 'Third edit']) {
+    saves.length = 0
     await field.fill(text)
-    const typed = Date.now()
+    typed = Date.now()
     await expect(frame.getByRole('heading', { name: text })).toBeVisible({ timeout: 5000 })
     timings.push(Date.now() - typed)
+    if (timings.at(-1)! >= 1000) {
+      console.log(`[atelier] slow edit "${text}": ${saves.join('; ') || 'no save seen'}`)
+    }
   }
   console.log(`[atelier] preview latency ms: ${timings.join(', ')}`)
   // On CI the dev-mode jobs leave the 1 s check to the production-build job: `next dev`
